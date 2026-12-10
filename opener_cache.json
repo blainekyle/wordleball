@@ -15,7 +15,7 @@
   "effective_target_pool": 906.49,
   "positive_target_count": 3172,
   "reachable_turn2_patterns": 151,
-  "compute_seconds": 2.32,
+  "compute_seconds": 0.94,
   "top_openers": [
     {
       "rank": 1,

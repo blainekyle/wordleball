@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+_wordle_core.so
+*.so
+*.log
+main_baseline_cache.json
+.env
+.env.*
+*.pem
+*.key
+*credentials*.json
+*secret*.json

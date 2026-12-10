@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wordleball — Beating WordleBot with Live 2026 Odds</title>
+  <meta name="description" content="Wordleball tracks every past NYT Wordle answer, the 2026 repeat cooldown, and editorial additions to outperform NYT WordleBot daily." />
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f5;
+      --border: #e2e6ec;
+      --text: #111827;
+      --text-muted: #5b6574;
+      --green: #2e8540;
+      --green-tile: #538d4e;
+      --green-soft: rgba(46, 133, 64, 0.12);
+      --yellow-tile: #b59f3b;
+      --yellow-soft: rgba(181, 159, 59, 0.16);
+      --gray-tile: #787c7e;
+      --bot-bar: #9aa3b2;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0e1116;
+        --surface: #161b22;
+        --surface-alt: #1f2630;
+        --border: #2a3340;
+        --text: #f0f4f8;
+        --text-muted: #9aa6b8;
+        --green: #4ade80;
+        --green-tile: #538d4e;
+        --green-soft: rgba(74, 222, 128, 0.14);
+        --yellow-tile: #b59f3b;
+        --yellow-soft: rgba(181, 159, 59, 0.22);
+        --gray-tile: #3a3a3c;
+        --bot-bar: #64748b;
+        --accent: #60a5fa;
+        --accent-soft: rgba(96, 165, 250, 0.15);
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.15);
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0e1116;
+      --surface: #161b22;
+      --surface-alt: #1f2630;
+      --border: #2a3340;
+      --text: #f0f4f8;
+      --text-muted: #9aa6b8;
+      --green: #4ade80;
+      --green-tile: #538d4e;
+      --green-soft: rgba(74, 222, 128, 0.14);
+      --yellow-tile: #b59f3b;
+      --yellow-soft: rgba(181, 159, 59, 0.22);
+      --gray-tile: #3a3a3c;
+      --bot-bar: #64748b;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-block { display: flex; align-items: center; gap: 12px; }
+    .logo-tiles { display: flex; gap: 3px; }
+    .logo-tile {
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      background: var(--green-tile);
+    }
+    .logo-tile.y { background: var(--yellow-tile); }
+    .logo-tile.b { background: var(--gray-tile); }
+
+    .brand-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .version-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-family: var(--font-mono);
+    }
+    .tagline {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn.active {
+      background: var(--green-tile);
+      border-color: var(--green-tile);
+      color: #fff;
+    }
+
+    .meta-stamp {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 860px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-section { margin-bottom: 22px; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .section-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 4px 0 2px;
+      line-height: 1.15;
+    }
+    .kpi-value.positive { color: var(--green); }
+    .kpi-detail {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .tab-group {
+      display: inline-flex;
+      background: var(--surface-alt);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Wordle Tiles */
+    .word-tiles {
+      display: inline-flex;
+      gap: 5px;
+    }
+    .tile {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #fff;
+      text-transform: uppercase;
+      user-select: none;
+    }
+    .tile.sm { width: 28px; height: 28px; font-size: 0.82rem; border-radius: 5px; }
+    .tile.G { background: var(--green-tile); }
+    .tile.Y { background: var(--yellow-tile); }
+    .tile.B { background: var(--gray-tile); }
+    .tile.outline {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 2px solid var(--border);
+    }
+    .tile.gold {
+      background: linear-gradient(135deg, #2e8540, #4d9e58);
+    }
+
+    .opener-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      margin-bottom: 10px;
+    }
+    .opener-meta { display: flex; flex-direction: column; gap: 2px; }
+    .opener-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .opener-note { font-size: 0.8rem; color: var(--text-muted); }
+
+    .mini-rank-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .mini-chip {
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .solve-board {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .solve-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .turn-num {
+      width: 18px;
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .spoiler-blur {
+      filter: blur(7px);
+      transition: filter 0.2s;
+      cursor: pointer;
+    }
+    .spoiler-blur.revealed { filter: none; cursor: default; }
+
+    /* Distribution Bars */
+    .dist-row {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .dist-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      text-align: right;
+    }
+    .dist-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .bar-track {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .bar-fill {
+      height: 14px;
+      border-radius: 4px;
+      min-width: 3px;
+      transition: width 0.35s ease;
+    }
+    .bar-fill.wb { background: var(--green-tile); }
+    .bar-fill.bot { background: var(--bot-bar); }
+    .bar-count {
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    /* Pool Countdown Meter */
+    .meter-bar {
+      display: flex;
+      height: 18px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin: 12px 0 14px;
+    }
+    .meter-seg.unused { background: var(--green-tile); }
+    .meter-seg.vintage { background: var(--yellow-tile); }
+    .meter-seg.recent { background: var(--gray-tile); }
+    .meter-seg.editorial { background: var(--accent); }
+
+    .pool-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .pool-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    .pool-pill {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .pool-pill strong {
+      display: block;
+      font-size: 1.15rem;
+      margin-top: 2px;
+    }
+    .pool-pill span { font-size: 0.76rem; color: var(--text-muted); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge.win { background: var(--green-soft); color: var(--green); }
+    .badge.tie { background: var(--surface-alt); color: var(--text-muted); }
+    .badge.behind { background: var(--danger-soft); color: var(--danger); }
+    .badge.repeat { background: var(--yellow-soft); color: var(--yellow-tile); margin-left: 6px; }
+    .badge.lab { background: var(--accent-soft); color: var(--accent); }
+
+    /* Rule Lab Cards */
+    .rule-list { display: flex; flex-direction: column; gap: 10px; }
+    .rule-item {
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .rule-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .rule-name { font-weight: 700; font-size: 0.92rem; }
+    .rule-desc { font-size: 0.84rem; color: var(--text-muted); }
+    .rule-stats {
+      margin-top: 8px;
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-block">
+        <div class="logo-tiles" aria-hidden="true">
+          <div class="logo-tile">W</div>
+          <div class="logo-tile y">B</div>
+        </div>
+        <div>
+          <div class="brand-title">
+            Wordleball
+            <span class="version-pill" id="ver-pill">v1.0</span>
+          </div>
+          <div class="tagline" id="tagline">Loading live 2026 NYT Wordle odds…</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="meta-stamp" id="updated-stamp"></span>
+        <button class="btn" id="spoiler-btn" type="button">Reveal Today's Answer</button>
+        <button class="btn" id="theme-btn" type="button">Theme</button>
+      </div>
+    </header>
+
+    <!-- Headline Scorecard -->
+    <div class="section-head">
+      <div>
+        <div class="section-title">Wordleball vs. NYT WordleBot</div>
+        <div class="section-sub" id="window-sub">Leak-free daily simulation using only answers published before each day.</div>
+      </div>
+      <div class="tab-group" role="tablist" aria-label="Benchmark Window">
+        <button class="tab-btn active" data-window="rolling_500" type="button">Last 500 Days</button>
+        <button class="tab-btn" data-window="all_2026" type="button">All 2026</button>
+      </div>
+    </div>
+
+    <div class="grid-4" id="kpi-grid"></div>
+
+    <!-- Today's Picks & Solve + Guess Distribution -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title" id="opener-card-title">Today's Opener &amp; Solve</div>
+            <div class="section-sub" id="opener-card-sub"></div>
+          </div>
+          <div class="tab-group">
+            <button class="tab-btn active" data-day="next" type="button">Next Puzzle</button>
+            <button class="tab-btn" data-day="today" type="button">Today's Solve</button>
+          </div>
+        </div>
+        <div id="opener-card-body"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Guess Distribution</div>
+            <div class="section-sub" id="dist-sub">How often each solver finishes in 2, 3, or 4 guesses.</div>
+          </div>
+        </div>
+        <div class="legend">
+          <span><span class="legend-dot" style="background:var(--green-tile)"></span>Wordleball</span>
+          <span><span class="legend-dot" style="background:var(--bot-bar)"></span>NYT WordleBot Baseline</span>
+        </div>
+        <div id="dist-chart"></div>
+      </div>
+    </div>
+
+    <!-- Pool Depletion Countdown -->
+    <div class="card card-section">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Live 2026 Word Pool Countdown</div>
+          <div class="section-sub" id="pool-sub">Why Wordleball beats a memoryless bot: most of the original 2,309 answers have already been used.</div>
+        </div>
+        <span class="badge win" id="unused-badge"></span>
+      </div>
+      <div class="meter-bar" id="pool-meter"></div>
+      <div class="pool-stats" id="pool-stats"></div>
+    </div>
+
+    <!-- Recent 14-Day Head-to-Head Log -->
+    <div class="card card-section">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Recent 14-Day Head-to-Head Log</div>
+          <div class="section-sub">Daily leak-free results comparing Wordleball against the flat-prior WordleBot baseline.</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Puzzle</th>
+              <th>Answer</th>
+              <th>Wordleball</th>
+              <th>WordleBot</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="recent-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Rule Lab & Plain-English Changelog -->
+    <div class="card">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Model Changelog &amp; Rule Lab</div>
+          <div class="section-sub">New ideas only merge into Wordleball if they beat our current model across 500 days with 95% statistical confidence and zero extra losses.</div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:0">
+        <div>
+          <div class="kpi-label" style="margin-bottom:10px">Active Model Milestones (Main)</div>
+          <div class="rule-list" id="changelog-list"></div>
+        </div>
+        <div>
+          <div class="kpi-label" style="margin-bottom:10px">Experimental Rule Lab (Flight 1 &amp; 2)</div>
+          <div class="rule-list" id="lab-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span>Wordleball — Automated daily Bayesian Wordle engine. Updated via GitHub Actions.</span>
+      <span>Data endpoint: <code>./dashboard_data.js</code> (<code>window.WORDLEBALL_DATA</code>)</span>
+    </footer>
+  </div>
+
+  <script src="./dashboard_data.js"></script>
+  <script>
+    (function () {
+      const D = window.WORDLEBALL_DATA;
+      if (!D) {
+        document.getElementById("tagline").textContent = "Could not load dashboard_data.js. Run publish_dashboard.py first.";
+        return;
+      }
+
+      let activeWindow = "rolling_500";
+      let activeDayTab = "next";
+      let revealToday = false;
+
+      // Theme toggle
+      const root = document.documentElement;
+      const savedTheme = localStorage.getItem("wordleball_theme");
+      if (savedTheme) root.setAttribute("data-theme", savedTheme);
+      document.getElementById("theme-btn").addEventListener("click", () => {
+        const cur = root.getAttribute("data-theme");
+        const isDark = cur === "dark" || (!cur && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        const next = isDark ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        localStorage.setItem("wordleball_theme", next);
+      });
+
+      const spoilerBtn = document.getElementById("spoiler-btn");
+      spoilerBtn.addEventListener("click", () => {
+        revealToday = !revealToday;
+        spoilerBtn.textContent = revealToday ? "Hide Today's Answer" : "Reveal Today's Answer";
+        renderOpenerCard();
+        renderRecentTable();
+      });
+
+      document.getElementById("ver-pill").textContent = D.version;
+      document.getElementById("tagline").textContent = D.tagline;
+      document.getElementById("updated-stamp").textContent = "Updated " + D.today.date + " (#" + D.today.puzzle_index + ")";
+
+      function renderTiles(word, patternStr, small) {
+        const letters = String(word || "").toUpperCase().split("");
+        const pats = patternStr ? patternStr.split("") : null;
+        return '<div class="word-tiles">' + letters.map((ch, i) => {
+          const cls = pats ? pats[i] : "gold";
+          return '<div class="tile ' + (small ? "sm " : "") + cls + '">' + ch + '</div>';
+        }).join("") + '</div>';
+      }
+
+      function renderScorecard() {
+        const sc = D.scorecard[activeWindow];
+        document.getElementById("window-sub").textContent =
+          sc.label + " (" + sc.date_range + ", " + sc.puzzles + " puzzles) — strictly leak-free.";
+
+        const totalSaved = Math.round(sc.guesses_saved * sc.puzzles);
+        const kpis = [
+          {
+            label: "Wordleball Average",
+            value: sc.wordleball_avg.toFixed(2),
+            cls: "positive",
+            detail: "vs. " + sc.wordlebot_avg.toFixed(2) + " NYT WordleBot baseline",
+          },
+          {
+            label: "Guesses Saved / Day",
+            value: "−" + sc.guesses_saved.toFixed(2),
+            cls: "positive",
+            detail: "~" + totalSaved + " fewer total guesses over " + sc.puzzles + " days",
+          },
+          {
+            label: "Solved in 2 or 3",
+            value: sc.wordleball_2_3.two_or_three_pct.toFixed(1) + "%",
+            cls: "",
+            detail: sc.wordleball_2_3.twos + " twos & " + sc.wordleball_2_3.threes + " threes (Bot: " + sc.wordlebot_2_3.two_or_three_pct.toFixed(1) + "%)",
+          },
+          {
+            label: "Win Rate",
+            value: sc.win_rate_pct.toFixed(1) + "%",
+            cls: "",
+            detail: sc.failures + " failure" + (sc.failures === 1 ? "" : "s") + " in " + sc.puzzles + " puzzles (Bot: " + sc.wordlebot_failures + ")",
+          },
+        ];
+
+        document.getElementById("kpi-grid").innerHTML = kpis.map((k) =>
+          '<div class="card">' +
+            '<div class="kpi-label">' + k.label + '</div>' +
+            '<div class="kpi-value ' + k.cls + '">' + k.value + '</div>' +
+            '<div class="kpi-detail">' + k.detail + '</div>' +
+          '</div>'
+        ).join("");
+
+        // Distribution bars
+        const keys = ["1", "2", "3", "4", "5", "6", "fail"];
+        let maxCount = 1;
+        keys.forEach((k) => {
+          maxCount = Math.max(maxCount, sc.wordleball_dist[k] || 0, sc.wordlebot_dist[k] || 0);
+        });
+        document.getElementById("dist-sub").textContent =
+          sc.label + " (" + sc.puzzles + " puzzles) — Wordleball shifts solves from 4s into 2s and 3s.";
+        document.getElementById("dist-chart").innerHTML = keys.map((k) => {
+          const wbC = sc.wordleball_dist[k] || 0;
+          const botC = sc.wordlebot_dist[k] || 0;
+          const wbW = Math.round((wbC / maxCount) * 100);
+          const botW = Math.round((botC / maxCount) * 100);
+          const lbl = k === "fail" ? "X" : k;
+          return (
+            '<div class="dist-row">' +
+              '<div class="dist-label">' + lbl + '</div>' +
+              '<div class="dist-bars">' +
+                '<div class="bar-track">' +
+                  '<div class="bar-fill wb" style="width:' + Math.max(wbW, wbC > 0 ? 2 : 0) + '%"></div>' +
+                  '<span class="bar-count">' + wbC + ' (' + ((100 * wbC) / sc.puzzles).toFixed(1) + '%)</span>' +
+                '</div>' +
+                '<div class="bar-track">' +
+                  '<div class="bar-fill bot" style="width:' + Math.max(botW, botC > 0 ? 2 : 0) + '%"></div>' +
+                  '<span class="bar-count">' + botC + ' (' + ((100 * botC) / sc.puzzles).toFixed(1) + '%)</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderOpenerCard() {
+        const body = document.getElementById("opener-card-body");
+        const title = document.getElementById("opener-card-title");
+        const sub = document.getElementById("opener-card-sub");
+
+        if (activeDayTab === "next") {
+          const np = D.next_puzzle;
+          title.textContent = "Recommended Openers — Puzzle #" + np.puzzle_index;
+          sub.textContent = "Live odds for " + np.date + " (" + Math.round(np.effective_target_pool) + " effective candidates).";
+          const unusedHtml = np.top_unused_opener
+            ? '<div class="opener-row">' +
+                '<div class="opener-meta">' +
+                  '<span class="opener-tag">Best Ace-Eligible Opener (Unused Answer)</span>' +
+                  '<span class="opener-note">' + np.top_unused_opener.entropy_bits.toFixed(2) + ' bits of info · Can win in 1!</span>' +
+                '</div>' +
+                renderTiles(np.top_unused_opener.word, null, false) +
+              '</div>'
+            : "";
+
+          const topChips = np.top_5_openers.map((o) =>
+            '<span class="mini-chip">#' + o.rank + ' <strong>' + o.word + '</strong> · ' + o.entropy_bits.toFixed(2) + 'b</span>'
+          ).join("");
+
+          body.innerHTML =
+            '<div class="opener-row">' +
+              '<div class="opener-meta">' +
+                '<span class="opener-tag">#1 Optimal Opener (All Valid Guesses)</span>' +
+                '<span class="opener-note">' + np.recommended_opener.entropy_bits.toFixed(2) + ' bits expected information gain</span>' +
+              '</div>' +
+              renderTiles(np.recommended_opener.word, null, false) +
+            '</div>' +
+            unusedHtml +
+            '<div class="kpi-label" style="margin-top:12px">Top 5 Openers Right Now</div>' +
+            '<div class="mini-rank-list">' + topChips + '</div>';
+        } else {
+          const td = D.today;
+          title.textContent = "Today's Solve — Puzzle #" + td.puzzle_index + " (" + td.date + ")";
+          const badgeCls = td.outcome;
+          const badgeTxt = td.outcome === "win"
+            ? "Wordleball Won (" + td.wordleball_solve.guesses_used + " vs " + td.wordlebot_solve.guesses_used + ")"
+            : td.outcome === "tie"
+              ? "Tied (" + td.wordleball_solve.guesses_used + " guesses)"
+              : "WordleBot Ahead (" + td.wordleball_solve.guesses_used + " vs " + td.wordlebot_solve.guesses_used + ")";
+          sub.innerHTML = 'Opener: <strong>' + td.recommended_opener.word + '</strong> · <span class="badge ' + badgeCls + '">' + badgeTxt + '</span>';
+
+          const blurCls = revealToday ? "spoiler-blur revealed" : "spoiler-blur";
+          const rowsHtml = td.wordleball_solve.sequence.map((w, idx) =>
+            '<div class="solve-row">' +
+              '<span class="turn-num">' + (idx + 1) + '</span>' +
+              renderTiles(w, td.wordleball_solve.patterns[idx], true) +
+            '</div>'
+          ).join("");
+
+          body.innerHTML =
+            '<div class="' + blurCls + '" id="today-solve-wrap" title="Click Reveal Today\'s Answer to unblur">' +
+              '<div style="font-size:0.84rem;color:var(--text-muted);margin-bottom:8px">Answer: <strong style="color:var(--text)">' + td.answer + '</strong>' +
+              (td.is_repeat ? '<span class="badge repeat">Repeat</span>' : '') +
+              ' · WordleBot needed <strong>' + (td.wordlebot_solve.guesses_used || "X") + '</strong> (' + td.wordlebot_solve.sequence.join(" → ") + ')</div>' +
+              '<div class="solve-board">' + rowsHtml + '</div>' +
+            '</div>';
+
+          if (!revealToday) {
+            document.getElementById("today-solve-wrap").addEventListener("click", () => {
+              revealToday = true;
+              spoilerBtn.textContent = "Hide Today's Answer";
+              renderOpenerCard();
+              renderRecentTable();
+            });
+          }
+        }
+      }
+
+      function renderPoolCountdown() {
+        const p = D.pool_countdown;
+        const totalModeled = p.unused_remaining + p.used_vintage + p.used_recent + p.editorial_extra;
+        document.getElementById("unused-badge").textContent =
+          p.unused_remaining + " of " + p.original_curated_total + " original words unused (" + p.unused_pct_of_original + "%)";
+        document.getElementById("pool-sub").textContent =
+          "Through " + p.total_puzzles_played.toLocaleString() + " official puzzles: NYT repeated " +
+          p.repeats_in_2026 + " vintage answers in 2026 (" + p.repeat_rate_pct + "% rate, avg " + p.mean_repeat_gap_years + "-yr gap).";
+
+        document.getElementById("pool-meter").innerHTML =
+          '<div class="meter-seg unused" style="width:' + (100 * p.unused_remaining / totalModeled) + '%" title="Unused curated words"></div>' +
+          '<div class="meter-seg vintage" style="width:' + (100 * p.used_vintage / totalModeled) + '%" title="Vintage repeats (3+ yrs old)"></div>' +
+          '<div class="meter-seg editorial" style="width:' + (100 * p.editorial_extra / totalModeled) + '%" title="NYT editorial additions"></div>' +
+          '<div class="meter-seg recent" style="width:' + (100 * p.used_recent / totalModeled) + '%" title="Recent cooldown (< 3 yrs)"></div>';
+
+        const cards = [
+          { dot: "var(--green-tile)", name: "Unused Curated", count: p.unused_remaining, sub: p.tier_prob_mass_pct.unused + "% of daily odds" },
+          { dot: "var(--yellow-tile)", name: "Vintage Repeats (3+ yrs)", count: p.used_vintage, sub: p.tier_prob_mass_pct.used_vintage + "% of daily odds" },
+          { dot: "var(--accent)", name: "NYT Editorial Extras", count: p.editorial_extra, sub: p.tier_prob_mass_pct.editorial_extra + "% of daily odds" },
+          { dot: "var(--gray-tile)", name: "Recent Cooldown (<3 yrs)", count: p.used_recent, sub: p.tier_prob_mass_pct.used_recent + "% of daily odds" },
+        ];
+        document.getElementById("pool-stats").innerHTML = cards.map((c) =>
+          '<div class="pool-pill">' +
+            '<span><span class="legend-dot" style="background:' + c.dot + '"></span>' + c.name + '</span>' +
+            '<strong>' + c.count.toLocaleString() + '</strong>' +
+            '<span>' + c.sub + '</span>' +
+          '</div>'
+        ).join("");
+      }
+
+      function renderRecentTable() {
+        const rows = D.recent_14_days || [];
+        document.getElementById("recent-tbody").innerHTML = rows.map((r, idx) => {
+          const isLatest = idx === 0;
+          const ansHtml = (isLatest && !revealToday)
+            ? '<span class="spoiler-blur" style="font-family:var(--font-mono);font-weight:700">' + r.answer + '</span>'
+            : '<strong style="font-family:var(--font-mono)">' + r.answer + '</strong>';
+          const repBadge = r.is_repeat ? '<span class="badge repeat">Repeat</span>' : "";
+          const outLabel = r.outcome === "win" ? "Win" : (r.outcome === "tie" ? "Tie" : "Behind");
+          return (
+            '<tr>' +
+              '<td>' + r.date + '</td>' +
+              '<td style="font-family:var(--font-mono)">#' + r.puzzle_index + '</td>' +
+              '<td>' + ansHtml + repBadge + '</td>' +
+              '<td><strong>' + (r.wordleball_guesses || "X") + '</strong> / 6</td>' +
+              '<td>' + (r.wordlebot_guesses || "X") + ' / 6</td>' +
+              '<td><span class="badge ' + r.outcome + '">' + outLabel + '</span></td>' +
+            '</tr>'
+          );
+        }).join("");
+      }
+
+      function renderRulesLab() {
+        const lab = D.rules_lab;
+        document.getElementById("changelog-list").innerHTML = (lab.changelog || []).map((c) =>
+          '<div class="rule-item">' +
+            '<div class="rule-top">' +
+              '<span class="rule-name">' + c.version + ' — ' + c.title + '</span>' +
+              '<span class="badge win">' + Number(c.rolling_500_avg).toFixed(4) + ' avg</span>' +
+            '</div>' +
+            '<div class="rule-desc">' + c.plain_english_description + '</div>' +
+            '<div class="rule-stats">' + c.date + ' · 2026 avg: ' + Number(c.all_2026_avg).toFixed(4) + ' · Fails (500d): ' + c.failures_500 + '</div>' +
+          '</div>'
+        ).join("");
+
+        const labRules = []
+          .concat(lab.tiers.flight2_staging || [])
+          .concat(lab.tiers.flight1_isolated || [])
+          .concat(lab.tiers.rejected || []);
+
+        if (labRules.length === 0) {
+          document.getElementById("lab-list").innerHTML =
+            '<div class="rule-item"><div class="rule-desc">No experimental rules currently queued.</div></div>';
+          return;
+        }
+
+        const labelMap = {
+          flight2_staging: { txt: "Flight 2 Staging", cls: "win" },
+          flight1_isolated: { txt: "Flight 1 Testing", cls: "lab" },
+          rejected: { txt: "Rejected (No Edge)", cls: "tie" },
+        };
+
+        document.getElementById("lab-list").innerHTML = labRules.map((r) => {
+          const meta = labelMap[r.status] || { txt: r.status, cls: "tie" };
+          const statsLine = r.flight1_delta !== null
+            ? 'Paired Δ: ' + (r.flight1_delta >= 0 ? '+' : '') + r.flight1_delta.toFixed(4) +
+              ' · 95% CI: [' + r.flight1_ci_95[0].toFixed(4) + ', ' + r.flight1_ci_95[1].toFixed(4) + ']' +
+              ' · ' + r.flight1_wins_losses
+            : r.flight1_gate_notes + ' · weight β=' + r.beta;
+          return (
+            '<div class="rule-item">' +
+              '<div class="rule-top">' +
+                '<span class="rule-name">' + r.name + '</span>' +
+                '<span class="badge ' + meta.cls + '">' + meta.txt + '</span>' +
+              '</div>' +
+              '<div class="rule-desc">' + r.summary + '</div>' +
+              '<div class="rule-stats">' + statsLine + '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      // Wire tabs
+      document.querySelectorAll('[data-window]').forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeWindow = btn.getAttribute("data-window");
+          document.querySelectorAll('[data-window]').forEach((b) => b.classList.toggle("active", b === btn));
+          renderScorecard();
+        });
+      });
+
+      document.querySelectorAll('[data-day]').forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeDayTab = btn.getAttribute("data-day");
+          document.querySelectorAll('[data-day]').forEach((b) => b.classList.toggle("active", b === btn));
+          renderOpenerCard();
+        });
+      });
+
+      renderScorecard();
+      renderOpenerCard();
+      renderPoolCountdown();
+      renderRecentTable();
+      renderRulesLab();
+    })();
+  </script>
+</body>
+</html>

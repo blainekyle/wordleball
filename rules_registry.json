@@ -1,0 +1,89 @@
+{
+  "brand": "Wordleball",
+  "schema_version": "1.0",
+  "main_version": "v1.0",
+  "v1_0_baseline": {
+    "version": "v1.0",
+    "rolling_500_avg": 3.17,
+    "all_2026_avg": 3.1919,
+    "failures_500": 1,
+    "failures_2026": 1,
+    "archive_end_date": "2026-12-10"
+  },
+  "current_main_metrics": {
+    "version": "v1.0",
+    "rolling_500_avg": 3.17,
+    "all_2026_avg": 3.1919,
+    "wins_vs_v1_0": 0,
+    "losses_vs_v1_0": 0,
+    "failures_500": 1,
+    "failures_2026": 1,
+    "delta_vs_v1_0_500": 0.0,
+    "delta_vs_v1_0_2026": 0.0,
+    "promoted_rule_ids": [],
+    "updated_at": "2026-12-10"
+  },
+  "gate_policy": {
+    "bootstrap_resamples": 1000,
+    "confidence_level": 0.95,
+    "require_mean_delta_lt_zero": true,
+    "require_ci_upper_lt_zero": true,
+    "max_net_new_failures": 0
+  },
+  "rules": [
+    {
+      "id": "editorial_momentum_90d",
+      "name": "90-Day Editorial Cadence Momentum",
+      "feature_fn": "editorial_momentum_90d",
+      "beta": 1.5,
+      "status": "flight1_isolated",
+      "plain_english_summary": "Raises the odds on NYT editorial bonus words whenever editors have been inserting them more often over the past 90 days.",
+      "hypothesis": "NYT's 2026 editorial insertion rate rose above 15%; scaling editorial_extra log-odds by trailing 90-day cadence may trim guesses on non-original words without hurting unused answers.",
+      "created_at": "2026-12-10",
+      "updated_at": "2026-12-10",
+      "flight1_result": null,
+      "flight2_result": null
+    },
+    {
+      "id": "recent_ending_cooldown",
+      "name": "3-Day Suffix Cooldown",
+      "feature_fn": "recent_ending_cooldown",
+      "beta": -0.35,
+      "status": "flight1_isolated",
+      "plain_english_summary": "Gently down-weights answers sharing the exact same 2-letter ending (like -ER or -LY) as any of the previous 3 daily puzzles.",
+      "hypothesis": "Human curation tends to avoid back-to-back identical word endings across consecutive days.",
+      "created_at": "2026-12-10",
+      "updated_at": "2026-12-10",
+      "flight1_result": null,
+      "flight2_result": null
+    },
+    {
+      "id": "vintage_gap_alignment",
+      "name": "Dynamic Vintage Repeat Cycle Alignment",
+      "feature_fn": "vintage_gap_alignment",
+      "beta": 0.45,
+      "status": "flight1_isolated",
+      "plain_english_summary": "Focuses repeat odds more tightly on 2021-era words sitting closest to NYT's trailing observed repeat interval (~4.6 years).",
+      "hypothesis": "As NYT recycles 2021 solutions roughly in chronological order, sharpening repeat mass near the trailing empirical mean gap may improve repeat solves.",
+      "created_at": "2026-12-10",
+      "updated_at": "2026-12-10",
+      "flight1_result": null,
+      "flight2_result": null
+    }
+  ],
+  "changelog": [
+    {
+      "version": "v1.0",
+      "date": "2026-12-10",
+      "title": "Base 2026 Bayesian Model",
+      "plain_english_description": "Tracks all 2,001 past NYT answers, focuses probability on remaining unused curated words (~80% mass), models NYT's ~4.6-year repeat cooldown curve (~11% repeat rate), and weights NYT editorial additions while using exact expected-guesses lookahead under 15 candidates.",
+      "promoted_rule_ids": [],
+      "rolling_500_avg": 3.17,
+      "all_2026_avg": 3.1919,
+      "failures_500": 1,
+      "delta_vs_v1_0": 0.0,
+      "delta_vs_wordlebot_500": -0.34,
+      "delta_vs_wordlebot_2026": -0.3662
+    }
+  ]
+}

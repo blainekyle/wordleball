@@ -41,6 +41,7 @@ FILES_TO_SYNC: List[str] = [
     "docs/index.html",
     "docs/dashboard_data.js",
     ".github/workflows/daily_wordle.yml",
+    ".git/config",
     "raw_data/valid_all.txt",
     "raw_data/original_curated.txt",
     "raw_data/wordlebot_3158.txt",

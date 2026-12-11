@@ -5,89 +5,13 @@
   "brand": "Wordleball",
   "tagline": "Beating WordleBot by playing the live 2026 NYT word pool, not a static dictionary.",
   "version": "v1.0",
-  "generated_at_utc": "2026-12-10T21:26:24Z",
+  "generated_at_utc": "2026-12-11T19:41:12Z",
   "today": {
-    "date": "2026-12-10",
-    "puzzle_index": 2000,
-    "answer": "SAPPY",
-    "is_repeat": false,
-    "pre_puzzle_status": "unused",
-    "recommended_opener": {
-      "word": "SATER",
-      "entropy_bits": 5.781,
-      "status": "valid_guess_only"
-    },
-    "top_unused_opener": {
-      "word": "SANER",
-      "entropy_bits": 5.693,
-      "status": "unused"
-    },
-    "top_5_openers": [
-      {
-        "rank": 1,
-        "word": "SATER",
-        "entropy_bits": 5.781,
-        "status": "valid_guess_only"
-      },
-      {
-        "rank": 2,
-        "word": "RAISE",
-        "entropy_bits": 5.748,
-        "status": "used_recent"
-      },
-      {
-        "rank": 3,
-        "word": "SALET",
-        "entropy_bits": 5.71,
-        "status": "valid_guess_only"
-      },
-      {
-        "rank": 4,
-        "word": "SANER",
-        "entropy_bits": 5.693,
-        "status": "unused"
-      },
-      {
-        "rank": 5,
-        "word": "TARSE",
-        "entropy_bits": 5.699,
-        "status": "valid_guess_only"
-      }
-    ],
-    "wordleball_solve": {
-      "guesses_used": 3,
-      "solved": true,
-      "sequence": [
-        "SATER",
-        "SALON",
-        "SAPPY"
-      ],
-      "patterns": [
-        "GGBBB",
-        "GGBBB",
-        "GGGGG"
-      ]
-    },
-    "wordlebot_solve": {
-      "guesses_used": 3,
-      "solved": true,
-      "sequence": [
-        "TARSE",
-        "PYLON",
-        "SAPPY"
-      ],
-      "patterns": [
-        "BGBYB",
-        "YYBBB",
-        "GGGGG"
-      ]
-    },
-    "outcome": "tie",
-    "guesses_saved_today": 0
-  },
-  "next_puzzle": {
     "date": "2026-12-11",
     "puzzle_index": 2001,
+    "answer": "ZILCH",
+    "is_repeat": false,
+    "pre_puzzle_status": "editorial_extra",
     "recommended_opener": {
       "word": "SATER",
       "entropy_bits": 5.779,
@@ -130,47 +54,129 @@
         "status": "valid_guess_only"
       }
     ],
-    "effective_target_pool": 906.49,
+    "wordleball_solve": {
+      "guesses_used": 5,
+      "solved": true,
+      "sequence": [
+        "SATER",
+        "DIMLY",
+        "VIGIL",
+        "FILCH",
+        "ZILCH"
+      ],
+      "patterns": [
+        "BBBBB",
+        "BGBYB",
+        "BGBBY",
+        "BGGGG",
+        "GGGGG"
+      ]
+    },
+    "wordlebot_solve": {
+      "guesses_used": 4,
+      "solved": true,
+      "sequence": [
+        "TARSE",
+        "COLIN",
+        "FILCH",
+        "ZILCH"
+      ],
+      "patterns": [
+        "BBBBB",
+        "YBGYB",
+        "BGGGG",
+        "GGGGG"
+      ]
+    },
+    "outcome": "behind",
+    "guesses_saved_today": -1
+  },
+  "next_puzzle": {
+    "date": "2026-12-12",
+    "puzzle_index": 2002,
+    "recommended_opener": {
+      "word": "SATER",
+      "entropy_bits": 5.779,
+      "status": "valid_guess_only"
+    },
+    "top_unused_opener": {
+      "word": "SANER",
+      "entropy_bits": 5.69,
+      "status": "unused"
+    },
+    "top_5_openers": [
+      {
+        "rank": 1,
+        "word": "SATER",
+        "entropy_bits": 5.779,
+        "status": "valid_guess_only"
+      },
+      {
+        "rank": 2,
+        "word": "RAISE",
+        "entropy_bits": 5.747,
+        "status": "used_recent"
+      },
+      {
+        "rank": 3,
+        "word": "SALET",
+        "entropy_bits": 5.706,
+        "status": "valid_guess_only"
+      },
+      {
+        "rank": 4,
+        "word": "SANER",
+        "entropy_bits": 5.69,
+        "status": "unused"
+      },
+      {
+        "rank": 5,
+        "word": "TARSE",
+        "entropy_bits": 5.698,
+        "status": "valid_guess_only"
+      }
+    ],
+    "effective_target_pool": 906.67,
     "prior_entropy_bits": 9.824
   },
   "scorecard": {
     "rolling_500": {
       "label": "Last 500 Puzzles (Leak-Free)",
       "puzzles": 500,
-      "date_range": "2025-07-29..2026-12-10",
+      "date_range": "2025-07-30..2026-12-11",
       "wordleball_avg": 3.17,
-      "wordlebot_avg": 3.51,
-      "guesses_saved": 0.34,
-      "delta": -0.34,
+      "wordlebot_avg": 3.512,
+      "guesses_saved": 0.342,
+      "delta": -0.342,
       "win_rate_pct": 99.8,
       "failures": 1,
       "wordlebot_failures": 1,
       "wordleball_2_3": {
-        "twos": 51,
-        "threes": 331,
+        "twos": 52,
+        "threes": 330,
         "two_or_three_count": 382,
         "two_or_three_pct": 76.4
       },
       "wordlebot_2_3": {
         "twos": 10,
-        "threes": 249,
-        "two_or_three_count": 259,
-        "two_or_three_pct": 51.8
+        "threes": 248,
+        "two_or_three_count": 258,
+        "two_or_three_pct": 51.6
       },
       "wordleball_dist": {
         "1": 0,
-        "2": 51,
-        "3": 331,
-        "4": 104,
-        "5": 11,
+        "2": 52,
+        "3": 330,
+        "4": 103,
+        "5": 12,
         "6": 2,
         "fail": 1
       },
       "wordlebot_dist": {
         "1": 0,
         "2": 10,
-        "3": 249,
-        "4": 220,
+        "3": 248,
+        "4": 221,
         "5": 19,
         "6": 1,
         "fail": 1
@@ -178,59 +184,59 @@
     },
     "all_2026": {
       "label": "All 2026 Puzzles",
-      "puzzles": 344,
-      "date_range": "2026-01-01..2026-12-10",
-      "wordleball_avg": 3.1919,
-      "wordlebot_avg": 3.5581,
-      "guesses_saved": 0.3662,
-      "delta": -0.3662,
+      "puzzles": 345,
+      "date_range": "2026-01-01..2026-12-11",
+      "wordleball_avg": 3.1942,
+      "wordlebot_avg": 3.5623,
+      "guesses_saved": 0.3681,
+      "delta": -0.3681,
       "win_rate_pct": 99.71,
       "failures": 1,
       "wordlebot_failures": 1,
       "wordleball_2_3": {
-        "twos": 38,
-        "threes": 219,
+        "twos": 39,
+        "threes": 218,
         "two_or_three_count": 257,
-        "two_or_three_pct": 74.7
+        "two_or_three_pct": 74.5
       },
       "wordlebot_2_3": {
         "twos": 6,
-        "threes": 161,
-        "two_or_three_count": 167,
-        "two_or_three_pct": 48.5
+        "threes": 160,
+        "two_or_three_count": 166,
+        "two_or_three_pct": 48.1
       },
       "wordleball_dist": {
         "1": 0,
-        "2": 38,
-        "3": 219,
+        "2": 39,
+        "3": 218,
         "4": 74,
-        "5": 10,
+        "5": 11,
         "6": 2,
         "fail": 1
       },
       "wordlebot_dist": {
         "1": 0,
         "2": 6,
-        "3": 161,
-        "4": 159,
+        "3": 160,
+        "4": 161,
         "5": 16,
         "6": 1,
         "fail": 1
       },
-      "repeat_era_puzzles": 312,
-      "repeat_era_wordleball_avg": 3.1987,
-      "repeat_era_wordlebot_avg": 3.5385,
-      "repeat_era_saved": 0.3398
+      "repeat_era_puzzles": 313,
+      "repeat_era_wordleball_avg": 3.2013,
+      "repeat_era_wordlebot_avg": 3.5431,
+      "repeat_era_saved": 0.3418
     }
   },
   "pool_countdown": {
-    "total_puzzles_played": 2001,
+    "total_puzzles_played": 2002,
     "original_curated_total": 2309,
     "unused_remaining": 426,
     "unused_pct_of_original": 18.4,
-    "used_vintage": 875,
+    "used_vintage": 876,
     "used_recent": 1093,
-    "editorial_extra": 778,
+    "editorial_extra": 777,
     "valid_guess_only": 11683,
     "tier_prob_mass_pct": {
       "unused": 79.8,
@@ -240,10 +246,43 @@
       "valid_guess_only": 0.0
     },
     "repeats_in_2026": 33,
-    "repeat_rate_pct": 10.58,
+    "repeat_rate_pct": 10.54,
     "mean_repeat_gap_years": 4.6
   },
   "recent_14_days": [
+    {
+      "date": "2026-12-11",
+      "puzzle_index": 2001,
+      "answer": "ZILCH",
+      "is_repeat": false,
+      "pre_puzzle_status": "editorial_extra",
+      "wordleball_guesses": 5,
+      "wordleball_solved": true,
+      "wordleball_sequence": [
+        "SATER",
+        "DIMLY",
+        "VIGIL",
+        "FILCH",
+        "ZILCH"
+      ],
+      "wordleball_patterns": [
+        "BBBBB",
+        "BGBYB",
+        "BGBBY",
+        "BGGGG",
+        "GGGGG"
+      ],
+      "wordlebot_guesses": 4,
+      "wordlebot_solved": true,
+      "wordlebot_sequence": [
+        "TARSE",
+        "COLIN",
+        "FILCH",
+        "ZILCH"
+      ],
+      "outcome": "behind",
+      "delta": 1
+    },
     {
       "date": "2026-12-10",
       "puzzle_index": 2000,
@@ -624,34 +663,6 @@
       ],
       "outcome": "win",
       "delta": -1
-    },
-    {
-      "date": "2026-11-27",
-      "puzzle_index": 1987,
-      "answer": "SHEAF",
-      "is_repeat": false,
-      "pre_puzzle_status": "editorial_extra",
-      "wordleball_guesses": 3,
-      "wordleball_solved": true,
-      "wordleball_sequence": [
-        "SATER",
-        "SHALE",
-        "SHEAF"
-      ],
-      "wordleball_patterns": [
-        "GYBYB",
-        "GGYBY",
-        "GGGGG"
-      ],
-      "wordlebot_guesses": 3,
-      "wordlebot_solved": true,
-      "wordlebot_sequence": [
-        "TARSE",
-        "SPEAK",
-        "SHEAF"
-      ],
-      "outcome": "tie",
-      "delta": 0
     }
   ],
   "rules_lab": {

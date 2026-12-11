@@ -1,54 +1,54 @@
 {
   "brand": "Wordleball",
   "benchmark_meta": {
-    "reference_date": "2026-12-11",
-    "archive_range": "2021-06-19..2026-12-10",
-    "all_2026_range": "2026-01-01..2026-12-10",
-    "rolling_500_range": "2025-07-29..2026-12-10",
+    "reference_date": "2026-12-12",
+    "archive_range": "2021-06-19..2026-12-11",
+    "all_2026_range": "2026-01-01..2026-12-11",
+    "rolling_500_range": "2025-07-30..2026-12-11",
     "active_promoted_rules": [],
     "leak_free_verified": true,
-    "runtime_seconds": 52.58
+    "runtime_seconds": 25.37
   },
   "all_2026_puzzles": {
     "wordleball_solver": {
-      "puzzles": 344,
-      "average_guesses": 3.1919,
-      "average_guesses_solved_only": 3.1808,
+      "puzzles": 345,
+      "average_guesses": 3.1942,
+      "average_guesses_solved_only": 3.1831,
       "win_rate_pct": 99.71,
       "failure_count": 1,
       "fallback_to_all_valid_count": 3,
       "guess_distribution": {
         "1": 0,
-        "2": 38,
-        "3": 219,
+        "2": 39,
+        "3": 218,
         "4": 74,
-        "5": 10,
+        "5": 11,
         "6": 2,
         "fail": 1
       }
     },
     "flat_prior_wordlebot_baseline": {
-      "puzzles": 344,
-      "average_guesses": 3.5581,
-      "average_guesses_solved_only": 3.5481,
+      "puzzles": 345,
+      "average_guesses": 3.5623,
+      "average_guesses_solved_only": 3.5523,
       "win_rate_pct": 99.71,
       "failure_count": 1,
       "fallback_to_all_valid_count": 4,
       "guess_distribution": {
         "1": 0,
         "2": 6,
-        "3": 161,
-        "4": 159,
+        "3": 160,
+        "4": 161,
         "5": 16,
         "6": 1,
         "fail": 1
       }
     },
-    "score_delta_vs_flat_baseline": -0.3662,
+    "score_delta_vs_flat_baseline": -0.3681,
     "flat_uniform_3158_reference": {
-      "puzzles": 344,
-      "average_guesses": 3.593,
-      "average_guesses_solved_only": 3.5831,
+      "puzzles": 345,
+      "average_guesses": 3.5942,
+      "average_guesses_solved_only": 3.5843,
       "win_rate_pct": 99.71,
       "failure_count": 1,
       "fallback_to_all_valid_count": 4,
@@ -56,33 +56,33 @@
         "1": 0,
         "2": 3,
         "3": 153,
-        "4": 172,
+        "4": 173,
         "5": 14,
         "6": 1,
         "fail": 1
       }
     },
-    "score_delta_vs_flat_3158": -0.4011,
+    "score_delta_vs_flat_3158": -0.4,
     "post_feb2_repeat_era": {
-      "puzzles": 312,
-      "wordleball_avg": 3.1987,
-      "flat_baseline_avg": 3.5385,
-      "score_delta": -0.3398
+      "puzzles": 313,
+      "wordleball_avg": 3.2013,
+      "flat_baseline_avg": 3.5431,
+      "score_delta": -0.3418
     },
     "tier_breakdown": {
       "editorial_extra": {
-        "count": 52,
-        "bayesian_avg": 3.6346,
-        "baseline_avg": 3.8077,
-        "delta": -0.1731,
+        "count": 53,
+        "bayesian_avg": 3.6604,
+        "baseline_avg": 3.8113,
+        "delta": -0.1509,
         "bayesian_fails": 0,
         "baseline_fails": 0
       },
       "unused": {
         "count": 255,
-        "bayesian_avg": 3.0039,
+        "bayesian_avg": 3.0,
         "baseline_avg": 3.5098,
-        "delta": -0.5059,
+        "delta": -0.5098,
         "bayesian_fails": 0,
         "baseline_fails": 0
       },
@@ -97,8 +97,8 @@
       "used_vintage": {
         "count": 31,
         "bayesian_avg": 3.6452,
-        "baseline_avg": 3.3548,
-        "delta": 0.2904,
+        "baseline_avg": 3.3871,
+        "delta": 0.2581,
         "bayesian_fails": 0,
         "baseline_fails": 0
       },
@@ -122,32 +122,32 @@
       "fallback_to_all_valid_count": 4,
       "guess_distribution": {
         "1": 0,
-        "2": 51,
-        "3": 331,
-        "4": 104,
-        "5": 11,
+        "2": 52,
+        "3": 330,
+        "4": 103,
+        "5": 12,
         "6": 2,
         "fail": 1
       }
     },
     "flat_prior_wordlebot_baseline": {
       "puzzles": 500,
-      "average_guesses": 3.51,
-      "average_guesses_solved_only": 3.503,
+      "average_guesses": 3.512,
+      "average_guesses_solved_only": 3.505,
       "win_rate_pct": 99.8,
       "failure_count": 1,
       "fallback_to_all_valid_count": 5,
       "guess_distribution": {
         "1": 0,
         "2": 10,
-        "3": 249,
-        "4": 220,
+        "3": 248,
+        "4": 221,
         "5": 19,
         "6": 1,
         "fail": 1
       }
     },
-    "score_delta_vs_flat_baseline": -0.34,
+    "score_delta_vs_flat_baseline": -0.342,
     "flat_uniform_3158_reference": {
       "puzzles": 500,
       "average_guesses": 3.56,
@@ -168,18 +168,18 @@
     "score_delta_vs_flat_3158": -0.39,
     "tier_breakdown": {
       "editorial_extra": {
-        "count": 58,
-        "bayesian_avg": 3.6379,
-        "baseline_avg": 3.8103,
-        "delta": -0.1724,
+        "count": 59,
+        "bayesian_avg": 3.661,
+        "baseline_avg": 3.8136,
+        "delta": -0.1526,
         "bayesian_fails": 0,
         "baseline_fails": 0
       },
       "unused": {
-        "count": 404,
-        "bayesian_avg": 3.0347,
-        "baseline_avg": 3.4629,
-        "delta": -0.4282,
+        "count": 403,
+        "bayesian_avg": 3.0298,
+        "baseline_avg": 3.4615,
+        "delta": -0.4317,
         "bayesian_fails": 0,
         "baseline_fails": 0
       },
@@ -194,8 +194,8 @@
       "used_vintage": {
         "count": 31,
         "bayesian_avg": 3.6452,
-        "baseline_avg": 3.3548,
-        "delta": 0.2904,
+        "baseline_avg": 3.3871,
+        "delta": 0.2581,
         "bayesian_fails": 0,
         "baseline_fails": 0
       },
@@ -210,6 +210,39 @@
     }
   },
   "recent_14_days": [
+    {
+      "date": "2026-12-11",
+      "puzzle_index": 2001,
+      "answer": "ZILCH",
+      "is_repeat": false,
+      "pre_puzzle_status": "editorial_extra",
+      "wordleball_guesses": 5,
+      "wordleball_solved": true,
+      "wordleball_sequence": [
+        "SATER",
+        "DIMLY",
+        "VIGIL",
+        "FILCH",
+        "ZILCH"
+      ],
+      "wordleball_patterns": [
+        "BBBBB",
+        "BGBYB",
+        "BGBBY",
+        "BGGGG",
+        "GGGGG"
+      ],
+      "wordlebot_guesses": 4,
+      "wordlebot_solved": true,
+      "wordlebot_sequence": [
+        "TARSE",
+        "COLIN",
+        "FILCH",
+        "ZILCH"
+      ],
+      "outcome": "behind",
+      "delta": 1
+    },
     {
       "date": "2026-12-10",
       "puzzle_index": 2000,
@@ -590,90 +623,62 @@
       ],
       "outcome": "win",
       "delta": -1
-    },
-    {
-      "date": "2026-11-27",
-      "puzzle_index": 1987,
-      "answer": "SHEAF",
-      "is_repeat": false,
-      "pre_puzzle_status": "editorial_extra",
-      "wordleball_guesses": 3,
-      "wordleball_solved": true,
-      "wordleball_sequence": [
-        "SATER",
-        "SHALE",
-        "SHEAF"
-      ],
-      "wordleball_patterns": [
-        "GYBYB",
-        "GGYBY",
-        "GGGGG"
-      ],
-      "wordlebot_guesses": 3,
-      "wordlebot_solved": true,
-      "wordlebot_sequence": [
-        "TARSE",
-        "SPEAK",
-        "SHEAF"
-      ],
-      "outcome": "tie",
-      "delta": 0
     }
   ],
   "today_top_5_openers": [
     {
       "rank": 1,
       "word": "sater",
-      "entropy_bits": 5.77873,
-      "composite_score": 5.77873,
+      "entropy_bits": 5.77902,
+      "composite_score": 5.77902,
       "status": "valid_guess_only",
       "prior_prob": 0.0
     },
     {
       "rank": 2,
       "word": "raise",
-      "entropy_bits": 5.74668,
-      "composite_score": 5.7467,
+      "entropy_bits": 5.74695,
+      "composite_score": 5.74697,
       "status": "used_recent",
       "prior_prob": 3e-06
     },
     {
       "rank": 3,
       "word": "salet",
-      "entropy_bits": 5.70544,
-      "composite_score": 5.70544,
+      "entropy_bits": 5.70552,
+      "composite_score": 5.70552,
       "status": "valid_guess_only",
       "prior_prob": 0.0
     },
     {
       "rank": 4,
       "word": "saner",
-      "entropy_bits": 5.69002,
-      "composite_score": 5.69752,
+      "entropy_bits": 5.69032,
+      "composite_score": 5.69782,
       "status": "unused",
-      "prior_prob": 0.001874
+      "prior_prob": 0.001873
     },
     {
       "rank": 5,
       "word": "tarse",
-      "entropy_bits": 5.69745,
-      "composite_score": 5.69745,
+      "entropy_bits": 5.69779,
+      "composite_score": 5.69779,
       "status": "valid_guess_only",
       "prior_prob": 0.0
     }
   ],
   "today_top_unused_opener": {
     "word": "saner",
-    "entropy_bits": 5.69002,
-    "composite_score": 5.69752,
+    "entropy_bits": 5.69032,
+    "composite_score": 5.69782,
     "status": "unused",
-    "prior_prob": 0.001874
+    "prior_prob": 0.001873
   },
   "today_pool_metrics": {
-    "prior_entropy_bits": 9.82414,
-    "effective_target_pool": 906.49,
+    "prior_entropy_bits": 9.82443,
+    "effective_target_pool": 906.67,
     "best_opener": "sater",
-    "best_opener_entropy_bits": 5.77873,
+    "best_opener_entropy_bits": 5.77902,
     "reachable_turn2_patterns": 151
   }
 }

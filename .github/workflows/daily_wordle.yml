@@ -2,8 +2,12 @@ name: Wordleball Daily Update
 
 on:
   schedule:
-    # 12:10 AM EST (05:10 UTC) right after NYT's midnight daily rollover
-    - cron: '10 5 * * *'
+    # Off-peak multi-slot schedule (UTC) for resilience against GitHub cron drops:
+    # 12:23 AM EST / 1:23 AM EDT, 3:17 AM EST / 4:17 AM EDT, 6:43 AM EST / 7:43 AM EDT
+    # publish_dashboard.py is idempotent: backup slots exit cleanly with no changes once updated.
+    - cron: '23 5 * * *'
+    - cron: '17 8 * * *'
+    - cron: '43 11 * * *'
   workflow_dispatch:
   push:
     paths:
@@ -11,6 +15,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: wordleball-daily-update
+  cancel-in-progress: false
 
 jobs:
   update-wordleball:
@@ -40,6 +48,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No Wordleball updates to commit."
           else
-            git commit -m "chore(wordleball): daily puzzle & dashboard update [skip ci]"
+            git commit -m "chore(wordleball): daily puzzle & dashboard update"
             git push
           fi

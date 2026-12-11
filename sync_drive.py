@@ -37,6 +37,7 @@ FILES_TO_SYNC: List[str] = [
     "archive.json",
     "word_pool.json",
     "opener_cache.json",
+    "blind_opener_cache.json",
     "benchmark_results.json",
     "docs/index.html",
     "docs/dashboard_data.js",

@@ -5,11 +5,11 @@ Wordleball Daily Update & GitHub Pages Publisher.
 Runs the daily autonomous Wordleball pipeline:
   1. Incrementally fetches any new official NYT Wordle puzzles since the last entry
      in `archive.json` and refreshes `word_pool.json` using active `promoted_main` rules.
-  2. Solves today's puzzle (strictly leak-free using history < today) to compute
-     Wordleball's recommended #1 opener, top ace-eligible unused opener, and head-to-head
-     solve trace vs. the flat-prior NYT WordleBot baseline.
+  2. Solves today's puzzle (strictly leak-free using history < today) across all three
+     contexts: Wordleball (live 2026 Bayesian), NYT WordleBot Baseline (curated memoryless),
+     and Blind Full-Wordlist (all 14,855 valid words uniform).
   3. Updates `opener_cache.json` for the live upcoming pool and refreshes
-     `benchmark_results.json` when the archive or active rules have changed.
+     `benchmark_results.json` when the archive, active rules, or schema have changed.
   4. Writes `docs/dashboard_data.js` (cross-origin embeddable `window.WORDLEBALL_DATA`)
      for GitHub Pages (`docs/index.html`) and external embeds (e.g. bstr.video).
 """
@@ -22,7 +22,7 @@ import json
 import logging
 import time
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 import benchmark
 import build_priors
@@ -64,15 +64,16 @@ def _solve_today_head_to_head(
     original_curated: set[str],
     base_editorial_3158: set[str],
     promoted_rules: List,
+    latest_recent_row: Dict[str, object],
+    blind_meta: Dict[str, object],
 ) -> Dict[str, object]:
-    """Strictly leak-free prediction & solve for the latest puzzle in archive.json."""
+    """Strictly leak-free prediction & 3-way solve for the latest puzzle in archive.json."""
     today_idx = len(archive) - 1
     row = archive[today_idx]
     pidx = int(row["puzzle_index"])
     date_iso = str(row["date"])
     secret = str(row["solution"])
 
-    # Strictly history < today_idx
     last_used_map: Dict[str, int] = {}
     known_editorial: set[str] = set(base_editorial_3158)
     for prev in archive[:today_idx]:
@@ -105,7 +106,6 @@ def _solve_today_head_to_head(
     unused_today = {w for w, st in zip(engine.targets, today_statuses) if st == "unused"}
     status_by_target = {w: st for w, st in zip(engine.targets, today_statuses)}
 
-    # Rank today's pre-solve openers
     cand_indices = [i for i, w in enumerate(today_weights) if w > 0.0]
     w_sum = sum(today_weights[i] for i in cand_indices)
     cand_probs = [today_weights[i] / w_sum for i in cand_indices]
@@ -127,6 +127,8 @@ def _solve_today_head_to_head(
 
     b_u = int(wb_game["guesses_used"])
     f_u = int(bot_game["guesses_used"])
+    bl_u = latest_recent_row["blind_guesses"]
+    bl_eff = int(bl_u) if bl_u is not None else 7
     outcome = "win" if b_u < f_u else ("tie" if b_u == f_u else "behind")
 
     pre_status = classify_word_status(
@@ -149,6 +151,10 @@ def _solve_today_head_to_head(
             "entropy_bits": round(float(top_unused["entropy_bits"]), 3),
             "status": "unused",
         } if top_unused else None,
+        "blind_opener": {
+            "word": blind_meta["opener"],
+            "entropy_bits": round(float(blind_meta["opener_entropy_bits"]), 3),
+        },
         "top_5_openers": [
             {
                 "rank": idx + 1,
@@ -170,31 +176,32 @@ def _solve_today_head_to_head(
             "sequence": [w.upper() for w in bot_game["guesses"]],
             "patterns": bot_game["patterns"],
         },
+        "blind_solve": {
+            "guesses_used": bl_u,
+            "solved": bool(latest_recent_row["blind_solved"]),
+            "sequence": latest_recent_row["blind_sequence"],
+            "patterns": latest_recent_row["blind_patterns"],
+        },
         "outcome": outcome,
         "guesses_saved_today": f_u - b_u,
+        "guesses_saved_vs_blind_today": bl_eff - b_u,
     }
 
 
 def publish(force_benchmark: bool = False) -> Dict[str, object]:
     logger = setup_logger()
-    logger.info("=== Wordleball: Starting publish_dashboard.py ===")
+    logger.info("=== Wordleball: Starting publish_dashboard.py (3-way blind comparison) ===")
     t0 = time.time()
 
     registry = load_registry(REGISTRY_PATH)
     promoted_rules = get_rules_by_status(registry, "promoted_main")
     promoted_ids = [r.rule_id for r in promoted_rules]
 
-    # Step 1: Incrementally fetch new NYT puzzles & rebuild word_pool.json
     data_summary = build_priors.build_and_validate(active_rules=promoted_rules)
-
-    # Step 2: Load shared solver engine once
     engine, archive, original_curated, base_editorial_3158 = benchmark.load_benchmark_environment(logger)
-
-    # Step 3: Refresh opener_cache.json for upcoming live puzzle
-    opener_summary = solver.generate_today_opener_cache(engine=engine)
+    solver.generate_today_opener_cache(engine=engine)
     opener_cache = json.loads(solver.OPENER_CACHE_PATH.read_text(encoding="utf-8"))
 
-    # Step 4: Refresh benchmark_results.json if needed (or forced)
     archive_end = str(archive[-1]["date"])
     need_bench = force_benchmark or (not benchmark.RESULTS_PATH.exists())
     if not need_bench:
@@ -205,7 +212,7 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
                 need_bench = True
             elif meta.get("active_promoted_rules", []) != promoted_ids:
                 need_bench = True
-            elif "recent_14_days" not in existing_bench:
+            elif not meta.get("blind_context_included"):
                 need_bench = True
         except Exception:
             need_bench = True
@@ -214,29 +221,61 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
         bench_summary = benchmark.run_full_benchmark(engine=engine, active_rules=promoted_rules)
     else:
         bench_summary = json.loads(benchmark.RESULTS_PATH.read_text(encoding="utf-8"))
-        logger.info("Reused up-to-date benchmark_results.json for %s", archive_end)
+        logger.info("Reused up-to-date 3-way benchmark_results.json for %s", archive_end)
 
-    # Step 5: Compute today's leak-free head-to-head prediction & solve
-    today_card = _solve_today_head_to_head(engine, archive, original_curated, base_editorial_3158, promoted_rules)
+    blind_meta = bench_summary["blind_full_wordlist_meta"]
+    latest_recent = bench_summary["recent_14_days"][0]
+    today_card = _solve_today_head_to_head(
+        engine, archive, original_curated, base_editorial_3158, promoted_rules, latest_recent, blind_meta
+    )
 
-    # Step 6: Assemble plain-English dashboard payload
-    r500_wb = bench_summary["rolling_last_500_puzzles"]["wordleball_solver"]
-    r500_bot = bench_summary["rolling_last_500_puzzles"]["flat_prior_wordlebot_baseline"]
-    y26_wb = bench_summary["all_2026_puzzles"]["wordleball_solver"]
-    y26_bot = bench_summary["all_2026_puzzles"]["flat_prior_wordlebot_baseline"]
-    rep_era = bench_summary["all_2026_puzzles"]["post_feb2_repeat_era"]
-
-    r500_wb_23 = _two_three_stats(r500_wb["guess_distribution"], int(r500_wb["puzzles"]))
-    r500_bot_23 = _two_three_stats(r500_bot["guess_distribution"], int(r500_bot["puzzles"]))
-    y26_wb_23 = _two_three_stats(y26_wb["guess_distribution"], int(y26_wb["puzzles"]))
-    y26_bot_23 = _two_three_stats(y26_bot["guess_distribution"], int(y26_bot["puzzles"]))
+    def _build_window_scorecard(key: str, label: str, date_range: str) -> Dict[str, object]:
+        sec = bench_summary[key]
+        wb = sec["wordleball_solver"]
+        bot = sec["flat_prior_wordlebot_baseline"]
+        bl = sec["blind_full_wordlist_14855"]
+        puzzles = int(wb["puzzles"])
+        out = {
+            "label": label,
+            "puzzles": puzzles,
+            "date_range": date_range,
+            "wordleball_avg": wb["average_guesses"],
+            "wordlebot_avg": bot["average_guesses"],
+            "blind_avg": bl["average_guesses"],
+            "guesses_saved": round(float(bot["average_guesses"]) - float(wb["average_guesses"]), 4),
+            "guesses_saved_vs_blind": round(float(bl["average_guesses"]) - float(wb["average_guesses"]), 4),
+            "delta": sec["score_delta_vs_flat_baseline"],
+            "delta_vs_blind": sec["score_delta_vs_blind_14855"],
+            "edge_decomposition": sec["edge_decomposition"],
+            "win_rate_pct": wb["win_rate_pct"],
+            "wordlebot_win_rate_pct": bot["win_rate_pct"],
+            "blind_win_rate_pct": bl["win_rate_pct"],
+            "failures": wb["failure_count"],
+            "wordlebot_failures": bot["failure_count"],
+            "blind_failures": bl["failure_count"],
+            "wordleball_2_3": _two_three_stats(wb["guess_distribution"], puzzles),
+            "wordlebot_2_3": _two_three_stats(bot["guess_distribution"], puzzles),
+            "blind_2_3": _two_three_stats(bl["guess_distribution"], puzzles),
+            "wordleball_dist": wb["guess_distribution"],
+            "wordlebot_dist": bot["guess_distribution"],
+            "blind_dist": bl["guess_distribution"],
+            "tier_breakdown": sec["tier_breakdown"],
+        }
+        if "post_feb2_repeat_era" in sec:
+            rep = sec["post_feb2_repeat_era"]
+            out["repeat_era_puzzles"] = rep["puzzles"]
+            out["repeat_era_wordleball_avg"] = rep["wordleball_avg"]
+            out["repeat_era_wordlebot_avg"] = rep["flat_baseline_avg"]
+            out["repeat_era_blind_avg"] = rep["blind_14855_avg"]
+            out["repeat_era_saved"] = round(float(rep["flat_baseline_avg"]) - float(rep["wordleball_avg"]), 4)
+            out["repeat_era_saved_vs_blind"] = round(float(rep["blind_14855_avg"]) - float(rep["wordleball_avg"]), 4)
+        return out
 
     pool_counts = data_summary["word_pool"]["tier_counts"]
     orig_total = int(data_summary["word_pool"]["original_curated_count"])
     unused_rem = int(pool_counts["unused"])
     mean_gap_puzzles = data_summary["archive"].get("mean_repeat_gap_puzzles") or 1670.0
 
-    # Format rules lab cleanly for layman UI
     def _format_rule_card(r: Dict[str, object]) -> Dict[str, object]:
         f1 = r.get("flight1_result")
         f1_500 = f1.get("rolling_500") if isinstance(f1, dict) else None
@@ -268,6 +307,7 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
         "tagline": "Beating WordleBot by playing the live 2026 NYT word pool, not a static dictionary.",
         "version": registry["main_version"],
         "generated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "blind_context": blind_meta,
         "today": today_card,
         "next_puzzle": {
             "date": opener_cache["reference_date"],
@@ -282,6 +322,10 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
                 "entropy_bits": round(float(next_top_unused["entropy_bits"]), 3),
                 "status": "unused",
             } if next_top_unused else None,
+            "blind_opener": {
+                "word": blind_meta["opener"],
+                "entropy_bits": round(float(blind_meta["opener_entropy_bits"]), 3),
+            },
             "top_5_openers": [
                 {
                     "rank": item["rank"],
@@ -295,42 +339,16 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
             "prior_entropy_bits": round(float(opener_cache["prior_entropy_bits"]), 3),
         },
         "scorecard": {
-            "rolling_500": {
-                "label": "Last 500 Puzzles (Leak-Free)",
-                "puzzles": r500_wb["puzzles"],
-                "date_range": bench_summary["benchmark_meta"]["rolling_500_range"],
-                "wordleball_avg": r500_wb["average_guesses"],
-                "wordlebot_avg": r500_bot["average_guesses"],
-                "guesses_saved": round(float(r500_bot["average_guesses"]) - float(r500_wb["average_guesses"]), 4),
-                "delta": bench_summary["rolling_last_500_puzzles"]["score_delta_vs_flat_baseline"],
-                "win_rate_pct": r500_wb["win_rate_pct"],
-                "failures": r500_wb["failure_count"],
-                "wordlebot_failures": r500_bot["failure_count"],
-                "wordleball_2_3": r500_wb_23,
-                "wordlebot_2_3": r500_bot_23,
-                "wordleball_dist": r500_wb["guess_distribution"],
-                "wordlebot_dist": r500_bot["guess_distribution"],
-            },
-            "all_2026": {
-                "label": "All 2026 Puzzles",
-                "puzzles": y26_wb["puzzles"],
-                "date_range": bench_summary["benchmark_meta"]["all_2026_range"],
-                "wordleball_avg": y26_wb["average_guesses"],
-                "wordlebot_avg": y26_bot["average_guesses"],
-                "guesses_saved": round(float(y26_bot["average_guesses"]) - float(y26_wb["average_guesses"]), 4),
-                "delta": bench_summary["all_2026_puzzles"]["score_delta_vs_flat_baseline"],
-                "win_rate_pct": y26_wb["win_rate_pct"],
-                "failures": y26_wb["failure_count"],
-                "wordlebot_failures": y26_bot["failure_count"],
-                "wordleball_2_3": y26_wb_23,
-                "wordlebot_2_3": y26_bot_23,
-                "wordleball_dist": y26_wb["guess_distribution"],
-                "wordlebot_dist": y26_bot["guess_distribution"],
-                "repeat_era_puzzles": rep_era["puzzles"],
-                "repeat_era_wordleball_avg": rep_era["wordleball_avg"],
-                "repeat_era_wordlebot_avg": rep_era["flat_baseline_avg"],
-                "repeat_era_saved": round(float(rep_era["flat_baseline_avg"]) - float(rep_era["wordleball_avg"]), 4),
-            },
+            "rolling_500": _build_window_scorecard(
+                "rolling_last_500_puzzles",
+                "Last 500 Puzzles (Leak-Free)",
+                bench_summary["benchmark_meta"]["rolling_500_range"],
+            ),
+            "all_2026": _build_window_scorecard(
+                "all_2026_puzzles",
+                "All 2026 Puzzles",
+                bench_summary["benchmark_meta"]["all_2026_range"],
+            ),
         },
         "pool_countdown": {
             "total_puzzles_played": data_summary["archive"]["total_puzzles"],
@@ -370,8 +388,10 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
     DASHBOARD_JS_PATH.write_text(js_content, encoding="utf-8")
 
     elapsed = round(time.time() - t0, 2)
-    logger.info("Published %s (%d bytes) in %.2fs", DASHBOARD_JS_PATH, len(js_content), elapsed)
+    logger.info("Published 3-way %s (%d bytes) in %.2fs", DASHBOARD_JS_PATH, len(js_content), elapsed)
 
+    r500 = dashboard_payload["scorecard"]["rolling_500"]
+    y26 = dashboard_payload["scorecard"]["all_2026"]
     return {
         "brand": "Wordleball",
         "status": "ok",
@@ -380,20 +400,23 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
         "today_puzzle": {
             "date": today_card["date"],
             "puzzle_index": today_card["puzzle_index"],
-            "answer": today_card["answer"],
-            "recommended_opener": today_card["recommended_opener"]["word"],
-            "top_unused_opener": today_card["top_unused_opener"]["word"] if today_card["top_unused_opener"] else None,
             "wordleball_guesses": today_card["wordleball_solve"]["guesses_used"],
             "wordlebot_guesses": today_card["wordlebot_solve"]["guesses_used"],
+            "blind_14855_guesses": today_card["blind_solve"]["guesses_used"],
             "outcome": today_card["outcome"],
         },
-        "next_puzzle_opener": dashboard_payload["next_puzzle"]["recommended_opener"]["word"],
-        "next_puzzle_unused_opener": dashboard_payload["next_puzzle"]["top_unused_opener"]["word"] if dashboard_payload["next_puzzle"]["top_unused_opener"] else None,
-        "rolling_500_avg": dashboard_payload["scorecard"]["rolling_500"]["wordleball_avg"],
-        "rolling_500_delta_vs_wordlebot": dashboard_payload["scorecard"]["rolling_500"]["delta"],
-        "all_2026_avg": dashboard_payload["scorecard"]["all_2026"]["wordleball_avg"],
-        "all_2026_delta_vs_wordlebot": dashboard_payload["scorecard"]["all_2026"]["delta"],
-        "unused_remaining": unused_rem,
+        "rolling_500_3way": {
+            "wordleball_avg": r500["wordleball_avg"],
+            "wordlebot_avg": r500["wordlebot_avg"],
+            "blind_14855_avg": r500["blind_avg"],
+            "edge_decomposition": r500["edge_decomposition"],
+        },
+        "all_2026_3way": {
+            "wordleball_avg": y26["wordleball_avg"],
+            "wordlebot_avg": y26["wordlebot_avg"],
+            "blind_14855_avg": y26["blind_avg"],
+            "edge_decomposition": y26["edge_decomposition"],
+        },
         "dashboard_data_js_bytes": len(js_content),
         "runtime_seconds": elapsed,
     }
@@ -401,7 +424,7 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Wordleball Daily Update & GitHub Pages Publisher")
-    parser.add_argument("--force-benchmark", action="store_true", help="Force full rolling-500 benchmark recomputation.")
+    parser.add_argument("--force-benchmark", action="store_true", help="Force full 3-way rolling-500 benchmark recomputation.")
     args = parser.parse_args()
     summary = publish(force_benchmark=args.force_benchmark)
     print(json.dumps(summary, indent=2))

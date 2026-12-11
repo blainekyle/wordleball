@@ -201,8 +201,8 @@ static double solve_recursive(
         return 2.0 - top_p;
     }
 
-    int k_limit = (depth == 0) ? 96 : ((depth == 1) ? 32 : 16);
-    if (k_limit < n_cand + 16) k_limit = n_cand + 16;
+    int k_limit = (depth == 0) ? 96 : ((depth == 1) ? 24 : 12);
+    if (k_limit < n_cand + 12) k_limit = n_cand + 12;
 
     uint8_t *is_cand_guess = (uint8_t *)calloc((size_t)n_guess, sizeof(uint8_t));
     for (int i = 0; i < n_cand; i++) {
@@ -325,7 +325,7 @@ static double solve_recursive(
         }
 
         int g = shortlist[s_i].guess_idx;
-        if (turns_left == 2 || shortlist[s_i].max_bucket <= 2) {
+        if (turns_left == 2 || shortlist[s_i].max_bucket <= 2 || depth >= 2) {
             if (shortlist[s_i].lb < best_cost) {
                 best_cost = shortlist[s_i].lb;
                 best_g = g;
@@ -430,7 +430,7 @@ static double solve_recursive(
     return best_cost;
 }
 
-/* Public ctypes entry point for exact lookahead. */
+/* Public ctypes entry point for exact lookahead (packs compact L2-cache sub-table). */
 double solve_exact_lookahead(
     const uint8_t *table,
     int n_guess,
@@ -442,9 +442,39 @@ double solve_exact_lookahead(
     int turns_left,
     int *out_best_guess
 ) {
-    return solve_recursive(
-        table, n_guess, n_target, target_to_guess,
-        cand_idx, cand_probs, n_cand,
+    if (n_cand <= 2 || turns_left <= 1) {
+        return solve_recursive(
+            table, n_guess, n_target, target_to_guess,
+            cand_idx, cand_probs, n_cand,
+            turns_left, 0, 1e18, out_best_guess
+        );
+    }
+
+    /* Pack (n_guess x n_cand) contiguous sub-table (~200 KB) for L2-cache locality */
+    uint8_t *packed = (uint8_t *)malloc((size_t)n_guess * (size_t)n_cand);
+    int *local_idx = (int *)malloc((size_t)n_cand * sizeof(int));
+    int *local_t2g = (int *)malloc((size_t)n_cand * sizeof(int));
+    for (int i = 0; i < n_cand; i++) {
+        local_idx[i] = i;
+        local_t2g[i] = target_to_guess[cand_idx[i]];
+    }
+    #pragma omp parallel for schedule(static)
+    for (int g = 0; g < n_guess; g++) {
+        const uint8_t *src = table + (size_t)g * (size_t)n_target;
+        uint8_t *dst = packed + (size_t)g * (size_t)n_cand;
+        for (int i = 0; i < n_cand; i++) {
+            dst[i] = src[cand_idx[i]];
+        }
+    }
+
+    double res = solve_recursive(
+        packed, n_guess, n_cand, local_t2g,
+        local_idx, cand_probs, n_cand,
         turns_left, 0, 1e18, out_best_guess
     );
+
+    free(local_t2g);
+    free(local_idx);
+    free(packed);
+    return res;
 }

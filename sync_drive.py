@@ -23,6 +23,7 @@ AG_FOLDER_ID = "1KClefjm1idq6ONI6zoii06Jf03HQDV5s"
 
 FILES_TO_SYNC: List[str] = [
     ".gitignore",
+    "README.md",
     "_wordle_core.c",
     "priors.py",
     "rules_engine.py",
@@ -38,10 +39,12 @@ FILES_TO_SYNC: List[str] = [
     "word_pool.json",
     "opener_cache.json",
     "blind_opener_cache.json",
+    "alltime_history_cache.json",
     "benchmark_results.json",
     "docs/index.html",
     "docs/dashboard_data.js",
     ".github/workflows/daily_wordle.yml",
+    ".github/workflows/flight_audit.yml",
     ".git/config",
     "raw_data/valid_all.txt",
     "raw_data/original_curated.txt",

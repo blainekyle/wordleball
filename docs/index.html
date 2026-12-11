@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Wordleball — Beating WordleBot with Live 2026 Odds</title>
-  <meta name="description" content="Wordleball tracks every past NYT Wordle answer, the 2026 repeat cooldown, and editorial additions to outperform NYT WordleBot and a blind 14,855-word solver daily." />
+  <meta name="description" content="Wordleball tracks every past NYT Wordle answer from Day 0, the 2026 repeat cooldown cross-fade, and editorial additions to outperform NYT WordleBot and a blind 14,855-word solver daily." />
   <style>
     :root {
       --bg: #f6f7f9;
@@ -139,18 +139,9 @@
       color: var(--green);
       font-family: var(--font-mono);
     }
-    .tagline {
-      font-size: 0.92rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    .tagline { font-size: 0.92rem; color: var(--text-muted); margin-top: 2px; }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .btn {
       appearance: none;
@@ -166,30 +157,11 @@
     }
     .btn:hover { background: var(--surface-alt); }
 
-    .meta-stamp {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-    }
+    .meta-stamp { font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono); }
 
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
-      margin-bottom: 22px;
-    }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 22px; }
     @media (max-width: 860px) {
       .grid-4 { grid-template-columns: repeat(2, 1fr); }
       .grid-3 { grid-template-columns: 1fr; }
@@ -216,16 +188,8 @@
       gap: 10px;
       margin-bottom: 14px;
     }
-    .section-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    .section-sub {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    .section-title { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+    .section-sub { font-size: 0.84rem; color: var(--text-muted); margin-top: 2px; }
 
     .kpi-label {
       font-size: 0.76rem;
@@ -242,13 +206,11 @@
       line-height: 1.15;
     }
     .kpi-value.positive { color: var(--green); }
-    .kpi-detail {
-      font-size: 0.81rem;
-      color: var(--text-muted);
-    }
+    .kpi-detail { font-size: 0.81rem; color: var(--text-muted); }
 
     .tab-group {
       display: inline-flex;
+      flex-wrap: wrap;
       background: var(--surface-alt);
       padding: 3px;
       border-radius: 10px;
@@ -258,9 +220,9 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 7px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -302,13 +264,7 @@
       margin-bottom: 10px;
     }
     .opener-meta { display: flex; flex-direction: column; gap: 2px; }
-    .opener-tag {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-    }
+    .opener-tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
     .opener-note { font-size: 0.8rem; color: var(--text-muted); }
 
     .mini-rank-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -323,66 +279,39 @@
 
     .solve-board { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
     .solve-row { display: flex; align-items: center; gap: 10px; }
-    .turn-num {
-      width: 18px;
-      font-size: 0.76rem;
-      font-family: var(--font-mono);
-      color: var(--text-muted);
-      text-align: right;
-    }
+    .turn-num { width: 18px; font-size: 0.76rem; font-family: var(--font-mono); color: var(--text-muted); text-align: right; }
 
     .spoiler-blur { filter: blur(7px); transition: filter 0.2s; cursor: pointer; }
     .spoiler-blur.revealed { filter: none; cursor: default; }
 
     /* Distribution Bars */
-    .dist-row {
-      display: grid;
-      grid-template-columns: 32px 1fr;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 9px;
-    }
-    .dist-label {
-      font-size: 0.8rem;
-      font-weight: 700;
-      font-family: var(--font-mono);
-      color: var(--text-muted);
-      text-align: right;
-    }
+    .dist-row { display: grid; grid-template-columns: 32px 1fr; align-items: center; gap: 10px; margin-bottom: 9px; }
+    .dist-label { font-size: 0.8rem; font-weight: 700; font-family: var(--font-mono); color: var(--text-muted); text-align: right; }
     .dist-bars { display: flex; flex-direction: column; gap: 3px; }
     .bar-track { display: flex; align-items: center; gap: 8px; }
-    .bar-fill {
-      height: 11px;
-      border-radius: 4px;
-      min-width: 3px;
-      transition: width 0.35s ease;
-    }
+    .bar-fill { height: 11px; border-radius: 4px; min-width: 3px; transition: width 0.35s ease; }
     .bar-fill.wb { background: var(--green-tile); }
     .bar-fill.bot { background: var(--bot-bar); }
     .bar-fill.blind { background: var(--blind-bar); }
-    .bar-count {
-      font-size: 0.74rem;
-      font-family: var(--font-mono);
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
+    .bar-count { font-size: 0.74rem; font-family: var(--font-mono); color: var(--text-muted); white-space: nowrap; }
 
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 12px;
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+
+    /* SVG Charts */
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 10px 6px;
+      margin-bottom: 14px;
     }
-    .legend-dot {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
+    .chart-svg { width: 100%; height: auto; display: block; }
+    .chart-grid { stroke: var(--border); stroke-width: 1; }
+    .chart-axis-text { fill: var(--text-muted); font-size: 11px; font-family: var(--font-mono); }
+    .chart-end-label { font-size: 11px; font-weight: 700; font-family: var(--font-mono); }
 
     /* 3-Way Step-Down Ladder */
     .ladder-card {
@@ -394,16 +323,8 @@
       flex-direction: column;
       gap: 4px;
     }
-    .ladder-card.highlight {
-      border-color: var(--green-tile);
-      background: var(--green-soft);
-    }
-    .ladder-num {
-      font-size: 1.7rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      font-family: var(--font-mono);
-    }
+    .ladder-card.highlight { border-color: var(--green-tile); background: var(--green-soft); }
+    .ladder-num { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.03em; font-family: var(--font-mono); }
     .ladder-title { font-size: 0.88rem; font-weight: 700; }
     .ladder-desc { font-size: 0.79rem; color: var(--text-muted); }
 
@@ -422,48 +343,20 @@
     .meter-seg.recent { background: var(--gray-tile); }
     .meter-seg.editorial { background: var(--accent); }
 
-    .pool-stats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-    @media (max-width: 720px) {
-      .pool-stats { grid-template-columns: repeat(2, 1fr); }
-    }
-    .pool-pill {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-    }
+    .pool-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .pool-stats { grid-template-columns: repeat(2, 1fr); } }
+    .pool-pill { padding: 10px 12px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border); }
     .pool-pill strong { display: block; font-size: 1.15rem; margin-top: 2px; }
     .pool-pill span { font-size: 0.76rem; color: var(--text-muted); }
 
     /* Tables */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td {
-      text-align: left;
-      padding: 10px 10px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    th {
-      font-size: 0.73rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 700; }
     tr:last-child td { border-bottom: none; }
 
-    .badge {
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 700;
-    }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
     .badge.win { background: var(--green-soft); color: var(--green); }
     .badge.tie { background: var(--surface-alt); color: var(--text-muted); }
     .badge.behind { background: var(--danger-soft); color: var(--danger); }
@@ -473,28 +366,11 @@
 
     /* Rule Lab Cards */
     .rule-list { display: flex; flex-direction: column; gap: 10px; }
-    .rule-item {
-      padding: 14px 16px;
-      border-radius: 10px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-    }
-    .rule-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
+    .rule-item { padding: 14px 16px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border); }
+    .rule-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
     .rule-name { font-weight: 700; font-size: 0.92rem; }
     .rule-desc { font-size: 0.84rem; color: var(--text-muted); }
-    .rule-stats {
-      margin-top: 8px;
-      font-size: 0.76rem;
-      font-family: var(--font-mono);
-      color: var(--text-muted);
-    }
+    .rule-stats { margin-top: 8px; font-size: 0.76rem; font-family: var(--font-mono); color: var(--text-muted); }
 
     footer {
       margin-top: 32px;
@@ -539,8 +415,10 @@
         <div class="section-sub" id="window-sub">Leak-free daily simulation using only answers published before each day.</div>
       </div>
       <div class="tab-group" role="tablist" aria-label="Benchmark Window">
-        <button class="tab-btn active" data-window="rolling_500" type="button">Last 500 Days</button>
+        <button class="tab-btn active" data-window="rolling_500" type="button">Last 500d</button>
+        <button class="tab-btn" data-window="all_time" type="button" id="alltime-tab-btn">All-Time</button>
         <button class="tab-btn" data-window="all_2026" type="button">All 2026</button>
+        <button class="tab-btn" data-window="trailing_90" type="button">Last 90d</button>
       </div>
     </div>
 
@@ -570,11 +448,44 @@
           </div>
         </div>
         <div class="legend">
-          <span><span class="legend-dot" style="background:var(--green-tile)"></span>Wordleball (Live 2026)</span>
+          <span><span class="legend-dot" style="background:var(--green-tile)"></span>Wordleball (Live Bayesian)</span>
           <span><span class="legend-dot" style="background:var(--bot-bar)"></span>WordleBot (Curated)</span>
           <span><span class="legend-dot" style="background:var(--blind-bar)"></span>Blind (All 14,855)</span>
         </div>
         <div id="dist-chart"></div>
+      </div>
+    </div>
+
+    <!-- All-Time Causal Learning Curve (Day 0 -> Present) -->
+    <div class="card card-section">
+      <div class="section-head">
+        <div>
+          <div class="section-title">All-Time Causal Learning Curve (Day 0 → Present)</div>
+          <div class="section-sub" id="curve-sub">Starting from zero history on June 19, 2021 (#0), Wordleball mimics a pure solver early on and pulls steadily ahead as past answers accumulate.</div>
+        </div>
+        <span class="badge win" id="alltime-headline-badge"></span>
+      </div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:var(--green-tile)"></span>Wordleball Cumulative Avg</span>
+        <span><span class="legend-dot" style="background:var(--bot-bar)"></span>WordleBot Baseline (Flat)</span>
+        <span><span class="legend-dot" style="background:var(--blind-bar)"></span>Blind 14,855 (Flat)</span>
+      </div>
+      <div class="svg-wrap" id="learning-curve-svg"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Puzzles</th>
+              <th>Wordleball Avg</th>
+              <th>WordleBot Avg</th>
+              <th>Blind (14,855)</th>
+              <th>Edge vs. Bot</th>
+              <th>Edge vs. Blind</th>
+            </tr>
+          </thead>
+          <tbody id="annual-tbody"></tbody>
+        </table>
       </div>
     </div>
 
@@ -583,7 +494,7 @@
       <div class="section-head">
         <div>
           <div class="section-title">Where the Edge Comes From: Blind vs. Curated vs. Live History</div>
-          <div class="section-sub" id="decomp-sub">Isolating the exact impact of dictionary pruning vs. past-answer exclusions and selective 2026 repeat re-inclusions.</div>
+          <div class="section-sub">Isolating curated dictionary pruning vs. past-answer exclusions and selective 2026 repeat re-inclusions for the selected window.</div>
         </div>
         <span class="badge win" id="total-edge-badge"></span>
       </div>
@@ -605,17 +516,32 @@
       </div>
     </div>
 
-    <!-- Pool Depletion Countdown -->
+    <!-- Pool Countdown + Virgin-Dictionary Cross-Fade Runway Projection -->
     <div class="card card-section">
       <div class="section-head">
         <div>
-          <div class="section-title">Live 2026 Word Pool Countdown</div>
-          <div class="section-sub" id="pool-sub">Most of the original 2,309 answers have already been used, while NYT selectively recycles 2021-era repeats.</div>
+          <div class="section-title">Virgin Word Pool Countdown &amp; Repeat Cross-Fade Runway (2026–2032)</div>
+          <div class="section-sub" id="pool-sub"></div>
         </div>
         <span class="badge win" id="unused-badge"></span>
       </div>
       <div class="meter-bar" id="pool-meter"></div>
-      <div class="pool-stats" id="pool-stats"></div>
+      <div class="pool-stats" id="pool-stats" style="margin-bottom:18px"></div>
+
+      <div class="section-head" style="margin-top:8px">
+        <div>
+          <div class="section-title" style="font-size:0.96rem">Projected Virgin-Dictionary Exhaustion: Flat Repeats vs. Cross-Fade Interleaving</div>
+          <div class="section-sub">How smoothly ramping repeat rates as virgin words run low stretches the remaining original dictionary years further.</div>
+        </div>
+        <span class="badge lab" id="runway-ext-badge"></span>
+      </div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:var(--green-tile)"></span>Dynamic Cross-Fade Interleaving</span>
+        <span><span class="legend-dot" style="background:var(--blind-bar)"></span>Flat 2026 Rate (10.6% constant)</span>
+        <span><span class="legend-dot" style="background:var(--gray-tile)"></span>No Repeats (Pre-2026 0%)</span>
+      </div>
+      <div class="svg-wrap" id="runway-svg"></div>
+      <div class="grid-3" id="runway-milestones" style="margin-bottom:0"></div>
     </div>
 
     <!-- Recent 14-Day Head-to-Head Log -->
@@ -648,9 +574,10 @@
     <div class="card">
       <div class="section-head">
         <div>
-          <div class="section-title">Model Changelog &amp; Rule Lab</div>
-          <div class="section-sub">New ideas only merge into Wordleball if they beat our current model across 500 days with 95% statistical confidence and zero extra losses.</div>
+          <div class="section-title">Model Changelog &amp; Automated Rule Lab</div>
+          <div class="section-sub" id="lab-schedule-sub">New ideas only merge if they pass Flight 1 (isolated 95% paired bootstrap) and Flight 2 (combined leave-one-out ablation) with zero extra failures.</div>
         </div>
+        <span class="badge lab" id="freeze-cadence-badge"></span>
       </div>
       <div class="grid-2" style="margin-bottom:0">
         <div>
@@ -665,7 +592,7 @@
     </div>
 
     <footer>
-      <span>Wordleball — Automated daily Bayesian Wordle engine. Updated via GitHub Actions.</span>
+      <span>Wordleball — Automated daily Bayesian Wordle engine &amp; weekly Flight 1/2 auditor.</span>
       <span>Data endpoint: <code>./dashboard_data.js</code> (<code>window.WORDLEBALL_DATA</code>)</span>
     </footer>
   </div>
@@ -705,6 +632,9 @@
       document.getElementById("ver-pill").textContent = D.version;
       document.getElementById("tagline").textContent = D.tagline;
       document.getElementById("updated-stamp").textContent = "Updated " + D.today.date + " (#" + D.today.puzzle_index + ")";
+      if (D.scorecard.all_time) {
+        document.getElementById("alltime-tab-btn").textContent = "All-Time (" + D.scorecard.all_time.puzzles.toLocaleString() + "d)";
+      }
 
       function renderTiles(word, patternStr, small, defaultCls) {
         const letters = String(word || "").toUpperCase().split("");
@@ -720,22 +650,22 @@
         const sc = D.scorecard[activeWindow];
         const ed = sc.edge_decomposition;
         document.getElementById("window-sub").textContent =
-          sc.label + " (" + sc.date_range + ", " + sc.puzzles + " puzzles) — strictly leak-free.";
+          sc.label + " (" + sc.date_range + ", " + sc.puzzles.toLocaleString() + " puzzles) — strictly leak-free.";
 
         const savedVsBot = Math.round(sc.guesses_saved * sc.puzzles);
         const savedVsBlind = Math.round(sc.guesses_saved_vs_blind * sc.puzzles);
         const kpis = [
           {
             label: "Wordleball Average",
-            value: sc.wordleball_avg.toFixed(2),
+            value: sc.wordleball_avg.toFixed(3),
             cls: "positive",
-            detail: "Bot: " + sc.wordlebot_avg.toFixed(2) + " · Blind 14,855: " + sc.blind_avg.toFixed(2),
+            detail: "Bot: " + sc.wordlebot_avg.toFixed(3) + " · Blind 14,855: " + sc.blind_avg.toFixed(3),
           },
           {
             label: "Edge vs. Blind 14,855",
-            value: "−" + sc.guesses_saved_vs_blind.toFixed(2),
+            value: "−" + sc.guesses_saved_vs_blind.toFixed(3),
             cls: "positive",
-            detail: "~" + savedVsBlind + " fewer guesses (−" + sc.guesses_saved.toFixed(2) + " vs. Bot, ~" + savedVsBot + ")",
+            detail: "~" + savedVsBlind.toLocaleString() + " fewer guesses (−" + sc.guesses_saved.toFixed(3) + " vs. Bot, ~" + savedVsBot.toLocaleString() + ")",
           },
           {
             label: "Solved in 2 or 3",
@@ -745,7 +675,7 @@
           },
           {
             label: "Win Rate",
-            value: sc.win_rate_pct.toFixed(1) + "%",
+            value: sc.win_rate_pct.toFixed(2) + "%",
             cls: "",
             detail: "Fails: " + sc.failures + " WB · " + sc.wordlebot_failures + " Bot · " + sc.blind_failures + " Blind",
           },
@@ -759,14 +689,13 @@
           '</div>'
         ).join("");
 
-        // 3-way Guess Distribution
         const keys = ["1", "2", "3", "4", "5", "6", "fail"];
         let maxCount = 1;
         keys.forEach((k) => {
           maxCount = Math.max(maxCount, sc.wordleball_dist[k] || 0, sc.wordlebot_dist[k] || 0, sc.blind_dist[k] || 0);
         });
         document.getElementById("dist-sub").textContent =
-          sc.label + " (" + sc.puzzles + " puzzles) — Wordleball shifts solves from 4s–5s into 2s–3s.";
+          sc.label + " (" + sc.puzzles.toLocaleString() + " puzzles) — Wordleball shifts solves from 4s–5s into 2s–3s.";
         document.getElementById("dist-chart").innerHTML = keys.map((k) => {
           const wbC = sc.wordleball_dist[k] || 0;
           const botC = sc.wordlebot_dist[k] || 0;
@@ -796,7 +725,6 @@
           );
         }).join("");
 
-        // 3-Way Edge Decomposition Ladder & Tier Breakdown
         document.getElementById("total-edge-badge").textContent =
           "−" + ed.total_saved_vs_blind.toFixed(3) + " guesses/day vs. Blind 14,855";
 
@@ -807,7 +735,7 @@
             '<span class="badge blind" style="align-self:flex-start">1. Blind Full-Wordlist</span>' +
             '<div class="ladder-num">' + ed.blind_14855_avg.toFixed(3) + '</div>' +
             '<div class="ladder-title">All 14,855 Valid Words · Opens ' + blindOpener + '</div>' +
-            '<div class="ladder-desc">Treats every obscure guess &amp; plural equally. Never misses a surprise word, but wastes ~0.87 guesses/day.</div>' +
+            '<div class="ladder-desc">Treats every obscure guess &amp; plural equally. Never misses an unlisted surprise word, but pays a heavy daily tax.</div>' +
           '</div>' +
           '<div class="ladder-card">' +
             '<span class="badge tie" style="align-self:flex-start">2. Curated Pruning (−' + ed.saved_from_curated_pruning.toFixed(3) + ')</span>' +
@@ -818,13 +746,13 @@
           '<div class="ladder-card highlight">' +
             '<span class="badge win" style="align-self:flex-start">3. Exclusions + Repeats (−' + ed.saved_from_exclusions_and_repeats.toFixed(3) + ')</span>' +
             '<div class="ladder-num" style="color:var(--green)">' + ed.wordleball_bayesian_avg.toFixed(3) + '</div>' +
-            '<div class="ladder-title">Wordleball Live 2026 · Opens ' + wbOpener + '</div>' +
+            '<div class="ladder-title">Wordleball Live Bayesian · Opens ' + wbOpener + '</div>' +
             '<div class="ladder-desc">Down-weights recent answers while selectively re-including ~4.6-yr vintage words to capture NYT repeats.</div>' +
           '</div>';
 
         const tierLabels = [
-          { key: "unused", name: "Unused Curated Answers", note: "Core remaining NYT pool (~80% mass)" },
-          { key: "used_vintage", name: "2026 Vintage Repeats (3+ yrs)", note: "Selectively re-included via ~4.6-yr curve" },
+          { key: "unused", name: "Unused Curated Answers", note: "Core remaining NYT pool" },
+          { key: "used_vintage", name: "Vintage Repeats (3+ yrs)", note: "Selectively re-included via ~4.6-yr curve" },
           { key: "editorial_extra", name: "NYT Editorial Bonus Words", note: "WordleBot 3,158 additions (0.05 weight)" },
           { key: "used_recent", name: "Early Repeats (<3 yrs)", note: "Kept alive via 1e-4 safety floor" },
           { key: "valid_guess_only", name: "Unlisted NYT Curveballs", note: "Outside 3,158 list (uniform fallback)" },
@@ -848,6 +776,151 @@
               '</tr>'
             );
           }).join("");
+      }
+
+      function renderAllTimeLearningCurve() {
+        const at = D.scorecard.all_time;
+        const atl = D.all_time_learning;
+        if (!at || !atl) return;
+
+        document.getElementById("alltime-headline-badge").textContent =
+          "All-Time (" + at.puzzles.toLocaleString() + "d): " + at.wordleball_avg.toFixed(3) + " vs. " + at.wordlebot_avg.toFixed(3) + " Bot (" + at.delta.toFixed(3) + ")";
+
+        const pts = atl.cumulative_trajectory || [];
+        if (pts.length > 1) {
+          const W = 900, H = 250;
+          const padL = 52, padR = 76, padT = 18, padB = 34;
+          const pw = W - padL - padR, ph = H - padT - padB;
+          const minY = 3.10, maxY = 4.25;
+          const minX = pts[0].puzzle_count, maxX = pts[pts.length - 1].puzzle_count;
+
+          const sx = (x) => padL + ((x - minX) / Math.max(1, maxX - minX)) * pw;
+          const sy = (y) => padT + ((maxY - Math.min(maxY, Math.max(minY, y))) / (maxY - minY)) * ph;
+
+          const makePath = (field) => pts.map((p, i) => (i === 0 ? "M" : "L") + sx(p.puzzle_count).toFixed(1) + "," + sy(p[field]).toFixed(1)).join(" ");
+
+          const yTicks = [3.2, 3.4, 3.6, 3.8, 4.0, 4.2];
+          const gridLines = yTicks.map((v) =>
+            '<line class="chart-grid" x1="' + padL + '" y1="' + sy(v).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + sy(v).toFixed(1) + '"/>' +
+            '<text class="chart-axis-text" x="' + (padL - 8) + '" y="' + (sy(v) + 4).toFixed(1) + '" text-anchor="end">' + v.toFixed(1) + '</text>'
+          ).join("");
+
+          // Year vertical guides
+          const seenYears = {};
+          const yearMarks = [];
+          pts.forEach((p) => {
+            const yr = p.date.slice(0, 4);
+            if (!seenYears[yr]) {
+              seenYears[yr] = true;
+              yearMarks.push({ yr, x: sx(p.puzzle_count) });
+            }
+          });
+          const xLines = yearMarks.map((m) =>
+            '<line class="chart-grid" stroke-dasharray="3,4" x1="' + m.x.toFixed(1) + '" y1="' + padT + '" x2="' + m.x.toFixed(1) + '" y2="' + (H - padB) + '"/>' +
+            '<text class="chart-axis-text" x="' + m.x.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle">' + m.yr + '</text>'
+          ).join("");
+
+          const last = pts[pts.length - 1];
+          const endX = sx(last.puzzle_count) + 6;
+
+          document.getElementById("learning-curve-svg").innerHTML =
+            '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="All-time cumulative average guesses learning curve">' +
+              gridLines + xLines +
+              '<path d="' + makePath("blind_cum_avg") + '" fill="none" stroke="var(--blind-bar)" stroke-width="2.4" stroke-linejoin="round"/>' +
+              '<path d="' + makePath("wordlebot_cum_avg") + '" fill="none" stroke="var(--bot-bar)" stroke-width="2.4" stroke-dasharray="6,4" stroke-linejoin="round"/>' +
+              '<path d="' + makePath("wordleball_cum_avg") + '" fill="none" stroke="var(--green-tile)" stroke-width="3" stroke-linejoin="round"/>' +
+              '<text class="chart-end-label" x="' + endX.toFixed(1) + '" y="' + (sy(last.blind_cum_avg) + 4).toFixed(1) + '" fill="var(--blind-bar)">' + last.blind_cum_avg.toFixed(3) + '</text>' +
+              '<text class="chart-end-label" x="' + endX.toFixed(1) + '" y="' + (sy(last.wordlebot_cum_avg) + 4).toFixed(1) + '" fill="var(--bot-bar)">' + last.wordlebot_cum_avg.toFixed(3) + '</text>' +
+              '<text class="chart-end-label" x="' + endX.toFixed(1) + '" y="' + (sy(last.wordleball_cum_avg) + 4).toFixed(1) + '" fill="var(--green)">' + last.wordleball_cum_avg.toFixed(3) + '</text>' +
+            '</svg>';
+        }
+
+        document.getElementById("annual-tbody").innerHTML = (atl.annual_comps || []).map((y) => {
+          const dBot = y.delta_vs_bot;
+          const dBl = y.delta_vs_blind;
+          return (
+            '<tr>' +
+              '<td><strong>' + y.year + '</strong></td>' +
+              '<td style="font-family:var(--font-mono)">' + y.puzzles + '</td>' +
+              '<td><strong>' + y.wordleball_avg.toFixed(3) + '</strong>' + (y.wordleball_fails ? ' <span class="badge behind">' + y.wordleball_fails + 'X</span>' : '') + '</td>' +
+              '<td>' + y.wordlebot_avg.toFixed(3) + (y.wordlebot_fails ? ' <span class="badge behind">' + y.wordlebot_fails + 'X</span>' : '') + '</td>' +
+              '<td>' + y.blind_avg.toFixed(3) + '</td>' +
+              '<td><span class="badge ' + (dBot < 0 ? 'win' : 'tie') + '">' + (dBot <= 0 ? '−' : '+') + Math.abs(dBot).toFixed(3) + '</span></td>' +
+              '<td><span class="badge win">−' + Math.abs(dBl).toFixed(3) + '</span></td>' +
+            '</tr>'
+          );
+        }).join("");
+      }
+
+      function renderRunwayProjection() {
+        const rw = D.virgin_runway;
+        if (!rw || !rw.series) return;
+
+        const mNo = rw.milestones.no_repeats;
+        const mFl = rw.milestones.flat_2026_rate;
+        const mCf = rw.milestones.crossfade;
+
+        document.getElementById("runway-ext-badge").textContent =
+          rw.crossfade_extension_years_to_50_left
+            ? "Cross-fade adds +" + rw.crossfade_extension_years_to_50_left + " yrs to 50-word mark"
+            : "Cross-fade stretches virgin pool past 2032";
+
+        const sNo = rw.series.no_repeats;
+        const sFl = rw.series.flat_2026_rate;
+        const sCf = rw.series.crossfade;
+
+        const W = 900, H = 230;
+        const padL = 48, padR = 64, padT = 16, padB = 34;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const maxDay = sCf[sCf.length - 1].day_offset;
+        const maxU = Math.max(450, rw.starting_unused);
+
+        const sx = (d) => padL + (d / Math.max(1, maxDay)) * pw;
+        const sy = (u) => padT + ((maxU - Math.max(0, u)) / maxU) * ph;
+        const makePath = (arr) => arr.map((p, i) => (i === 0 ? "M" : "L") + sx(p.day_offset).toFixed(1) + "," + sy(p.virgin_remaining).toFixed(1)).join(" ");
+
+        const yTicks = [0, 100, 200, 300, 400];
+        const gridLines = yTicks.map((v) =>
+          '<line class="chart-grid" x1="' + padL + '" y1="' + sy(v).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + sy(v).toFixed(1) + '"/>' +
+          '<text class="chart-axis-text" x="' + (padL - 8) + '" y="' + (sy(v) + 4).toFixed(1) + '" text-anchor="end">' + v + '</text>'
+        ).join("");
+
+        const seenYrs = {};
+        const xLines = sCf.filter((p) => {
+          const y = p.date.slice(0, 4);
+          if (!seenYrs[y]) { seenYrs[y] = true; return true; }
+          return false;
+        }).map((p) =>
+          '<line class="chart-grid" stroke-dasharray="3,4" x1="' + sx(p.day_offset).toFixed(1) + '" y1="' + padT + '" x2="' + sx(p.day_offset).toFixed(1) + '" y2="' + (H - padB) + '"/>' +
+          '<text class="chart-axis-text" x="' + sx(p.day_offset).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle">' + p.date.slice(0, 4) + '</text>'
+        ).join("");
+
+        const cfEnd = sCf[sCf.length - 1];
+        document.getElementById("runway-svg").innerHTML =
+          '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Projected virgin word pool depletion curves">' +
+            gridLines + xLines +
+            '<path d="' + makePath(sNo) + '" fill="none" stroke="var(--gray-tile)" stroke-width="2" stroke-dasharray="5,4"/>' +
+            '<path d="' + makePath(sFl) + '" fill="none" stroke="var(--blind-bar)" stroke-width="2.4"/>' +
+            '<path d="' + makePath(sCf) + '" fill="none" stroke="var(--green-tile)" stroke-width="3"/>' +
+            '<text class="chart-end-label" x="' + (sx(cfEnd.day_offset) + 6).toFixed(1) + '" y="' + (sy(cfEnd.virgin_remaining) + 4).toFixed(1) + '" fill="var(--green)">' + Math.round(cfEnd.virgin_remaining) + ' left</text>' +
+          '</svg>';
+
+        document.getElementById("runway-milestones").innerHTML =
+          '<div class="ladder-card">' +
+            '<span class="badge tie" style="align-self:flex-start">Pre-2026 Rule (0% Repeats)</span>' +
+            '<div class="ladder-num" style="font-size:1.3rem">' + (mNo.exhausted_lt_1 || "—") + '</div>' +
+            '<div class="ladder-desc">Virgin dictionary hits zero (~100 left by ' + mNo.under_100 + ').</div>' +
+          '</div>' +
+          '<div class="ladder-card">' +
+            '<span class="badge blind" style="align-self:flex-start">Flat 2026 Rate (' + rw.assumptions.flat_repeat_rate_pct + '%)</span>' +
+            '<div class="ladder-num" style="font-size:1.3rem">' + (mFl.exhausted_lt_1 || "—") + '</div>' +
+            '<div class="ladder-desc">Hits &lt;50 left on ' + mFl.under_50 + ', then hits zero in mid-2028.</div>' +
+          '</div>' +
+          '<div class="ladder-card highlight">' +
+            '<span class="badge win" style="align-self:flex-start">Dynamic Cross-Fade Interleaving</span>' +
+            '<div class="ladder-num" style="font-size:1.3rem;color:var(--green)">' + (mCf.remaining_2030_01_01 !== null ? Math.round(mCf.remaining_2030_01_01) + ' left in 2030' : '2032+') + '</div>' +
+            '<div class="ladder-desc">Hits &lt;100 on ' + (mCf.under_100 || '—') + '; still ~' + Math.round(mCf.remaining_end_horizon) + ' virgin words left at ' + rw.horizon_end_date.slice(0, 4) + '.</div>' +
+          '</div>';
       }
 
       function renderOpenerCard() {
@@ -993,6 +1066,9 @@
 
       function renderRulesLab() {
         const lab = D.rules_lab;
+        document.getElementById("freeze-cadence-badge").textContent =
+          lab.freeze_schedule || "Weekly Flight 1/2 · Monthly Freeze";
+
         document.getElementById("changelog-list").innerHTML = (lab.changelog || []).map((c) =>
           '<div class="rule-item">' +
             '<div class="rule-top">' +
@@ -1023,11 +1099,14 @@
 
         document.getElementById("lab-list").innerHTML = labRules.map((r) => {
           const meta = labelMap[r.status] || { txt: r.status, cls: "tie" };
-          const statsLine = r.flight1_delta !== null
-            ? 'Paired Δ: ' + (r.flight1_delta >= 0 ? '+' : '') + r.flight1_delta.toFixed(4) +
-              ' · 95% CI: [' + r.flight1_ci_95[0].toFixed(4) + ', ' + r.flight1_ci_95[1].toFixed(4) + ']' +
-              ' · ' + r.flight1_wins_losses
-            : r.flight1_gate_notes + ' · weight β=' + r.beta;
+          let statsLine = r.flight1_gate_notes + ' · β=' + r.beta;
+          if (r.flight1_delta !== null) {
+            statsLine = '500d Δ: ' + (r.flight1_delta >= 0 ? '+' : '') + r.flight1_delta.toFixed(4) +
+              ' CI [' + r.flight1_ci_95[0].toFixed(4) + ', ' + r.flight1_ci_95[1].toFixed(4) + '] · ' + r.flight1_wins_losses;
+            if (r.flight1_90d_delta !== null) {
+              statsLine += ' · 90d Δ: ' + (r.flight1_90d_delta >= 0 ? '+' : '') + r.flight1_90d_delta.toFixed(4);
+            }
+          }
           return (
             '<div class="rule-item">' +
               '<div class="rule-top">' +
@@ -1058,8 +1137,10 @@
       });
 
       renderScorecard();
+      renderAllTimeLearningCurve();
       renderOpenerCard();
       renderPoolCountdown();
+      renderRunwayProjection();
       renderRecentTable();
       renderRulesLab();
     })();

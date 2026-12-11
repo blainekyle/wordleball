@@ -15,7 +15,7 @@
   "effective_target_pool": 906.67,
   "positive_target_count": 3172,
   "reachable_turn2_patterns": 151,
-  "compute_seconds": 1.139,
+  "compute_seconds": 0.757,
   "top_openers": [
     {
       "rank": 1,
@@ -187,7 +187,7 @@
       "effective_candidates": 5.121,
       "posterior_entropy_bits": 2.35642,
       "mode": "exact_lookahead",
-      "metric": 1.79467
+      "metric": 1.7945
     },
     "BBYBB": {
       "pattern_int": 9,
@@ -207,7 +207,7 @@
       "effective_candidates": 5.249,
       "posterior_entropy_bits": 2.39211,
       "mode": "exact_lookahead",
-      "metric": 1.6661
+      "metric": 1.66555
     },
     "GBYBB": {
       "pattern_int": 11,
@@ -257,7 +257,7 @@
       "effective_candidates": 8.101,
       "posterior_entropy_bits": 3.01806,
       "mode": "exact_lookahead",
-      "metric": 1.89631
+      "metric": 1.89613
     },
     "YGYBB": {
       "pattern_int": 16,
@@ -337,7 +337,7 @@
       "effective_candidates": 6.33,
       "posterior_entropy_bits": 2.66213,
       "mode": "exact_lookahead",
-      "metric": 1.97997
+      "metric": 1.97971
     },
     "YGGBB": {
       "pattern_int": 25,
@@ -377,7 +377,7 @@
       "effective_candidates": 9.839,
       "posterior_entropy_bits": 3.2985,
       "mode": "exact_lookahead",
-      "metric": 1.95616
+      "metric": 1.95333
     },
     "GBBYB": {
       "pattern_int": 29,
@@ -387,7 +387,7 @@
       "effective_candidates": 8.453,
       "posterior_entropy_bits": 3.07952,
       "mode": "exact_lookahead",
-      "metric": 1.87324
+      "metric": 1.873
     },
     "BYBYB": {
       "pattern_int": 30,
@@ -417,7 +417,7 @@
       "effective_candidates": 5.11,
       "posterior_entropy_bits": 2.3534,
       "mode": "exact_lookahead",
-      "metric": 1.57911
+      "metric": 1.57777
     },
     "BGBYB": {
       "pattern_int": 33,
@@ -527,7 +527,7 @@
       "effective_candidates": 2.505,
       "posterior_entropy_bits": 1.32499,
       "mode": "exact_lookahead",
-      "metric": 1.60875
+      "metric": 1.60829
     },
     "GGYYB": {
       "pattern_int": 44,
@@ -1007,7 +1007,7 @@
       "effective_candidates": 13.649,
       "posterior_entropy_bits": 3.77072,
       "mode": "exact_lookahead",
-      "metric": 2.1097
+      "metric": 2.10963
     },
     "YYBYY": {
       "pattern_int": 112,
@@ -1097,7 +1097,7 @@
       "effective_candidates": 5.233,
       "posterior_entropy_bits": 2.38753,
       "mode": "exact_lookahead",
-      "metric": 1.74237
+      "metric": 1.742
     },
     "GYYYY": {
       "pattern_int": 122,
@@ -1607,7 +1607,7 @@
       "effective_candidates": 2.42,
       "posterior_entropy_bits": 1.27506,
       "mode": "exact_lookahead",
-      "metric": 1.48378
+      "metric": 1.48301
     }
   },
   "reference_date": "2026-12-12",

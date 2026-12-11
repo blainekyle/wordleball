@@ -3,12 +3,15 @@
   "benchmark_meta": {
     "reference_date": "2026-12-12",
     "archive_range": "2021-06-19..2026-12-11",
+    "all_time_puzzles": 2002,
     "all_2026_range": "2026-01-01..2026-12-11",
     "rolling_500_range": "2025-07-30..2026-12-11",
+    "trailing_90_range": "2026-09-13..2026-12-11",
     "active_promoted_rules": [],
     "leak_free_verified": true,
     "blind_context_included": true,
-    "runtime_seconds": 56.85
+    "all_time_causal_included": true,
+    "runtime_seconds": 181.7
   },
   "blind_full_wordlist_meta": {
     "opener": "TARES",
@@ -43,6 +46,850 @@
       }
     ]
   },
+  "all_time_puzzles": {
+    "wordleball_solver": {
+      "puzzles": 2002,
+      "average_guesses": 3.2597,
+      "average_guesses_solved_only": 3.256,
+      "win_rate_pct": 99.9,
+      "failure_count": 2,
+      "fallback_to_all_valid_count": 5,
+      "guess_distribution": {
+        "1": 1,
+        "2": 120,
+        "3": 1279,
+        "4": 568,
+        "5": 30,
+        "6": 2,
+        "fail": 2
+      }
+    },
+    "flat_prior_wordlebot_baseline": {
+      "puzzles": 2002,
+      "average_guesses": 3.4411,
+      "average_guesses_solved_only": 3.4375,
+      "win_rate_pct": 99.9,
+      "failure_count": 2,
+      "fallback_to_all_valid_count": 6,
+      "guess_distribution": {
+        "1": 0,
+        "2": 59,
+        "3": 1073,
+        "4": 807,
+        "5": 56,
+        "6": 5,
+        "fail": 2
+      }
+    },
+    "blind_full_wordlist_14855": {
+      "puzzles": 2002,
+      "average_guesses": 4.0145,
+      "average_guesses_solved_only": 4.0145,
+      "win_rate_pct": 100.0,
+      "failure_count": 0,
+      "fallback_to_all_valid_count": 0,
+      "guess_distribution": {
+        "1": 0,
+        "2": 10,
+        "3": 390,
+        "4": 1186,
+        "5": 393,
+        "6": 23,
+        "fail": 0
+      }
+    },
+    "score_delta_vs_flat_baseline": -0.1814,
+    "score_delta_vs_blind_14855": -0.7548,
+    "edge_decomposition": {
+      "blind_14855_avg": 4.0145,
+      "wordlebot_curated_avg": 3.4411,
+      "wordleball_bayesian_avg": 3.2597,
+      "saved_from_curated_pruning": 0.5734,
+      "saved_from_exclusions_and_repeats": 0.1814,
+      "total_saved_vs_blind": 0.7548
+    },
+    "tier_breakdown": {
+      "editorial_extra": {
+        "count": 80,
+        "bayesian_avg": 3.675,
+        "baseline_avg": 3.8375,
+        "blind_avg": 3.9,
+        "delta_vs_baseline": -0.1625,
+        "delta_vs_blind": -0.225,
+        "bayesian_fails": 0,
+        "baseline_fails": 0,
+        "blind_fails": 0
+      },
+      "unused": {
+        "count": 1883,
+        "bayesian_avg": 3.2273,
+        "baseline_avg": 3.4201,
+        "blind_avg": 4.0223,
+        "delta_vs_baseline": -0.1928,
+        "delta_vs_blind": -0.795,
+        "bayesian_fails": 0,
+        "baseline_fails": 0,
+        "blind_fails": 0
+      },
+      "used_recent": {
+        "count": 2,
+        "bayesian_avg": 3.0,
+        "baseline_avg": 3.0,
+        "blind_avg": 4.0,
+        "delta_vs_baseline": 0.0,
+        "delta_vs_blind": -1.0,
+        "bayesian_fails": 0,
+        "baseline_fails": 0,
+        "blind_fails": 0
+      },
+      "used_vintage": {
+        "count": 31,
+        "bayesian_avg": 3.6452,
+        "baseline_avg": 3.3548,
+        "blind_avg": 3.9032,
+        "delta_vs_baseline": 0.2904,
+        "delta_vs_blind": -0.258,
+        "bayesian_fails": 0,
+        "baseline_fails": 0,
+        "blind_fails": 0
+      },
+      "valid_guess_only": {
+        "count": 6,
+        "bayesian_avg": 6.0,
+        "baseline_avg": 5.3333,
+        "blind_avg": 3.6667,
+        "delta_vs_baseline": 0.6667,
+        "delta_vs_blind": 2.3333,
+        "bayesian_fails": 2,
+        "baseline_fails": 2,
+        "blind_fails": 0
+      }
+    }
+  },
+  "annual_comps": [
+    {
+      "year": "2021",
+      "puzzles": 196,
+      "wordleball_avg": 3.3827,
+      "wordlebot_avg": 3.3878,
+      "blind_avg": 4.0561,
+      "delta_vs_bot": -0.0051,
+      "delta_vs_blind": -0.6734,
+      "wordleball_fails": 0,
+      "wordlebot_fails": 0,
+      "blind_fails": 0
+    },
+    {
+      "year": "2022",
+      "puzzles": 365,
+      "wordleball_avg": 3.3726,
+      "wordlebot_avg": 3.4411,
+      "blind_avg": 4.011,
+      "delta_vs_bot": -0.0685,
+      "delta_vs_blind": -0.6384,
+      "wordleball_fails": 0,
+      "wordlebot_fails": 0,
+      "blind_fails": 0
+    },
+    {
+      "year": "2023",
+      "puzzles": 365,
+      "wordleball_avg": 3.2493,
+      "wordlebot_avg": 3.3836,
+      "blind_avg": 3.9781,
+      "delta_vs_bot": -0.1343,
+      "delta_vs_blind": -0.7288,
+      "wordleball_fails": 0,
+      "wordlebot_fails": 0,
+      "blind_fails": 0
+    },
+    {
+      "year": "2024",
+      "puzzles": 366,
+      "wordleball_avg": 3.2432,
+      "wordlebot_avg": 3.4235,
+      "blind_avg": 3.9863,
+      "delta_vs_bot": -0.1803,
+      "delta_vs_blind": -0.7431,
+      "wordleball_fails": 0,
+      "wordlebot_fails": 0,
+      "blind_fails": 0
+    },
+    {
+      "year": "2025",
+      "puzzles": 365,
+      "wordleball_avg": 3.1671,
+      "wordlebot_avg": 3.4329,
+      "blind_avg": 4.0,
+      "delta_vs_bot": -0.2658,
+      "delta_vs_blind": -0.8329,
+      "wordleball_fails": 1,
+      "wordlebot_fails": 1,
+      "blind_fails": 0
+    },
+    {
+      "year": "2026",
+      "puzzles": 345,
+      "wordleball_avg": 3.1971,
+      "wordlebot_avg": 3.5594,
+      "blind_avg": 4.0783,
+      "delta_vs_bot": -0.3623,
+      "delta_vs_blind": -0.8812,
+      "wordleball_fails": 1,
+      "wordlebot_fails": 1,
+      "blind_fails": 0
+    }
+  ],
+  "cumulative_trajectory": [
+    {
+      "puzzle_count": 25,
+      "puzzle_index": 24,
+      "date": "2021-07-13",
+      "wordleball_cum_avg": 3.4,
+      "wordlebot_cum_avg": 3.4,
+      "blind_cum_avg": 4.08
+    },
+    {
+      "puzzle_count": 50,
+      "puzzle_index": 49,
+      "date": "2021-08-07",
+      "wordleball_cum_avg": 3.4,
+      "wordlebot_cum_avg": 3.4,
+      "blind_cum_avg": 4.14
+    },
+    {
+      "puzzle_count": 75,
+      "puzzle_index": 74,
+      "date": "2021-09-01",
+      "wordleball_cum_avg": 3.3867,
+      "wordlebot_cum_avg": 3.3867,
+      "blind_cum_avg": 4.1467
+    },
+    {
+      "puzzle_count": 100,
+      "puzzle_index": 99,
+      "date": "2021-09-26",
+      "wordleball_cum_avg": 3.37,
+      "wordlebot_cum_avg": 3.38,
+      "blind_cum_avg": 4.1
+    },
+    {
+      "puzzle_count": 125,
+      "puzzle_index": 124,
+      "date": "2021-10-21",
+      "wordleball_cum_avg": 3.384,
+      "wordlebot_cum_avg": 3.384,
+      "blind_cum_avg": 4.064
+    },
+    {
+      "puzzle_count": 150,
+      "puzzle_index": 149,
+      "date": "2021-11-15",
+      "wordleball_cum_avg": 3.4067,
+      "wordlebot_cum_avg": 3.42,
+      "blind_cum_avg": 4.08
+    },
+    {
+      "puzzle_count": 175,
+      "puzzle_index": 174,
+      "date": "2021-12-10",
+      "wordleball_cum_avg": 3.3943,
+      "wordlebot_cum_avg": 3.4057,
+      "blind_cum_avg": 4.0629
+    },
+    {
+      "puzzle_count": 200,
+      "puzzle_index": 199,
+      "date": "2022-01-04",
+      "wordleball_cum_avg": 3.37,
+      "wordlebot_cum_avg": 3.375,
+      "blind_cum_avg": 4.05
+    },
+    {
+      "puzzle_count": 225,
+      "puzzle_index": 224,
+      "date": "2022-01-29",
+      "wordleball_cum_avg": 3.3956,
+      "wordlebot_cum_avg": 3.4089,
+      "blind_cum_avg": 4.04
+    },
+    {
+      "puzzle_count": 250,
+      "puzzle_index": 249,
+      "date": "2022-02-23",
+      "wordleball_cum_avg": 3.396,
+      "wordlebot_cum_avg": 3.408,
+      "blind_cum_avg": 4.028
+    },
+    {
+      "puzzle_count": 275,
+      "puzzle_index": 274,
+      "date": "2022-03-20",
+      "wordleball_cum_avg": 3.3782,
+      "wordlebot_cum_avg": 3.4,
+      "blind_cum_avg": 4.0291
+    },
+    {
+      "puzzle_count": 300,
+      "puzzle_index": 299,
+      "date": "2022-04-14",
+      "wordleball_cum_avg": 3.38,
+      "wordlebot_cum_avg": 3.41,
+      "blind_cum_avg": 4.0367
+    },
+    {
+      "puzzle_count": 325,
+      "puzzle_index": 324,
+      "date": "2022-05-09",
+      "wordleball_cum_avg": 3.3785,
+      "wordlebot_cum_avg": 3.4031,
+      "blind_cum_avg": 4.0308
+    },
+    {
+      "puzzle_count": 350,
+      "puzzle_index": 349,
+      "date": "2022-06-03",
+      "wordleball_cum_avg": 3.3771,
+      "wordlebot_cum_avg": 3.4,
+      "blind_cum_avg": 4.0286
+    },
+    {
+      "puzzle_count": 375,
+      "puzzle_index": 374,
+      "date": "2022-06-28",
+      "wordleball_cum_avg": 3.3707,
+      "wordlebot_cum_avg": 3.3947,
+      "blind_cum_avg": 4.0267
+    },
+    {
+      "puzzle_count": 400,
+      "puzzle_index": 399,
+      "date": "2022-07-23",
+      "wordleball_cum_avg": 3.38,
+      "wordlebot_cum_avg": 3.405,
+      "blind_cum_avg": 4.03
+    },
+    {
+      "puzzle_count": 425,
+      "puzzle_index": 424,
+      "date": "2022-08-17",
+      "wordleball_cum_avg": 3.3929,
+      "wordlebot_cum_avg": 3.4235,
+      "blind_cum_avg": 4.0306
+    },
+    {
+      "puzzle_count": 450,
+      "puzzle_index": 449,
+      "date": "2022-09-11",
+      "wordleball_cum_avg": 3.3911,
+      "wordlebot_cum_avg": 3.4267,
+      "blind_cum_avg": 4.0333
+    },
+    {
+      "puzzle_count": 475,
+      "puzzle_index": 474,
+      "date": "2022-10-06",
+      "wordleball_cum_avg": 3.3811,
+      "wordlebot_cum_avg": 3.4168,
+      "blind_cum_avg": 4.0274
+    },
+    {
+      "puzzle_count": 500,
+      "puzzle_index": 499,
+      "date": "2022-10-31",
+      "wordleball_cum_avg": 3.38,
+      "wordlebot_cum_avg": 3.42,
+      "blind_cum_avg": 4.042
+    },
+    {
+      "puzzle_count": 525,
+      "puzzle_index": 524,
+      "date": "2022-11-25",
+      "wordleball_cum_avg": 3.3752,
+      "wordlebot_cum_avg": 3.4171,
+      "blind_cum_avg": 4.0381
+    },
+    {
+      "puzzle_count": 550,
+      "puzzle_index": 549,
+      "date": "2022-12-20",
+      "wordleball_cum_avg": 3.38,
+      "wordlebot_cum_avg": 3.42,
+      "blind_cum_avg": 4.0273
+    },
+    {
+      "puzzle_count": 575,
+      "puzzle_index": 574,
+      "date": "2023-01-14",
+      "wordleball_cum_avg": 3.3757,
+      "wordlebot_cum_avg": 3.4226,
+      "blind_cum_avg": 4.0226
+    },
+    {
+      "puzzle_count": 600,
+      "puzzle_index": 599,
+      "date": "2023-02-08",
+      "wordleball_cum_avg": 3.375,
+      "wordlebot_cum_avg": 3.42,
+      "blind_cum_avg": 4.0183
+    },
+    {
+      "puzzle_count": 625,
+      "puzzle_index": 624,
+      "date": "2023-03-05",
+      "wordleball_cum_avg": 3.3648,
+      "wordlebot_cum_avg": 3.4144,
+      "blind_cum_avg": 4.0128
+    },
+    {
+      "puzzle_count": 650,
+      "puzzle_index": 649,
+      "date": "2023-03-30",
+      "wordleball_cum_avg": 3.3677,
+      "wordlebot_cum_avg": 3.42,
+      "blind_cum_avg": 4.0138
+    },
+    {
+      "puzzle_count": 675,
+      "puzzle_index": 674,
+      "date": "2023-04-24",
+      "wordleball_cum_avg": 3.363,
+      "wordlebot_cum_avg": 3.4193,
+      "blind_cum_avg": 4.0178
+    },
+    {
+      "puzzle_count": 700,
+      "puzzle_index": 699,
+      "date": "2023-05-19",
+      "wordleball_cum_avg": 3.3643,
+      "wordlebot_cum_avg": 3.42,
+      "blind_cum_avg": 4.0157
+    },
+    {
+      "puzzle_count": 725,
+      "puzzle_index": 724,
+      "date": "2023-06-13",
+      "wordleball_cum_avg": 3.3669,
+      "wordlebot_cum_avg": 3.4234,
+      "blind_cum_avg": 4.0179
+    },
+    {
+      "puzzle_count": 750,
+      "puzzle_index": 749,
+      "date": "2023-07-08",
+      "wordleball_cum_avg": 3.3613,
+      "wordlebot_cum_avg": 3.4227,
+      "blind_cum_avg": 4.0187
+    },
+    {
+      "puzzle_count": 775,
+      "puzzle_index": 774,
+      "date": "2023-08-02",
+      "wordleball_cum_avg": 3.3561,
+      "wordlebot_cum_avg": 3.4206,
+      "blind_cum_avg": 4.0245
+    },
+    {
+      "puzzle_count": 800,
+      "puzzle_index": 799,
+      "date": "2023-08-27",
+      "wordleball_cum_avg": 3.35,
+      "wordlebot_cum_avg": 3.4188,
+      "blind_cum_avg": 4.0237
+    },
+    {
+      "puzzle_count": 825,
+      "puzzle_index": 824,
+      "date": "2023-09-21",
+      "wordleball_cum_avg": 3.3442,
+      "wordlebot_cum_avg": 3.4121,
+      "blind_cum_avg": 4.0206
+    },
+    {
+      "puzzle_count": 850,
+      "puzzle_index": 849,
+      "date": "2023-10-16",
+      "wordleball_cum_avg": 3.3435,
+      "wordlebot_cum_avg": 3.4129,
+      "blind_cum_avg": 4.0212
+    },
+    {
+      "puzzle_count": 875,
+      "puzzle_index": 874,
+      "date": "2023-11-10",
+      "wordleball_cum_avg": 3.3383,
+      "wordlebot_cum_avg": 3.4126,
+      "blind_cum_avg": 4.016
+    },
+    {
+      "puzzle_count": 900,
+      "puzzle_index": 899,
+      "date": "2023-12-05",
+      "wordleball_cum_avg": 3.3333,
+      "wordlebot_cum_avg": 3.4089,
+      "blind_cum_avg": 4.0111
+    },
+    {
+      "puzzle_count": 925,
+      "puzzle_index": 924,
+      "date": "2023-12-30",
+      "wordleball_cum_avg": 3.3254,
+      "wordlebot_cum_avg": 3.4076,
+      "blind_cum_avg": 4.0086
+    },
+    {
+      "puzzle_count": 950,
+      "puzzle_index": 949,
+      "date": "2024-01-24",
+      "wordleball_cum_avg": 3.3221,
+      "wordlebot_cum_avg": 3.4,
+      "blind_cum_avg": 3.9989
+    },
+    {
+      "puzzle_count": 975,
+      "puzzle_index": 974,
+      "date": "2024-02-18",
+      "wordleball_cum_avg": 3.321,
+      "wordlebot_cum_avg": 3.4041,
+      "blind_cum_avg": 4.0021
+    },
+    {
+      "puzzle_count": 1000,
+      "puzzle_index": 999,
+      "date": "2024-03-14",
+      "wordleball_cum_avg": 3.32,
+      "wordlebot_cum_avg": 3.408,
+      "blind_cum_avg": 3.997
+    },
+    {
+      "puzzle_count": 1025,
+      "puzzle_index": 1024,
+      "date": "2024-04-08",
+      "wordleball_cum_avg": 3.3171,
+      "wordlebot_cum_avg": 3.4049,
+      "blind_cum_avg": 3.9932
+    },
+    {
+      "puzzle_count": 1050,
+      "puzzle_index": 1049,
+      "date": "2024-05-03",
+      "wordleball_cum_avg": 3.3133,
+      "wordlebot_cum_avg": 3.4029,
+      "blind_cum_avg": 3.9952
+    },
+    {
+      "puzzle_count": 1075,
+      "puzzle_index": 1074,
+      "date": "2024-05-28",
+      "wordleball_cum_avg": 3.3116,
+      "wordlebot_cum_avg": 3.4047,
+      "blind_cum_avg": 3.9963
+    },
+    {
+      "puzzle_count": 1100,
+      "puzzle_index": 1099,
+      "date": "2024-06-22",
+      "wordleball_cum_avg": 3.3164,
+      "wordlebot_cum_avg": 3.4082,
+      "blind_cum_avg": 3.9927
+    },
+    {
+      "puzzle_count": 1125,
+      "puzzle_index": 1124,
+      "date": "2024-07-17",
+      "wordleball_cum_avg": 3.3147,
+      "wordlebot_cum_avg": 3.4107,
+      "blind_cum_avg": 3.9938
+    },
+    {
+      "puzzle_count": 1150,
+      "puzzle_index": 1149,
+      "date": "2024-08-11",
+      "wordleball_cum_avg": 3.313,
+      "wordlebot_cum_avg": 3.4087,
+      "blind_cum_avg": 3.993
+    },
+    {
+      "puzzle_count": 1175,
+      "puzzle_index": 1174,
+      "date": "2024-09-05",
+      "wordleball_cum_avg": 3.3115,
+      "wordlebot_cum_avg": 3.406,
+      "blind_cum_avg": 3.9906
+    },
+    {
+      "puzzle_count": 1200,
+      "puzzle_index": 1199,
+      "date": "2024-09-30",
+      "wordleball_cum_avg": 3.3067,
+      "wordlebot_cum_avg": 3.4067,
+      "blind_cum_avg": 3.9917
+    },
+    {
+      "puzzle_count": 1225,
+      "puzzle_index": 1224,
+      "date": "2024-10-25",
+      "wordleball_cum_avg": 3.3086,
+      "wordlebot_cum_avg": 3.4098,
+      "blind_cum_avg": 3.9967
+    },
+    {
+      "puzzle_count": 1250,
+      "puzzle_index": 1249,
+      "date": "2024-11-19",
+      "wordleball_cum_avg": 3.3048,
+      "wordlebot_cum_avg": 3.4128,
+      "blind_cum_avg": 3.9984
+    },
+    {
+      "puzzle_count": 1275,
+      "puzzle_index": 1274,
+      "date": "2024-12-14",
+      "wordleball_cum_avg": 3.3043,
+      "wordlebot_cum_avg": 3.4141,
+      "blind_cum_avg": 4.0024
+    },
+    {
+      "puzzle_count": 1300,
+      "puzzle_index": 1299,
+      "date": "2025-01-08",
+      "wordleball_cum_avg": 3.3015,
+      "wordlebot_cum_avg": 3.41,
+      "blind_cum_avg": 4.0023
+    },
+    {
+      "puzzle_count": 1325,
+      "puzzle_index": 1324,
+      "date": "2025-02-02",
+      "wordleball_cum_avg": 3.2989,
+      "wordlebot_cum_avg": 3.4113,
+      "blind_cum_avg": 4.0008
+    },
+    {
+      "puzzle_count": 1350,
+      "puzzle_index": 1349,
+      "date": "2025-02-27",
+      "wordleball_cum_avg": 3.297,
+      "wordlebot_cum_avg": 3.4133,
+      "blind_cum_avg": 4.0052
+    },
+    {
+      "puzzle_count": 1375,
+      "puzzle_index": 1374,
+      "date": "2025-03-24",
+      "wordleball_cum_avg": 3.2945,
+      "wordlebot_cum_avg": 3.4138,
+      "blind_cum_avg": 4.0015
+    },
+    {
+      "puzzle_count": 1400,
+      "puzzle_index": 1399,
+      "date": "2025-04-18",
+      "wordleball_cum_avg": 3.2907,
+      "wordlebot_cum_avg": 3.4114,
+      "blind_cum_avg": 4.0036
+    },
+    {
+      "puzzle_count": 1425,
+      "puzzle_index": 1424,
+      "date": "2025-05-13",
+      "wordleball_cum_avg": 3.2877,
+      "wordlebot_cum_avg": 3.4077,
+      "blind_cum_avg": 4.0028
+    },
+    {
+      "puzzle_count": 1450,
+      "puzzle_index": 1449,
+      "date": "2025-06-07",
+      "wordleball_cum_avg": 3.2876,
+      "wordlebot_cum_avg": 3.409,
+      "blind_cum_avg": 4.0
+    },
+    {
+      "puzzle_count": 1475,
+      "puzzle_index": 1474,
+      "date": "2025-07-02",
+      "wordleball_cum_avg": 3.2834,
+      "wordlebot_cum_avg": 3.4095,
+      "blind_cum_avg": 3.9986
+    },
+    {
+      "puzzle_count": 1500,
+      "puzzle_index": 1499,
+      "date": "2025-07-27",
+      "wordleball_cum_avg": 3.2887,
+      "wordlebot_cum_avg": 3.4173,
+      "blind_cum_avg": 4.0047
+    },
+    {
+      "puzzle_count": 1525,
+      "puzzle_index": 1524,
+      "date": "2025-08-21",
+      "wordleball_cum_avg": 3.2885,
+      "wordlebot_cum_avg": 3.4203,
+      "blind_cum_avg": 4.0046
+    },
+    {
+      "puzzle_count": 1550,
+      "puzzle_index": 1549,
+      "date": "2025-09-15",
+      "wordleball_cum_avg": 3.2852,
+      "wordlebot_cum_avg": 3.4181,
+      "blind_cum_avg": 4.0006
+    },
+    {
+      "puzzle_count": 1575,
+      "puzzle_index": 1574,
+      "date": "2025-10-10",
+      "wordleball_cum_avg": 3.2825,
+      "wordlebot_cum_avg": 3.4178,
+      "blind_cum_avg": 4.0013
+    },
+    {
+      "puzzle_count": 1600,
+      "puzzle_index": 1599,
+      "date": "2025-11-04",
+      "wordleball_cum_avg": 3.2819,
+      "wordlebot_cum_avg": 3.4188,
+      "blind_cum_avg": 4.0012
+    },
+    {
+      "puzzle_count": 1625,
+      "puzzle_index": 1624,
+      "date": "2025-11-29",
+      "wordleball_cum_avg": 3.2782,
+      "wordlebot_cum_avg": 3.4185,
+      "blind_cum_avg": 4.0012
+    },
+    {
+      "puzzle_count": 1650,
+      "puzzle_index": 1649,
+      "date": "2025-12-24",
+      "wordleball_cum_avg": 3.2752,
+      "wordlebot_cum_avg": 3.4182,
+      "blind_cum_avg": 4.0012
+    },
+    {
+      "puzzle_count": 1675,
+      "puzzle_index": 1674,
+      "date": "2026-01-18",
+      "wordleball_cum_avg": 3.2704,
+      "wordlebot_cum_avg": 3.4197,
+      "blind_cum_avg": 4.0036
+    },
+    {
+      "puzzle_count": 1700,
+      "puzzle_index": 1699,
+      "date": "2026-02-12",
+      "wordleball_cum_avg": 3.2694,
+      "wordlebot_cum_avg": 3.4229,
+      "blind_cum_avg": 4.0076
+    },
+    {
+      "puzzle_count": 1725,
+      "puzzle_index": 1724,
+      "date": "2026-03-09",
+      "wordleball_cum_avg": 3.2725,
+      "wordlebot_cum_avg": 3.4284,
+      "blind_cum_avg": 4.0093
+    },
+    {
+      "puzzle_count": 1750,
+      "puzzle_index": 1749,
+      "date": "2026-04-03",
+      "wordleball_cum_avg": 3.2703,
+      "wordlebot_cum_avg": 3.428,
+      "blind_cum_avg": 4.0086
+    },
+    {
+      "puzzle_count": 1775,
+      "puzzle_index": 1774,
+      "date": "2026-04-28",
+      "wordleball_cum_avg": 3.267,
+      "wordlebot_cum_avg": 3.4293,
+      "blind_cum_avg": 4.0073
+    },
+    {
+      "puzzle_count": 1800,
+      "puzzle_index": 1799,
+      "date": "2026-05-23",
+      "wordleball_cum_avg": 3.265,
+      "wordlebot_cum_avg": 3.4317,
+      "blind_cum_avg": 4.0106
+    },
+    {
+      "puzzle_count": 1825,
+      "puzzle_index": 1824,
+      "date": "2026-06-17",
+      "wordleball_cum_avg": 3.2641,
+      "wordlebot_cum_avg": 3.4323,
+      "blind_cum_avg": 4.0088
+    },
+    {
+      "puzzle_count": 1850,
+      "puzzle_index": 1849,
+      "date": "2026-07-12",
+      "wordleball_cum_avg": 3.2627,
+      "wordlebot_cum_avg": 3.4324,
+      "blind_cum_avg": 4.0076
+    },
+    {
+      "puzzle_count": 1875,
+      "puzzle_index": 1874,
+      "date": "2026-08-06",
+      "wordleball_cum_avg": 3.2603,
+      "wordlebot_cum_avg": 3.4325,
+      "blind_cum_avg": 4.0107
+    },
+    {
+      "puzzle_count": 1900,
+      "puzzle_index": 1899,
+      "date": "2026-08-31",
+      "wordleball_cum_avg": 3.2605,
+      "wordlebot_cum_avg": 3.4332,
+      "blind_cum_avg": 4.0105
+    },
+    {
+      "puzzle_count": 1925,
+      "puzzle_index": 1924,
+      "date": "2026-09-25",
+      "wordleball_cum_avg": 3.2587,
+      "wordlebot_cum_avg": 3.4338,
+      "blind_cum_avg": 4.0094
+    },
+    {
+      "puzzle_count": 1950,
+      "puzzle_index": 1949,
+      "date": "2026-10-20",
+      "wordleball_cum_avg": 3.2574,
+      "wordlebot_cum_avg": 3.4364,
+      "blind_cum_avg": 4.0133
+    },
+    {
+      "puzzle_count": 1975,
+      "puzzle_index": 1974,
+      "date": "2026-11-14",
+      "wordleball_cum_avg": 3.2608,
+      "wordlebot_cum_avg": 3.4395,
+      "blind_cum_avg": 4.0127
+    },
+    {
+      "puzzle_count": 2000,
+      "puzzle_index": 1999,
+      "date": "2026-12-09",
+      "wordleball_cum_avg": 3.259,
+      "wordlebot_cum_avg": 3.441,
+      "blind_cum_avg": 4.014
+    },
+    {
+      "puzzle_count": 2002,
+      "puzzle_index": 2001,
+      "date": "2026-12-11",
+      "wordleball_cum_avg": 3.2597,
+      "wordlebot_cum_avg": 3.4411,
+      "blind_cum_avg": 4.0145
+    }
+  ],
   "all_2026_puzzles": {
     "wordleball_solver": {
       "puzzles": 345,
@@ -105,32 +952,6 @@
       "saved_from_exclusions_and_repeats": 0.3623,
       "total_saved_vs_blind": 0.8812
     },
-    "flat_uniform_3158_reference": {
-      "puzzles": 345,
-      "average_guesses": 3.5942,
-      "average_guesses_solved_only": 3.5843,
-      "win_rate_pct": 99.71,
-      "failure_count": 1,
-      "fallback_to_all_valid_count": 4,
-      "guess_distribution": {
-        "1": 0,
-        "2": 3,
-        "3": 153,
-        "4": 173,
-        "5": 14,
-        "6": 1,
-        "fail": 1
-      }
-    },
-    "score_delta_vs_flat_3158": -0.3971,
-    "post_feb2_repeat_era": {
-      "puzzles": 313,
-      "wordleball_avg": 3.2045,
-      "flat_baseline_avg": 3.5399,
-      "blind_14855_avg": 4.0575,
-      "score_delta": -0.3354,
-      "score_delta_vs_blind": -0.853
-    },
     "tier_breakdown": {
       "editorial_extra": {
         "count": 53,
@@ -187,6 +1008,14 @@
         "baseline_fails": 1,
         "blind_fails": 0
       }
+    },
+    "post_feb2_repeat_era": {
+      "puzzles": 313,
+      "wordleball_avg": 3.2045,
+      "flat_baseline_avg": 3.5399,
+      "blind_14855_avg": 4.0575,
+      "score_delta": -0.3354,
+      "score_delta_vs_blind": -0.853
     }
   },
   "rolling_last_500_puzzles": {
@@ -251,24 +1080,6 @@
       "saved_from_exclusions_and_repeats": 0.338,
       "total_saved_vs_blind": 0.87
     },
-    "flat_uniform_3158_reference": {
-      "puzzles": 500,
-      "average_guesses": 3.56,
-      "average_guesses_solved_only": 3.5531,
-      "win_rate_pct": 99.8,
-      "failure_count": 1,
-      "fallback_to_all_valid_count": 5,
-      "guess_distribution": {
-        "1": 0,
-        "2": 6,
-        "3": 232,
-        "4": 241,
-        "5": 19,
-        "6": 1,
-        "fail": 1
-      }
-    },
-    "score_delta_vs_flat_3158": -0.388,
     "tier_breakdown": {
       "editorial_extra": {
         "count": 59,
@@ -321,6 +1132,115 @@
         "blind_avg": 3.6,
         "delta_vs_baseline": 0.8,
         "delta_vs_blind": 2.2,
+        "bayesian_fails": 1,
+        "baseline_fails": 1,
+        "blind_fails": 0
+      }
+    }
+  },
+  "trailing_90_puzzles": {
+    "wordleball_solver": {
+      "puzzles": 90,
+      "average_guesses": 3.2889,
+      "average_guesses_solved_only": 3.2472,
+      "win_rate_pct": 98.89,
+      "failure_count": 1,
+      "fallback_to_all_valid_count": 2,
+      "guess_distribution": {
+        "1": 0,
+        "2": 8,
+        "3": 57,
+        "4": 19,
+        "5": 4,
+        "6": 1,
+        "fail": 1
+      }
+    },
+    "flat_prior_wordlebot_baseline": {
+      "puzzles": 90,
+      "average_guesses": 3.5667,
+      "average_guesses_solved_only": 3.5281,
+      "win_rate_pct": 98.89,
+      "failure_count": 1,
+      "fallback_to_all_valid_count": 3,
+      "guess_distribution": {
+        "1": 0,
+        "2": 1,
+        "3": 45,
+        "4": 38,
+        "5": 5,
+        "6": 0,
+        "fail": 1
+      }
+    },
+    "blind_full_wordlist_14855": {
+      "puzzles": 90,
+      "average_guesses": 4.0889,
+      "average_guesses_solved_only": 4.0889,
+      "win_rate_pct": 100.0,
+      "failure_count": 0,
+      "fallback_to_all_valid_count": 0,
+      "guess_distribution": {
+        "1": 0,
+        "2": 0,
+        "3": 20,
+        "4": 44,
+        "5": 24,
+        "6": 2,
+        "fail": 0
+      }
+    },
+    "score_delta_vs_flat_baseline": -0.2778,
+    "score_delta_vs_blind_14855": -0.8,
+    "edge_decomposition": {
+      "blind_14855_avg": 4.0889,
+      "wordlebot_curated_avg": 3.5667,
+      "wordleball_bayesian_avg": 3.2889,
+      "saved_from_curated_pruning": 0.5222,
+      "saved_from_exclusions_and_repeats": 0.2778,
+      "total_saved_vs_blind": 0.8
+    },
+    "tier_breakdown": {
+      "editorial_extra": {
+        "count": 25,
+        "bayesian_avg": 3.64,
+        "baseline_avg": 3.76,
+        "blind_avg": 4.0,
+        "delta_vs_baseline": -0.12,
+        "delta_vs_blind": -0.36,
+        "bayesian_fails": 0,
+        "baseline_fails": 0,
+        "blind_fails": 0
+      },
+      "unused": {
+        "count": 52,
+        "bayesian_avg": 2.9038,
+        "baseline_avg": 3.4038,
+        "blind_avg": 4.1923,
+        "delta_vs_baseline": -0.5,
+        "delta_vs_blind": -1.2885,
+        "bayesian_fails": 0,
+        "baseline_fails": 0,
+        "blind_fails": 0
+      },
+      "used_vintage": {
+        "count": 10,
+        "bayesian_avg": 3.6,
+        "baseline_avg": 3.4,
+        "blind_avg": 4.0,
+        "delta_vs_baseline": 0.2,
+        "delta_vs_blind": -0.4,
+        "bayesian_fails": 0,
+        "baseline_fails": 0,
+        "blind_fails": 0
+      },
+      "valid_guess_only": {
+        "count": 3,
+        "bayesian_avg": 6.0,
+        "baseline_avg": 5.3333,
+        "blind_avg": 3.3333,
+        "delta_vs_baseline": 0.6667,
+        "delta_vs_blind": 2.6667,
         "bayesian_fails": 1,
         "baseline_fails": 1,
         "blind_fails": 0

@@ -44,7 +44,7 @@ jobs:
         run: |
           git config user.name "wordleball-bot"
           git config user.email "wordleball-bot@users.noreply.github.com"
-          git add archive.json word_pool.json opener_cache.json benchmark_results.json docs/
+          git add archive.json word_pool.json opener_cache.json benchmark_results.json alltime_history_cache.json docs/
           if git diff --cached --quiet; then
             echo "No Wordleball updates to commit."
           else

@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
-Wordleball Backtesting & Benchmark Harness.
+Wordleball All-Time & Rolling 3-Way Backtesting Harness.
 
-Simulates three engines head-to-head on the exact same solver core:
-  1. Wordleball (Live 2026 Bayesian — past-answer exclusions + ~4.6-yr selective
-     repeat-cooldown re-inclusions + optional additive log-odds rules).
-  2. NYT WordleBot Baseline (curated NYT dictionary, memoryless — no history/repeats).
-  3. Blind Full-Wordlist Context (all 14,855 valid Wordle words weighted uniformly —
-     zero dictionary pruning, zero exclusions, zero repeat tracking).
+Runs strictly causal Day-0 (#0, 2021-06-19) -> Present simulations across three engines:
+  1. Wordleball (Live Bayesian — past-answer exclusions + repeat cooldown + active promoted_main rules)
+  2. NYT WordleBot Baseline (curated dictionary, memoryless — no history/repeats)
+  3. Blind Full-Wordlist Context (all 14,855 valid Wordle words uniform — zero pruning/history)
 
-Evaluates across:
-  - All 2026 official NYT Wordle puzzles (2026-01-01 through latest archive date).
-  - Strictly leak-free rolling-window replay of the last 500 puzzles.
-
-Logs per-game diagnostics to `run.log`, writes full results to
-`benchmark_results.json`, and prints a compact structured JSON summary to stdout.
+Maintains an incremental per-puzzle cache (`alltime_history_cache.json`) keyed by
+active promoted rules so daily runs only simulate newly published puzzles (< 5s), while
+producing exact metrics for:
+  - All-Time Causal Comp (#0 -> Present, all official NYT puzzles) + Year-by-Year & Learning Curve
+  - Rolling Last 500 Puzzles
+  - All 2026 Puzzles (and Post-Feb 2 Repeat Era)
+  - Trailing 90-Day Recency Window
+  - Recent 14-Day Head-to-Head Log
 """
 
 from __future__ import annotations
@@ -52,6 +52,7 @@ ARCHIVE_PATH = BASE_DIR / "archive.json"
 LOG_PATH = BASE_DIR / "run.log"
 RESULTS_PATH = BASE_DIR / "benchmark_results.json"
 BLIND_CACHE_PATH = BASE_DIR / "blind_opener_cache.json"
+ALLTIME_CACHE_PATH = BASE_DIR / "alltime_history_cache.json"
 
 
 def setup_logger() -> logging.Logger:
@@ -64,7 +65,7 @@ def setup_logger() -> logging.Logger:
     return logger
 
 
-def summarize_results(games: List[Dict[str, object]]) -> Dict[str, object]:
+def summarize_results(games: Sequence[Dict[str, object]]) -> Dict[str, object]:
     n = len(games)
     dist = Counter()
     total_guesses = 0
@@ -132,12 +133,6 @@ def load_or_build_blind_cache(
         try:
             cached = json.loads(BLIND_CACHE_PATH.read_text(encoding="utf-8"))
             if int(cached.get("positive_target_count", 0)) == blind_engine.n_target:
-                logger.info(
-                    "[blind_14855] Loaded cached blind opener=%s (H=%.4f bits, %d Turn-2 entries)",
-                    cached["best_opener"],
-                    cached["best_opener_entropy_bits"],
-                    len(cached["turn2_lookup"]),
-                )
                 return cached
         except Exception as exc:
             logger.warning("Rebuilding corrupt blind_opener_cache.json: %s", exc)
@@ -146,11 +141,7 @@ def load_or_build_blind_cache(
     cache = blind_engine.build_opener_and_turn2_cache(uniform_weights, win_bonus=DEFAULT_WIN_BONUS, top_k=5)
     cache["mode"] = "blind_full_14855"
     BLIND_CACHE_PATH.write_text(json.dumps(cache, indent=2) + "\n", encoding="utf-8")
-    logger.info(
-        "[blind_14855] Built & saved blind_opener_cache.json (opener=%s, H=%.4f bits)",
-        cache["best_opener"],
-        cache["best_opener_entropy_bits"],
-    )
+    logger.info("[blind_14855] Built blind_opener_cache.json (opener=%s)", cache["best_opener"])
     return cache
 
 
@@ -161,11 +152,7 @@ def run_blind_full_wordlist_simulation(
     end_idx: int,
     logger: logging.Logger,
 ) -> Tuple[List[Dict[str, object]], Dict[str, object]]:
-    """
-    Run the exact same Wordleball solver core in a completely 'blind' context:
-    uniform prior weight 1.0 across all 14,855 valid Wordle words (no curated pruning,
-    no past-answer exclusions, no repeat cooldown).
-    """
+    """Run blind uniform-14,855 solver across archive[start_idx..end_idx] inclusive."""
     t0 = time.time()
     blind_engine = WordleSolverEngine(all_guesses, all_guesses, logger=logger)
     blind_cache = load_or_build_blind_cache(blind_engine, logger)
@@ -197,13 +184,13 @@ def run_blind_full_wordlist_simulation(
     elapsed = time.time() - t0
     summary = summarize_results(results)
     logger.info(
-        "[blind_full_14855] Completed %d puzzles in %.2fs | opener=%s | avg=%.4f | fails=%d | dist=%s",
+        "[blind_full_14855] Simulated %d puzzles (%d..%d) in %.2fs | avg=%.4f | fails=%d",
         len(results),
+        start_idx,
+        end_idx,
         elapsed,
-        blind_cache["best_opener"],
         summary["average_guesses"],
         summary["failure_count"],
-        summary["guess_distribution"],
     )
 
     blind_meta = {
@@ -217,7 +204,6 @@ def run_blind_full_wordlist_simulation(
         ],
     }
 
-    # Release the 210 MB pattern table cleanly
     del blind_engine
     gc.collect()
     return results, blind_meta
@@ -237,7 +223,8 @@ def run_rolling_simulation(
     log_notable_games: bool = True,
 ) -> List[Dict[str, object]]:
     """
-    Strictly leak-free rolling-window replay from `start_idx` to `end_idx` (inclusive).
+    Strictly leak-free causal simulation from `start_idx` to `end_idx` (inclusive).
+    Uses ONLY archive entries `0 .. i-1` when solving day `i`.
     """
     t0 = time.time()
     last_used_map: Dict[str, int] = {}
@@ -263,12 +250,6 @@ def run_rolling_simulation(
             int(v["pattern_int"]): engine.guess_to_idx[str(v["best_guess"])]
             for v in cache["turn2_lookup"].values()
         }
-        logger.info(
-            "[%s] Precomputed static baseline opener=%s (H=%.4f bits)",
-            label,
-            cache["best_opener"],
-            cache["best_opener_entropy_bits"],
-        )
 
     results: List[Dict[str, object]] = []
     for i in range(start_idx, end_idx + 1):
@@ -333,9 +314,9 @@ def run_rolling_simulation(
         game["pre_puzzle_status"] = pre_status
         results.append(game)
 
-        if log_notable_games and (not game["solved"] or int(game["guesses_used"]) >= 5 or game["fell_back"]):
+        if log_notable_games and (not game["solved"] or int(game["guesses_used"]) >= 6 or game["fell_back"]):
             logger.info(
-                "[%s] #%d (%s) %s | pre=%s repeat=%s | guesses=%d solved=%s fallback=%s | seq=%s",
+                "[%s] #%d (%s) %s | pre=%s repeat=%s | guesses=%d solved=%s fallback=%s",
                 label,
                 pidx,
                 date_iso,
@@ -345,7 +326,6 @@ def run_rolling_simulation(
                 game["guesses_used"],
                 game["solved"],
                 game["fell_back"],
-                "->".join(game["guesses"]),
             )
 
         last_used_map[secret] = pidx
@@ -355,23 +335,152 @@ def run_rolling_simulation(
     elapsed = time.time() - t0
     summary = summarize_results(results)
     logger.info(
-        "[%s] Completed %d puzzles in %.2fs | avg=%.4f | fails=%d | dist=%s",
+        "[%s] Completed %d puzzles (%d..%d) in %.2fs | avg=%.4f | fails=%d",
         label,
         len(results),
+        start_idx,
+        end_idx,
         elapsed,
         summary["average_guesses"],
         summary["failure_count"],
-        summary["guess_distribution"],
     )
     return results
 
 
-def tier_breakdown_3way(
-    bayes_games: List[Dict[str, object]],
-    base_games: List[Dict[str, object]],
-    blind_games: List[Dict[str, object]],
+def _compact_game_row(
+    bg: Dict[str, object],
+    fg: Dict[str, object],
+    blg: Dict[str, object],
 ) -> Dict[str, object]:
-    """Compare Wordleball vs. WordleBot Baseline vs. Blind 14,855 segmented by pre-puzzle status."""
+    return {
+        "puzzle_index": int(bg["puzzle_index"]),
+        "date": str(bg["date"]),
+        "secret": str(bg["secret"]),
+        "is_repeat": bool(bg["is_repeat"]),
+        "pre_puzzle_status": str(bg["pre_puzzle_status"]),
+        "wb": {
+            "solved": bool(bg["solved"]),
+            "guesses_used": int(bg["guesses_used"]),
+            "fell_back": bool(bg.get("fell_back", False)),
+            "guesses": list(bg["guesses"]),
+            "patterns": list(bg["patterns"]),
+        },
+        "bot": {
+            "solved": bool(fg["solved"]),
+            "guesses_used": int(fg["guesses_used"]),
+            "fell_back": bool(fg.get("fell_back", False)),
+            "guesses": list(fg["guesses"]),
+            "patterns": list(fg["patterns"]),
+        },
+        "blind": {
+            "solved": bool(blg["solved"]),
+            "guesses_used": int(blg["guesses_used"]),
+            "fell_back": bool(blg.get("fell_back", False)),
+            "guesses": list(blg["guesses"]),
+            "patterns": list(blg["patterns"]),
+        },
+    }
+
+
+def update_alltime_causal_history(
+    engine: WordleSolverEngine,
+    archive: List[Dict[str, object]],
+    original_curated: set[str],
+    base_editorial_3158: set[str],
+    active_rules: Sequence[RuleSpec],
+    logger: logging.Logger,
+    force_rebuild: bool = False,
+) -> Tuple[List[Dict[str, object]], Dict[str, object]]:
+    """
+    Maintain the strictly causal Day-0 -> Present per-puzzle 3-way history cache
+    (`alltime_history_cache.json`). Incrementally appends only newly published days
+    unless active_rules changed or force_rebuild=True.
+    """
+    cache_key = {
+        "schema_version": 2,
+        "active_rules": [(r.rule_id, r.feature_fn, round(float(r.beta), 6)) for r in active_rules],
+    }
+
+    existing_rows: List[Dict[str, object]] = []
+    blind_meta: Optional[Dict[str, object]] = None
+
+    if not force_rebuild and ALLTIME_CACHE_PATH.exists():
+        try:
+            cached = json.loads(ALLTIME_CACHE_PATH.read_text(encoding="utf-8"))
+            if cached.get("cache_key") == cache_key and isinstance(cached.get("rows"), list):
+                rows = cached["rows"]
+                # Verify prefix integrity against archive
+                if len(rows) <= len(archive) and (
+                    not rows or (rows[0]["date"] == archive[0]["date"] and rows[-1]["date"] == archive[len(rows) - 1]["date"])
+                ):
+                    existing_rows = rows
+                    blind_meta = cached.get("blind_meta")
+                    logger.info("Loaded alltime_history_cache.json (%d/%d puzzles cached)", len(existing_rows), len(archive))
+        except Exception as exc:
+            logger.warning("Rebuilding corrupt alltime_history_cache.json: %s", exc)
+
+    start_idx = len(existing_rows)
+    end_idx = len(archive) - 1
+
+    if start_idx <= end_idx:
+        logger.info("Simulating %d causal puzzle(s) (#%d..#%d) across 3 engines...", end_idx - start_idx + 1, start_idx, end_idx)
+        wb_new = run_rolling_simulation(
+            engine, archive, start_idx, end_idx, original_curated, base_editorial_3158,
+            PriorConfig(mode="bayesian"), logger, "alltime_wordleball", active_rules=active_rules, log_notable_games=False
+        )
+        bot_new = run_rolling_simulation(
+            engine, archive, start_idx, end_idx, original_curated, base_editorial_3158,
+            PriorConfig(mode="flat_baseline"), logger, "alltime_wordlebot", log_notable_games=False
+        )
+        blind_new, blind_meta = run_blind_full_wordlist_simulation(
+            engine.guesses, archive, start_idx, end_idx, logger
+        )
+
+        for bg, fg, blg in zip(wb_new, bot_new, blind_new):
+            existing_rows.append(_compact_game_row(bg, fg, blg))
+
+        ALLTIME_CACHE_PATH.write_text(
+            json.dumps({"cache_key": cache_key, "blind_meta": blind_meta, "rows": existing_rows}) + "\n",
+            encoding="utf-8",
+        )
+        logger.info("Saved alltime_history_cache.json (%d total puzzles)", len(existing_rows))
+    elif blind_meta is None:
+        # Recover blind_meta from blind_opener_cache.json without rebuilding table
+        if BLIND_CACHE_PATH.exists():
+            bc = json.loads(BLIND_CACHE_PATH.read_text(encoding="utf-8"))
+            blind_meta = {
+                "opener": str(bc["best_opener"]).upper(),
+                "opener_entropy_bits": bc["best_opener_entropy_bits"],
+                "target_pool_size": int(bc["positive_target_count"]),
+                "prior_entropy_bits": bc["prior_entropy_bits"],
+                "top_5_openers": [
+                    {"rank": o["rank"], "word": str(o["word"]).upper(), "entropy_bits": o["entropy_bits"]}
+                    for o in bc["top_openers"][:5]
+                ],
+            }
+
+    assert blind_meta is not None
+    return existing_rows, blind_meta
+
+
+def _extract_engine_games(rows: Sequence[Dict[str, object]], key: str) -> List[Dict[str, object]]:
+    out = []
+    for r in rows:
+        g = dict(r[key])
+        g["puzzle_index"] = r["puzzle_index"]
+        g["date"] = r["date"]
+        g["secret"] = r["secret"]
+        g["is_repeat"] = r["is_repeat"]
+        g["pre_puzzle_status"] = r["pre_puzzle_status"]
+        out.append(g)
+    return out
+
+
+def tier_breakdown_3way(
+    bayes_games: Sequence[Dict[str, object]],
+    base_games: Sequence[Dict[str, object]],
+    blind_games: Sequence[Dict[str, object]],
+) -> Dict[str, object]:
     buckets: Dict[str, List[Tuple[Dict[str, object], Dict[str, object], Dict[str, object]]]] = {}
     for bg, fg, blg in zip(bayes_games, base_games, blind_games):
         st = str(bg["pre_puzzle_status"])
@@ -407,12 +516,91 @@ def _edge_decomposition(wb_avg: float, bot_avg: float, blind_avg: float) -> Dict
     }
 
 
+def _build_window_summary(rows: Sequence[Dict[str, object]]) -> Dict[str, object]:
+    wb_g = _extract_engine_games(rows, "wb")
+    bot_g = _extract_engine_games(rows, "bot")
+    bl_g = _extract_engine_games(rows, "blind")
+
+    wb_s = summarize_results(wb_g)
+    bot_s = summarize_results(bot_g)
+    bl_s = summarize_results(bl_g)
+
+    return {
+        "wordleball_solver": wb_s,
+        "flat_prior_wordlebot_baseline": bot_s,
+        "blind_full_wordlist_14855": bl_s,
+        "score_delta_vs_flat_baseline": round(float(wb_s["average_guesses"]) - float(bot_s["average_guesses"]), 4),
+        "score_delta_vs_blind_14855": round(float(wb_s["average_guesses"]) - float(bl_s["average_guesses"]), 4),
+        "edge_decomposition": _edge_decomposition(
+            float(wb_s["average_guesses"]),
+            float(bot_s["average_guesses"]),
+            float(bl_s["average_guesses"]),
+        ),
+        "tier_breakdown": tier_breakdown_3way(wb_g, bot_g, bl_g),
+    }
+
+
+def build_year_by_year_and_trajectory(rows: Sequence[Dict[str, object]]) -> Tuple[List[Dict[str, object]], List[Dict[str, object]]]:
+    """Compute annual comps (2021..present) and cumulative learning-curve trajectory series."""
+    by_year: Dict[str, List[Dict[str, object]]] = {}
+    for r in rows:
+        yr = str(r["date"])[:4]
+        by_year.setdefault(yr, []).append(r)
+
+    annual: List[Dict[str, object]] = []
+    for yr in sorted(by_year.keys()):
+        yr_rows = by_year[yr]
+        wb_s = summarize_results(_extract_engine_games(yr_rows, "wb"))
+        bot_s = summarize_results(_extract_engine_games(yr_rows, "bot"))
+        bl_s = summarize_results(_extract_engine_games(yr_rows, "blind"))
+        annual.append(
+            {
+                "year": yr,
+                "puzzles": len(yr_rows),
+                "wordleball_avg": wb_s["average_guesses"],
+                "wordlebot_avg": bot_s["average_guesses"],
+                "blind_avg": bl_s["average_guesses"],
+                "delta_vs_bot": round(float(wb_s["average_guesses"]) - float(bot_s["average_guesses"]), 4),
+                "delta_vs_blind": round(float(wb_s["average_guesses"]) - float(bl_s["average_guesses"]), 4),
+                "wordleball_fails": wb_s["failure_count"],
+                "wordlebot_fails": bot_s["failure_count"],
+                "blind_fails": bl_s["failure_count"],
+            }
+        )
+
+    # Cumulative running average trajectory (sampled every 25 puzzles + Day 10 + final day)
+    trajectory: List[Dict[str, object]] = []
+    cum_wb = 0
+    cum_bot = 0
+    cum_bl = 0
+    n_total = len(rows)
+    for idx, r in enumerate(rows, start=1):
+        cum_wb += int(r["wb"]["guesses_used"]) if r["wb"]["solved"] else 7
+        cum_bot += int(r["bot"]["guesses_used"]) if r["bot"]["solved"] else 7
+        cum_bl += int(r["blind"]["guesses_used"]) if r["blind"]["solved"] else 7
+
+        if idx == 25 or (idx % 25 == 0) or idx == n_total:
+            trajectory.append(
+                {
+                    "puzzle_count": idx,
+                    "puzzle_index": int(r["puzzle_index"]),
+                    "date": str(r["date"]),
+                    "wordleball_cum_avg": round(cum_wb / idx, 4),
+                    "wordlebot_cum_avg": round(cum_bot / idx, 4),
+                    "blind_cum_avg": round(cum_bl / idx, 4),
+                }
+            )
+
+    return annual, trajectory
+
+
 def run_full_benchmark(
     engine: Optional[WordleSolverEngine] = None,
     active_rules: Optional[Sequence[RuleSpec]] = None,
+    force_rebuild_alltime: bool = False,
 ) -> Dict[str, object]:
     logger = setup_logger()
-    logger.info("=== Wordleball: Starting 3-way benchmark.py ===")
+    logger.info("=== Wordleball: Starting All-Time + Rolling 3-way benchmark.py ===")
     t_total = time.time()
 
     if active_rules is None and REGISTRY_PATH.exists():
@@ -437,82 +625,61 @@ def run_full_benchmark(
         generate_today_opener_cache(engine=engine)
         opener_cache = json.loads(OPENER_CACHE_PATH.read_text(encoding="utf-8"))
 
-    n_archive = len(archive)
-    end_idx = n_archive - 1
-    start_500_idx = n_archive - 500
-    start_2026_idx = next(i for i, r in enumerate(archive) if str(r["date"]).startswith("2026-"))
-
-    assert start_500_idx <= start_2026_idx, "Expected 2026 puzzles to fall within last 500 puzzles."
-
-    bayes_cfg = PriorConfig(mode="bayesian")
-    flat_cfg = PriorConfig(mode="flat_baseline")
-    flat_uniform_cfg = PriorConfig(mode="flat_uniform_all")
-
-    bayes_500 = run_rolling_simulation(
-        engine, archive, start_500_idx, end_idx, original_curated, base_editorial_3158,
-        bayes_cfg, logger, "wordleball_main_last500", active_rules=active_rules
-    )
-    flat_500 = run_rolling_simulation(
-        engine, archive, start_500_idx, end_idx, original_curated, base_editorial_3158,
-        flat_cfg, logger, "flat_baseline_last500"
-    )
-    flat_unif_500 = run_rolling_simulation(
-        engine, archive, start_500_idx, end_idx, original_curated, base_editorial_3158,
-        flat_uniform_cfg, logger, "flat_uniform_3158_last500"
-    )
-    blind_500, blind_meta = run_blind_full_wordlist_simulation(
-        engine.guesses, archive, start_500_idx, end_idx, logger
+    all_rows, blind_meta = update_alltime_causal_history(
+        engine, archive, original_curated, base_editorial_3158, active_rules, logger, force_rebuild=force_rebuild_alltime
     )
 
-    offset_2026 = start_2026_idx - start_500_idx
-    bayes_2026 = bayes_500[offset_2026:]
-    flat_2026 = flat_500[offset_2026:]
-    flat_unif_2026 = flat_unif_500[offset_2026:]
-    blind_2026 = blind_500[offset_2026:]
+    n_archive = len(all_rows)
+    start_2026_idx = next(i for i, r in enumerate(all_rows) if str(r["date"]).startswith("2026-"))
+    feb2_idx = next(i for i, r in enumerate(all_rows) if str(r["date"]) >= "2026-02-02")
 
-    feb2_offset = next(idx for idx, g in enumerate(bayes_2026) if str(g["date"]) >= "2026-02-02")
-    bayes_repeat_era = bayes_2026[feb2_offset:]
-    flat_repeat_era = flat_2026[feb2_offset:]
-    blind_repeat_era = blind_2026[feb2_offset:]
+    rows_alltime = all_rows
+    rows_500 = all_rows[-500:]
+    rows_2026 = all_rows[start_2026_idx:]
+    rows_90 = all_rows[-90:]
+    rows_repeat_era = all_rows[feb2_idx:]
 
-    b2026_s = summarize_results(bayes_2026)
-    f2026_s = summarize_results(flat_2026)
-    fu2026_s = summarize_results(flat_unif_2026)
-    bl2026_s = summarize_results(blind_2026)
+    alltime_sec = _build_window_summary(rows_alltime)
+    r500_sec = _build_window_summary(rows_500)
+    y26_sec = _build_window_summary(rows_2026)
+    r90_sec = _build_window_summary(rows_90)
+    rep_sec = _build_window_summary(rows_repeat_era)
 
-    b500_s = summarize_results(bayes_500)
-    f500_s = summarize_results(flat_500)
-    fu500_s = summarize_results(flat_unif_500)
-    bl500_s = summarize_results(blind_500)
+    y26_sec["post_feb2_repeat_era"] = {
+        "puzzles": len(rows_repeat_era),
+        "wordleball_avg": rep_sec["wordleball_solver"]["average_guesses"],
+        "flat_baseline_avg": rep_sec["flat_prior_wordlebot_baseline"]["average_guesses"],
+        "blind_14855_avg": rep_sec["blind_full_wordlist_14855"]["average_guesses"],
+        "score_delta": rep_sec["score_delta_vs_flat_baseline"],
+        "score_delta_vs_blind": rep_sec["score_delta_vs_blind_14855"],
+    }
 
-    brep_s = summarize_results(bayes_repeat_era)
-    frep_s = summarize_results(flat_repeat_era)
-    blrep_s = summarize_results(blind_repeat_era)
+    annual_comps, cumulative_trajectory = build_year_by_year_and_trajectory(rows_alltime)
 
     recent_14 = []
-    for bg, fg, blg in zip(bayes_500[-14:], flat_500[-14:], blind_500[-14:]):
-        b_u = int(bg["guesses_used"])
-        f_u = int(fg["guesses_used"])
-        bl_u = int(blg["guesses_used"])
+    for r in rows_alltime[-14:]:
+        b_u = int(r["wb"]["guesses_used"]) if r["wb"]["solved"] else 7
+        f_u = int(r["bot"]["guesses_used"]) if r["bot"]["solved"] else 7
+        bl_u = int(r["blind"]["guesses_used"]) if r["blind"]["solved"] else 7
         outcome = "win" if b_u < f_u else ("tie" if b_u == f_u else "behind")
         recent_14.append(
             {
-                "date": bg["date"],
-                "puzzle_index": bg["puzzle_index"],
-                "answer": str(bg["secret"]).upper(),
-                "is_repeat": bool(bg["is_repeat"]),
-                "pre_puzzle_status": bg["pre_puzzle_status"],
-                "wordleball_guesses": b_u if bg["solved"] else None,
-                "wordleball_solved": bool(bg["solved"]),
-                "wordleball_sequence": [w.upper() for w in bg["guesses"]],
-                "wordleball_patterns": bg["patterns"],
-                "wordlebot_guesses": f_u if fg["solved"] else None,
-                "wordlebot_solved": bool(fg["solved"]),
-                "wordlebot_sequence": [w.upper() for w in fg["guesses"]],
-                "blind_guesses": bl_u if blg["solved"] else None,
-                "blind_solved": bool(blg["solved"]),
-                "blind_sequence": [w.upper() for w in blg["guesses"]],
-                "blind_patterns": blg["patterns"],
+                "date": r["date"],
+                "puzzle_index": r["puzzle_index"],
+                "answer": str(r["secret"]).upper(),
+                "is_repeat": bool(r["is_repeat"]),
+                "pre_puzzle_status": r["pre_puzzle_status"],
+                "wordleball_guesses": int(r["wb"]["guesses_used"]) if r["wb"]["solved"] else None,
+                "wordleball_solved": bool(r["wb"]["solved"]),
+                "wordleball_sequence": [w.upper() for w in r["wb"]["guesses"]],
+                "wordleball_patterns": r["wb"]["patterns"],
+                "wordlebot_guesses": int(r["bot"]["guesses_used"]) if r["bot"]["solved"] else None,
+                "wordlebot_solved": bool(r["bot"]["solved"]),
+                "wordlebot_sequence": [w.upper() for w in r["bot"]["guesses"]],
+                "blind_guesses": int(r["blind"]["guesses_used"]) if r["blind"]["solved"] else None,
+                "blind_solved": bool(r["blind"]["solved"]),
+                "blind_sequence": [w.upper() for w in r["blind"]["guesses"]],
+                "blind_patterns": r["blind"]["patterns"],
                 "outcome": outcome,
                 "delta": b_u - f_u,
                 "delta_vs_blind": b_u - bl_u,
@@ -523,53 +690,24 @@ def run_full_benchmark(
         "brand": "Wordleball",
         "benchmark_meta": {
             "reference_date": opener_cache["reference_date"],
-            "archive_range": f"{archive[0]['date']}..{archive[-1]['date']}",
-            "all_2026_range": f"{archive[start_2026_idx]['date']}..{archive[end_idx]['date']}",
-            "rolling_500_range": f"{archive[start_500_idx]['date']}..{archive[end_idx]['date']}",
+            "archive_range": f"{all_rows[0]['date']}..{all_rows[-1]['date']}",
+            "all_time_puzzles": n_archive,
+            "all_2026_range": f"{rows_2026[0]['date']}..{rows_2026[-1]['date']}",
+            "rolling_500_range": f"{rows_500[0]['date']}..{rows_500[-1]['date']}",
+            "trailing_90_range": f"{rows_90[0]['date']}..{rows_90[-1]['date']}",
             "active_promoted_rules": [r.rule_id for r in active_rules],
             "leak_free_verified": True,
             "blind_context_included": True,
+            "all_time_causal_included": True,
             "runtime_seconds": round(time.time() - t_total, 2),
         },
         "blind_full_wordlist_meta": blind_meta,
-        "all_2026_puzzles": {
-            "wordleball_solver": b2026_s,
-            "flat_prior_wordlebot_baseline": f2026_s,
-            "blind_full_wordlist_14855": bl2026_s,
-            "score_delta_vs_flat_baseline": round(float(b2026_s["average_guesses"]) - float(f2026_s["average_guesses"]), 4),
-            "score_delta_vs_blind_14855": round(float(b2026_s["average_guesses"]) - float(bl2026_s["average_guesses"]), 4),
-            "edge_decomposition": _edge_decomposition(
-                float(b2026_s["average_guesses"]),
-                float(f2026_s["average_guesses"]),
-                float(bl2026_s["average_guesses"]),
-            ),
-            "flat_uniform_3158_reference": fu2026_s,
-            "score_delta_vs_flat_3158": round(float(b2026_s["average_guesses"]) - float(fu2026_s["average_guesses"]), 4),
-            "post_feb2_repeat_era": {
-                "puzzles": brep_s["puzzles"],
-                "wordleball_avg": brep_s["average_guesses"],
-                "flat_baseline_avg": frep_s["average_guesses"],
-                "blind_14855_avg": blrep_s["average_guesses"],
-                "score_delta": round(float(brep_s["average_guesses"]) - float(frep_s["average_guesses"]), 4),
-                "score_delta_vs_blind": round(float(brep_s["average_guesses"]) - float(blrep_s["average_guesses"]), 4),
-            },
-            "tier_breakdown": tier_breakdown_3way(bayes_2026, flat_2026, blind_2026),
-        },
-        "rolling_last_500_puzzles": {
-            "wordleball_solver": b500_s,
-            "flat_prior_wordlebot_baseline": f500_s,
-            "blind_full_wordlist_14855": bl500_s,
-            "score_delta_vs_flat_baseline": round(float(b500_s["average_guesses"]) - float(f500_s["average_guesses"]), 4),
-            "score_delta_vs_blind_14855": round(float(b500_s["average_guesses"]) - float(bl500_s["average_guesses"]), 4),
-            "edge_decomposition": _edge_decomposition(
-                float(b500_s["average_guesses"]),
-                float(f500_s["average_guesses"]),
-                float(bl500_s["average_guesses"]),
-            ),
-            "flat_uniform_3158_reference": fu500_s,
-            "score_delta_vs_flat_3158": round(float(b500_s["average_guesses"]) - float(fu500_s["average_guesses"]), 4),
-            "tier_breakdown": tier_breakdown_3way(bayes_500, flat_500, blind_500),
-        },
+        "all_time_puzzles": alltime_sec,
+        "annual_comps": annual_comps,
+        "cumulative_trajectory": cumulative_trajectory,
+        "all_2026_puzzles": y26_sec,
+        "rolling_last_500_puzzles": r500_sec,
+        "trailing_90_puzzles": r90_sec,
         "recent_14_days": list(reversed(recent_14)),
         "today_top_5_openers": opener_cache["top_openers"][:5],
         "today_top_unused_opener": opener_cache.get("top_unused_opener"),
@@ -583,7 +721,14 @@ def run_full_benchmark(
     }
 
     RESULTS_PATH.write_text(json.dumps(compact_summary, indent=2) + "\n", encoding="utf-8")
-    logger.info("=== Wordleball: Completed 3-way benchmark.py in %.2fs ===", time.time() - t_total)
+    logger.info(
+        "=== Wordleball: Completed All-Time (%d: %.4f) + 500d (%.4f) + 90d (%.4f) in %.2fs ===",
+        n_archive,
+        alltime_sec["wordleball_solver"]["average_guesses"],
+        r500_sec["wordleball_solver"]["average_guesses"],
+        r90_sec["wordleball_solver"]["average_guesses"],
+        time.time() - t_total,
+    )
     return compact_summary
 
 

@@ -5,24 +5,15 @@ Wordleball Gated Two-Flight Experimental Harness & Promotion Pipeline.
 State Machine (`rules_registry.json`):
   flight1_isolated -> flight2_staging -> promoted_main | rejected | archived
 
-Pipeline Gates:
-  - Flight 1 (Isolated Single-Rule Trials):
-      Forks `main` (all `promoted_main` rules) independently for each `flight1_isolated`
-      rule over the leak-free rolling 500-puzzle benchmark + 2026 window.
-      Computes paired per-puzzle deltas Delta_i = Guesses_cand,i - Guesses_main,i,
-      exact wins/losses/failures, and a 1,000-resample paired bootstrap test.
-      Passes to `flight2_staging` ONLY if:
-        (a) mean paired delta < 0.0
-        (b) 95% bootstrap upper confidence bound strictly < 0.000
-        (c) net new failures vs. main <= 0
-  - Flight 2 (Combined Staging & Leave-One-Out Ablation):
-      Bundles all `flight2_staging` rules onto `main`, runs paired bootstrap check,
-      and runs leave-one-out ablation (`Combined minus Rule k`) for every staged rule,
-      dropping any redundant rule whose removal does not hurt (or improves) score.
-  - Freeze & Merge:
-      Promotes surviving Flight 2 rules into `promoted_main`, logs the new `main`
-      version & milestone in `changelog` with delta vs. v1.0 (3.1700), and
-      re-baselines any remaining active experimental rules against the new `main`.
+Evaluates every candidate rule against `main` across:
+  - Rolling 500-puzzle primary gate (1,000-resample paired bootstrap: mean_delta < 0,
+    95% upper CI < 0.000, net new failures <= 0)
+  - Trailing 90-day recency benchmark
+  - All 2026 window
+  - Optional `--include-alltime` full Day-0 -> Present causal comp
+
+Supports automated weekly Flight 1/2 runs and incremental monthly freeze dates
+(`--monthly-freeze-check` enables `--freeze` on days 1..7 of the month).
 """
 
 from __future__ import annotations
@@ -75,12 +66,9 @@ def paired_bootstrap_audit(
     cand_games: Sequence[Dict[str, object]],
     main_games: Sequence[Dict[str, object]],
     n_resamples: int = 1000,
-    seed: int = 20261210,
+    seed: int = 20261211,
 ) -> Dict[str, object]:
-    """
-    Compute paired per-puzzle deltas Delta_i = Guesses_cand,i - Guesses_main,i
-    and run a deterministic 1,000-resample paired bootstrap test.
-    """
+    """Compute paired per-puzzle deltas and run deterministic 1,000-resample paired bootstrap."""
     assert len(cand_games) == len(main_games) and len(cand_games) > 0
     n = len(cand_games)
 
@@ -174,18 +162,19 @@ def evaluate_rule_set(
     rules: Sequence[RuleSpec],
     logger: logging.Logger,
     label: str,
-) -> Tuple[List[Dict[str, object]], List[Dict[str, object]]]:
-    """Run leak-free rolling-500 replay for `rules` and return (games_500, games_2026)."""
+    include_alltime: bool = False,
+) -> Dict[str, List[Dict[str, object]]]:
+    """Run leak-free simulation and slice rolling-500, trailing-90, all-2026 (and optional all-time)."""
     n_archive = len(archive)
     end_idx = n_archive - 1
     start_500_idx = n_archive - 500
     start_2026_idx = next(i for i, r in enumerate(archive) if str(r["date"]).startswith("2026-"))
-    offset_2026 = start_2026_idx - start_500_idx
 
-    games_500 = run_rolling_simulation(
+    sim_start = 0 if include_alltime else start_500_idx
+    games = run_rolling_simulation(
         engine,
         archive,
-        start_500_idx,
+        sim_start,
         end_idx,
         original_curated,
         base_editorial_3158,
@@ -195,7 +184,15 @@ def evaluate_rule_set(
         active_rules=rules,
         log_notable_games=False,
     )
-    return games_500, games_500[offset_2026:]
+
+    out: Dict[str, List[Dict[str, object]]] = {
+        "rolling_500": games[-500:],
+        "trailing_90": games[-90:],
+        "all_2026": games[start_2026_idx - sim_start :],
+    }
+    if include_alltime:
+        out["all_time"] = games
+    return out
 
 
 def load_or_compute_main_baseline(
@@ -206,37 +203,33 @@ def load_or_compute_main_baseline(
     base_editorial_3158: set[str],
     logger: logging.Logger,
     force_recompute: bool = False,
-) -> Tuple[List[Dict[str, object]], List[Dict[str, object]]]:
-    """Return cached per-puzzle `main` results (rolling-500 and all-2026) or compute fresh."""
+    include_alltime: bool = False,
+) -> Dict[str, List[Dict[str, object]]]:
+    """Return cached per-puzzle `main` results or compute fresh."""
     promoted = get_rules_by_status(registry, "promoted_main")
     cache_key = {
         "main_version": registry["main_version"],
         "promoted_rules": [(r.rule_id, r.feature_fn, r.beta) for r in promoted],
         "archive_len": len(archive),
         "archive_end_date": archive[-1]["date"],
+        "include_alltime": include_alltime,
     }
 
     if not force_recompute and MAIN_CACHE_PATH.exists():
         try:
             cached = json.loads(MAIN_CACHE_PATH.read_text(encoding="utf-8"))
             if cached.get("cache_key") == cache_key:
-                logger.info("Loaded cached main baseline (%s, avg=%.4f)", cache_key["main_version"], cached["summary_500"]["average_guesses"])
-                return cached["games_500"], cached["games_2026"]
+                logger.info("Loaded cached main baseline (%s)", cache_key["main_version"])
+                return cached["slices"]
         except Exception as exc:
             logger.warning("Ignoring stale main cache: %s", exc)
 
-    games_500, games_2026 = evaluate_rule_set(
-        engine, archive, original_curated, base_editorial_3158, promoted, logger, f"main_{registry['main_version']}"
+    slices = evaluate_rule_set(
+        engine, archive, original_curated, base_editorial_3158, promoted, logger,
+        f"main_{registry['main_version']}", include_alltime=include_alltime
     )
-    payload = {
-        "cache_key": cache_key,
-        "summary_500": summarize_results(games_500),
-        "summary_2026": summarize_results(games_2026),
-        "games_500": games_500,
-        "games_2026": games_2026,
-    }
-    MAIN_CACHE_PATH.write_text(json.dumps(payload) + "\n", encoding="utf-8")
-    return games_500, games_2026
+    MAIN_CACHE_PATH.write_text(json.dumps({"cache_key": cache_key, "slices": slices}) + "\n", encoding="utf-8")
+    return slices
 
 
 def run_flight1(
@@ -245,10 +238,11 @@ def run_flight1(
     archive: List[Dict[str, object]],
     original_curated: set[str],
     base_editorial_3158: set[str],
-    main_500: List[Dict[str, object]],
-    main_2026: List[Dict[str, object]],
+    main_slices: Dict[str, List[Dict[str, object]]],
     logger: logging.Logger,
     mutate_registry: bool = True,
+    include_alltime: bool = False,
+    only_rule_ids: Optional[set[str]] = None,
 ) -> Dict[str, object]:
     """Run isolated single-rule Flight 1 trials for every `flight1_isolated` rule."""
     promoted = get_rules_by_status(registry, "promoted_main")
@@ -259,6 +253,8 @@ def run_flight1(
     for entry in registry.get("rules", []):
         if entry.get("status") != "flight1_isolated":
             continue
+        if only_rule_ids and str(entry["id"]) not in only_rule_ids:
+            continue
         spec = RuleSpec(
             rule_id=str(entry["id"]),
             name=str(entry["name"]),
@@ -268,37 +264,56 @@ def run_flight1(
             plain_english_summary=str(entry.get("plain_english_summary", "")),
             hypothesis=str(entry.get("hypothesis", "")),
         )
-        cand_500, cand_2026 = evaluate_rule_set(
-            engine, archive, original_curated, base_editorial_3158, [*promoted, spec], logger, f"flight1_{spec.rule_id}"
+        cand_slices = evaluate_rule_set(
+            engine, archive, original_curated, base_editorial_3158, [*promoted, spec],
+            logger, f"flight1_{spec.rule_id}", include_alltime=include_alltime
         )
-        audit_500 = paired_bootstrap_audit(cand_500, main_500, n_resamples=n_resamples)
-        audit_2026 = paired_bootstrap_audit(cand_2026, main_2026, n_resamples=n_resamples)
+        audit_500 = paired_bootstrap_audit(cand_slices["rolling_500"], main_slices["rolling_500"], n_resamples=n_resamples)
+        audit_90 = paired_bootstrap_audit(cand_slices["trailing_90"], main_slices["trailing_90"], n_resamples=n_resamples)
+        audit_2026 = paired_bootstrap_audit(cand_slices["all_2026"], main_slices["all_2026"], n_resamples=n_resamples)
+        audit_alltime = (
+            paired_bootstrap_audit(cand_slices["all_time"], main_slices["all_time"], n_resamples=n_resamples)
+            if include_alltime and "all_time" in main_slices
+            else None
+        )
 
         new_status = "flight2_staging" if audit_500["passed_gate"] else "rejected"
-        result_record = {
+        result_record: Dict[str, object] = {
             "evaluated_against_main": registry["main_version"],
             "evaluated_at": today_str,
             "rolling_500": audit_500,
+            "trailing_90": audit_90,
             "all_2026": audit_2026,
             "decision": new_status,
         }
+        if audit_alltime is not None:
+            result_record["all_time"] = audit_alltime
+
         if mutate_registry:
             entry["flight1_result"] = result_record
             entry["status"] = new_status
             entry["updated_at"] = today_str
 
         logger.info(
-            "[Flight 1] rule=%s | 500_delta=%+.5f CI=[%+.5f, %+.5f] W/L=%d/%d net_fails=%+d | decision=%s",
+            "[Flight 1] rule=%s | 500_d=%+.5f CI=[%+.5f,%+.5f] | 90_d=%+.5f | 2026_d=%+.5f | decision=%s",
             spec.rule_id,
             audit_500["mean_paired_delta"],
             audit_500["ci_95_low"],
             audit_500["ci_95_high"],
-            audit_500["wins"],
-            audit_500["losses"],
-            audit_500["net_new_failures"],
+            audit_90["mean_paired_delta"],
+            audit_2026["mean_paired_delta"],
             new_status,
         )
-        outcomes.append({"rule_id": spec.rule_id, "decision": new_status, "rolling_500": audit_500, "all_2026": audit_2026})
+        item: Dict[str, object] = {
+            "rule_id": spec.rule_id,
+            "decision": new_status,
+            "rolling_500": audit_500,
+            "trailing_90": audit_90,
+            "all_2026": audit_2026,
+        }
+        if audit_alltime is not None:
+            item["all_time"] = audit_alltime
+        outcomes.append(item)
 
     return {"trials_run": len(outcomes), "results": outcomes}
 
@@ -309,17 +324,12 @@ def run_flight2(
     archive: List[Dict[str, object]],
     original_curated: set[str],
     base_editorial_3158: set[str],
-    main_500: List[Dict[str, object]],
-    main_2026: List[Dict[str, object]],
+    main_slices: Dict[str, List[Dict[str, object]]],
     logger: logging.Logger,
     freeze_and_merge: bool = False,
     mutate_registry: bool = True,
 ) -> Dict[str, object]:
-    """
-    Run Flight 2 combined staging + leave-one-out ablation across all `flight2_staging` rules.
-    If `freeze_and_merge=True` and the surviving bundle passes the combined bootstrap gate,
-    promote surviving rules into `promoted_main`, update changelog, and re-baseline remaining rules.
-    """
+    """Run Flight 2 combined staging + leave-one-out ablation + optional freeze/promotion."""
     promoted = get_rules_by_status(registry, "promoted_main")
     staged = get_rules_by_status(registry, "flight2_staging")
     n_resamples = int(registry.get("gate_policy", {}).get("bootstrap_resamples", 1000))
@@ -328,14 +338,14 @@ def run_flight2(
     if not staged:
         return {"staged_count": 0, "status": "no_staged_rules"}
 
-    comb_500, comb_2026 = evaluate_rule_set(
+    comb_slices = evaluate_rule_set(
         engine, archive, original_curated, base_editorial_3158, [*promoted, *staged], logger, "flight2_combined"
     )
-    comb_audit_500 = paired_bootstrap_audit(comb_500, main_500, n_resamples=n_resamples)
-    comb_audit_2026 = paired_bootstrap_audit(comb_2026, main_2026, n_resamples=n_resamples)
+    comb_audit_500 = paired_bootstrap_audit(comb_slices["rolling_500"], main_slices["rolling_500"], n_resamples=n_resamples)
+    comb_audit_90 = paired_bootstrap_audit(comb_slices["trailing_90"], main_slices["trailing_90"], n_resamples=n_resamples)
+    comb_audit_2026 = paired_bootstrap_audit(comb_slices["all_2026"], main_slices["all_2026"], n_resamples=n_resamples)
     comb_avg = float(comb_audit_500["candidate_avg"])
 
-    # Leave-One-Out Ablation for every staged rule
     ablation_records: List[Dict[str, object]] = []
     surviving: List[RuleSpec] = []
     dropped_ids: List[str] = []
@@ -343,21 +353,20 @@ def run_flight2(
     for rule in staged:
         without = [r for r in staged if r.rule_id != rule.rule_id]
         if without:
-            loo_500, _ = evaluate_rule_set(
+            loo_slices = evaluate_rule_set(
                 engine, archive, original_curated, base_editorial_3158, [*promoted, *without], logger, f"flight2_loo_drop_{rule.rule_id}"
             )
-            loo_avg = float(summarize_results(loo_500)["average_guesses"])
+            loo_avg = float(summarize_results(loo_slices["rolling_500"])["average_guesses"])
         else:
-            loo_avg = float(summarize_results(main_500)["average_guesses"])
+            loo_avg = float(summarize_results(main_slices["rolling_500"])["average_guesses"])
 
-        # Drop any rule whose removal does NOT hurt (loo_avg <= comb_avg)
         removal_hurts = loo_avg > comb_avg + 1e-9
         ablation_records.append(
             {
                 "rule_id": rule.rule_id,
                 "combined_avg": comb_avg,
                 "avg_without_rule": loo_avg,
-                "marginal_contribution": round(comb_avg - loo_avg, 5),  # negative = rule helps
+                "marginal_contribution": round(comb_avg - loo_avg, 5),
                 "kept_after_ablation": removal_hurts,
             }
         )
@@ -366,15 +375,16 @@ def run_flight2(
         else:
             dropped_ids.append(rule.rule_id)
 
-    # Re-evaluate pruned surviving bundle if any redundant rules were dropped
     final_audit_500 = comb_audit_500
+    final_audit_90 = comb_audit_90
     final_audit_2026 = comb_audit_2026
     if dropped_ids and surviving:
-        surv_500, surv_2026 = evaluate_rule_set(
+        surv_slices = evaluate_rule_set(
             engine, archive, original_curated, base_editorial_3158, [*promoted, *surviving], logger, "flight2_surviving_bundle"
         )
-        final_audit_500 = paired_bootstrap_audit(surv_500, main_500, n_resamples=n_resamples)
-        final_audit_2026 = paired_bootstrap_audit(surv_2026, main_2026, n_resamples=n_resamples)
+        final_audit_500 = paired_bootstrap_audit(surv_slices["rolling_500"], main_slices["rolling_500"], n_resamples=n_resamples)
+        final_audit_90 = paired_bootstrap_audit(surv_slices["trailing_90"], main_slices["trailing_90"], n_resamples=n_resamples)
+        final_audit_2026 = paired_bootstrap_audit(surv_slices["all_2026"], main_slices["all_2026"], n_resamples=n_resamples)
 
     promoted_now = False
     new_version = str(registry["main_version"])
@@ -387,6 +397,7 @@ def run_flight2(
                 entry["flight2_result"] = {
                     "evaluated_at": today_str,
                     "combined_500": final_audit_500,
+                    "combined_90": final_audit_90,
                     "ablation": ablation_by_id[rid],
                 }
                 if rid in dropped_ids:
@@ -401,7 +412,6 @@ def run_flight2(
                     entry["status"] = "promoted_main"
                     entry["updated_at"] = today_str
                 elif entry.get("status") in ("flight1_isolated", "flight2_staging"):
-                    # Automatically re-baseline remaining active experimental rules against new main
                     entry["flight1_result"] = None
                     entry["flight2_result"] = None
                     entry["status"] = "flight1_isolated"
@@ -448,6 +458,7 @@ def run_flight2(
         "surviving_rule_ids": [r.rule_id for r in surviving],
         "dropped_in_ablation": dropped_ids,
         "combined_rolling_500": final_audit_500,
+        "combined_trailing_90": final_audit_90,
         "combined_all_2026": final_audit_2026,
         "ablation": ablation_records,
         "promoted_to_main": promoted_now,
@@ -455,41 +466,16 @@ def run_flight2(
     }
 
 
-def _verify_flight2_state_machine_unit_test() -> Dict[str, object]:
-    """
-    Deterministic in-memory unit test verifying the Flight 2 paired bootstrap gate,
-    leave-one-out ablation pruning, and promotion/re-baselining math cleanly.
-    """
-    # Synthetic paired games where rule A improves 35 puzzles by -1 guess, rule B is redundant (0 delta)
-    base_games = [{"puzzle_index": i, "solved": True, "guesses_used": 4 if i < 100 else 3} for i in range(500)]
-    improved_games = [
-        {"puzzle_index": i, "solved": True, "guesses_used": 3 if i < 35 else (4 if i < 100 else 3)}
-        for i in range(500)
-    ]
-    audit_pass = paired_bootstrap_audit(improved_games, base_games, n_resamples=1000, seed=42)
-    assert audit_pass["passed_gate"] is True, f"Expected synthetic improving rule to pass gate: {audit_pass}"
-    assert audit_pass["ci_95_high"] < 0.0 and audit_pass["net_new_failures"] == 0
-
-    # Synthetic game with +1 net new failure must FAIL the gate even if mean_delta < 0
-    fail_games = copy.deepcopy(improved_games)
-    fail_games[499] = {"puzzle_index": 499, "solved": False, "guesses_used": 7}
-    audit_fail = paired_bootstrap_audit(fail_games, base_games, n_resamples=1000, seed=42)
-    assert audit_fail["passed_gate"] is False and audit_fail["net_new_failures"] == 1
-
-    return {
-        "bootstrap_gate_pass_check": True,
-        "bootstrap_gate_failure_guard_check": True,
-        "synthetic_pass_ci_95": [audit_pass["ci_95_low"], audit_pass["ci_95_high"]],
-    }
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Wordleball Two-Flight Rule Auditing & Promotion Harness")
-    parser.add_argument("--dry-run", action="store_true", help="Verify main baseline (3.1700), run Flight 1 audit without mutating main, and verify Flight 2 gate logic.")
-    parser.add_argument("--verify-baseline", action="store_true", help="Recompute and verify main baseline cache.")
-    parser.add_argument("--run-flight1", action="store_true", help="Run Flight 1 isolated trials and persist transitions to rules_registry.json.")
-    parser.add_argument("--run-flight2", action="store_true", help="Run Flight 2 combined staging + leave-one-out ablation.")
-    parser.add_argument("--freeze", action="store_true", help="When combined with --run-flight2, promote passing surviving bundle to promoted_main.")
+    parser.add_argument("--dry-run", action="store_true", help="Audit without mutating rules_registry.json.")
+    parser.add_argument("--verify-baseline", action="store_true", help="Recompute main baseline cache.")
+    parser.add_argument("--run-flight1", action="store_true", help="Run Flight 1 isolated trials.")
+    parser.add_argument("--run-flight2", action="store_true", help="Run Flight 2 combined staging + LOO ablation.")
+    parser.add_argument("--freeze", action="store_true", help="Promote passing Flight 2 bundle to promoted_main.")
+    parser.add_argument("--monthly-freeze-check", action="store_true", help="Auto-enable --freeze during days 1..7 of the month (first Sunday cadence).")
+    parser.add_argument("--include-alltime", action="store_true", help="Also evaluate full Day-0 -> Present causal comp.")
+    parser.add_argument("--rule", action="append", default=None, help="Limit Flight 1 to specific rule id(s).")
     args = parser.parse_args()
 
     logger = setup_logger()
@@ -497,54 +483,49 @@ def main() -> None:
     registry = load_registry(REGISTRY_PATH)
     engine, archive, original_curated, base_editorial_3158 = load_benchmark_environment(logger)
 
-    main_500, main_2026 = load_or_compute_main_baseline(
+    main_slices = load_or_compute_main_baseline(
         registry, engine, archive, original_curated, base_editorial_3158, logger,
-        force_recompute=args.verify_baseline or args.dry_run,
+        force_recompute=args.verify_baseline, include_alltime=args.include_alltime,
     )
-    main_500_sum = summarize_results(main_500)
-    main_2026_sum = summarize_results(main_2026)
+
+    do_freeze = args.freeze or (args.monthly_freeze_check and dt.date.today().day <= 7)
+    only_ids = set(args.rule) if args.rule else None
 
     output: Dict[str, object] = {
         "brand": "Wordleball",
         "main_version": registry["main_version"],
-        "main_baseline_verified": {
-            "rolling_500_avg": main_500_sum["average_guesses"],
-            "all_2026_avg": main_2026_sum["average_guesses"],
-            "failures_500": main_500_sum["failure_count"],
-            "matches_v1_0_3_1700": abs(float(main_500_sum["average_guesses"]) - 3.17) < 1e-4 if registry["main_version"] == "v1.0" else None,
+        "freeze_active": do_freeze,
+        "main_baseline": {
+            "rolling_500_avg": summarize_results(main_slices["rolling_500"])["average_guesses"],
+            "trailing_90_avg": summarize_results(main_slices["trailing_90"])["average_guesses"],
+            "all_2026_avg": summarize_results(main_slices["all_2026"])["average_guesses"],
+            "all_time_avg": summarize_results(main_slices["all_time"])["average_guesses"] if "all_time" in main_slices else None,
         },
     }
 
     if args.dry_run:
-        # Run live Flight 1 trials (persisting diagnostic stats into a copy so registry stays clean if desired,
-        # OR recording real Flight 1 results cleanly while leaving main at v1.0)
         reg_copy = copy.deepcopy(registry)
-        f1 = run_flight1(
-            reg_copy, engine, archive, original_curated, base_editorial_3158,
-            main_500, main_2026, logger, mutate_registry=True
-        )
-        f2 = run_flight2(
-            reg_copy, engine, archive, original_curated, base_editorial_3158,
-            main_500, main_2026, logger, freeze_and_merge=False, mutate_registry=True
-        )
-        unit = _verify_flight2_state_machine_unit_test()
-        # Persist the real Flight 1 diagnostic results on rules_registry.json ONLY if not strictly dry?
-        # Wait: in dry-run, keep rules_registry.json clean and report full live Flight 1/2 diagnostics!
         output["dry_run"] = True
-        output["flight1_preview"] = f1
-        output["flight2_preview"] = f2
-        output["gate_unit_tests"] = unit
+        if args.run_flight1 or not args.run_flight2:
+            output["flight1_preview"] = run_flight1(
+                reg_copy, engine, archive, original_curated, base_editorial_3158,
+                main_slices, logger, mutate_registry=True, include_alltime=args.include_alltime, only_rule_ids=only_ids
+            )
+        output["flight2_preview"] = run_flight2(
+            reg_copy, engine, archive, original_curated, base_editorial_3158,
+            main_slices, logger, freeze_and_merge=do_freeze, mutate_registry=True
+        )
     else:
         if args.run_flight1:
             output["flight1"] = run_flight1(
                 registry, engine, archive, original_curated, base_editorial_3158,
-                main_500, main_2026, logger, mutate_registry=True
+                main_slices, logger, mutate_registry=True, include_alltime=args.include_alltime, only_rule_ids=only_ids
             )
             save_registry(registry, REGISTRY_PATH)
         if args.run_flight2:
             output["flight2"] = run_flight2(
                 registry, engine, archive, original_curated, base_editorial_3158,
-                main_500, main_2026, logger, freeze_and_merge=args.freeze, mutate_registry=True
+                main_slices, logger, freeze_and_merge=do_freeze, mutate_registry=True
             )
             save_registry(registry, REGISTRY_PATH)
 

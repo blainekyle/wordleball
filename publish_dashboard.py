@@ -5,13 +5,14 @@ Wordleball Daily Update & GitHub Pages Publisher.
 Runs the daily autonomous Wordleball pipeline:
   1. Incrementally fetches any new official NYT Wordle puzzles since the last entry
      in `archive.json` and refreshes `word_pool.json` using active `promoted_main` rules.
-  2. Solves today's puzzle (strictly leak-free using history < today) across all three
-     contexts: Wordleball (live 2026 Bayesian), NYT WordleBot Baseline (curated memoryless),
-     and Blind Full-Wordlist (all 14,855 valid words uniform).
-  3. Updates `opener_cache.json` for the live upcoming pool and refreshes
-     `benchmark_results.json` when the archive, active rules, or schema have changed.
-  4. Writes `docs/dashboard_data.js` (cross-origin embeddable `window.WORDLEBALL_DATA`)
-     for GitHub Pages (`docs/index.html`) and external embeds (e.g. bstr.video).
+  2. Incrementally appends newly published puzzles to `alltime_history_cache.json`
+     (Day 0 -> Present across Wordleball, WordleBot Baseline, and Blind 14,855),
+     producing All-Time, Rolling-500, All-2026, Trailing-90, Year-by-Year, and
+     Cumulative Learning Curve metrics.
+  3. Computes deterministic Virgin-Dictionary Runway projections (No Repeats vs.
+     Flat 2026 Rate vs. Dynamic Cross-Fade Interleaving).
+  4. Solves today's puzzle leak-free and writes cross-origin embeddable
+     `docs/dashboard_data.js` (`window.WORDLEBALL_DATA`).
 """
 
 from __future__ import annotations
@@ -28,7 +29,13 @@ import benchmark
 import build_priors
 import solver
 from priors import PriorConfig, classify_word_status, compute_weights_with_rules
-from rules_engine import REGISTRY_PATH, DayContext, get_rules_by_status, load_registry
+from rules_engine import (
+    REGISTRY_PATH,
+    DayContext,
+    get_rules_by_status,
+    load_registry,
+    project_virgin_runway,
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 DOCS_DIR = BASE_DIR / "docs"
@@ -190,7 +197,7 @@ def _solve_today_head_to_head(
 
 def publish(force_benchmark: bool = False) -> Dict[str, object]:
     logger = setup_logger()
-    logger.info("=== Wordleball: Starting publish_dashboard.py (3-way blind comparison) ===")
+    logger.info("=== Wordleball: Starting publish_dashboard.py (All-Time + 3-way + Runway) ===")
     t0 = time.time()
 
     registry = load_registry(REGISTRY_PATH)
@@ -212,16 +219,18 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
                 need_bench = True
             elif meta.get("active_promoted_rules", []) != promoted_ids:
                 need_bench = True
-            elif not meta.get("blind_context_included"):
+            elif not meta.get("all_time_causal_included"):
                 need_bench = True
         except Exception:
             need_bench = True
 
     if need_bench:
-        bench_summary = benchmark.run_full_benchmark(engine=engine, active_rules=promoted_rules)
+        bench_summary = benchmark.run_full_benchmark(
+            engine=engine, active_rules=promoted_rules, force_rebuild_alltime=force_benchmark
+        )
     else:
         bench_summary = json.loads(benchmark.RESULTS_PATH.read_text(encoding="utf-8"))
-        logger.info("Reused up-to-date 3-way benchmark_results.json for %s", archive_end)
+        logger.info("Reused up-to-date All-Time benchmark_results.json for %s", archive_end)
 
     blind_meta = bench_summary["blind_full_wordlist_meta"]
     latest_recent = bench_summary["recent_14_days"][0]
@@ -275,10 +284,23 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
     orig_total = int(data_summary["word_pool"]["original_curated_count"])
     unused_rem = int(pool_counts["unused"])
     mean_gap_puzzles = data_summary["archive"].get("mean_repeat_gap_puzzles") or 1670.0
+    repeat_rate_2026 = float(data_summary["archive"].get("repeat_rate_since_feb2_pct") or 10.6) / 100.0
+    ed_2026_count = int(data_summary["archive"].get("editorial_answers_in_2026_count") or 53)
+    puzzles_2026_count = max(1, int(data_summary["archive"].get("puzzles_2026") or 345))
+    ed_rate_fresh = min(0.30, max(0.05, ed_2026_count / puzzles_2026_count))
+
+    runway_proj = project_virgin_runway(
+        unused_remaining=unused_rem,
+        start_date_iso=archive_end,
+        editorial_rate=ed_rate_fresh,
+        flat_repeat_rate=repeat_rate_2026,
+    )
 
     def _format_rule_card(r: Dict[str, object]) -> Dict[str, object]:
         f1 = r.get("flight1_result")
         f1_500 = f1.get("rolling_500") if isinstance(f1, dict) else None
+        f1_90 = f1.get("trailing_90") if isinstance(f1, dict) else None
+        f1_all = f1.get("all_time") if isinstance(f1, dict) else None
         return {
             "id": r["id"],
             "name": r["name"],
@@ -290,7 +312,9 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
             "flight1_delta": f1_500["mean_paired_delta"] if f1_500 else None,
             "flight1_ci_95": [f1_500["ci_95_low"], f1_500["ci_95_high"]] if f1_500 else None,
             "flight1_wins_losses": f"{f1_500['wins']}W / {f1_500['losses']}L" if f1_500 else None,
-            "flight1_gate_notes": f1_500["gate_notes"] if f1_500 else "Queued for Flight 1",
+            "flight1_90d_delta": f1_90["mean_paired_delta"] if f1_90 else None,
+            "flight1_alltime_delta": f1_all["mean_paired_delta"] if f1_all else None,
+            "flight1_gate_notes": f1_500["gate_notes"] if f1_500 else "Queued for Sunday Flight 1",
         }
 
     all_rules = registry.get("rules", [])
@@ -301,6 +325,7 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
         "rejected": [_format_rule_card(r) for r in all_rules if r.get("status") == "rejected"],
     }
 
+    bmeta = bench_summary["benchmark_meta"]
     next_top_unused = opener_cache.get("top_unused_opener")
     dashboard_payload = {
         "brand": "Wordleball",
@@ -339,17 +364,32 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
             "prior_entropy_bits": round(float(opener_cache["prior_entropy_bits"]), 3),
         },
         "scorecard": {
+            "all_time": _build_window_scorecard(
+                "all_time_puzzles",
+                f"All-Time Causal (#0–#{len(archive) - 1})",
+                bmeta["archive_range"],
+            ),
             "rolling_500": _build_window_scorecard(
                 "rolling_last_500_puzzles",
                 "Last 500 Puzzles (Leak-Free)",
-                bench_summary["benchmark_meta"]["rolling_500_range"],
+                bmeta["rolling_500_range"],
             ),
             "all_2026": _build_window_scorecard(
                 "all_2026_puzzles",
                 "All 2026 Puzzles",
-                bench_summary["benchmark_meta"]["all_2026_range"],
+                bmeta["all_2026_range"],
+            ),
+            "trailing_90": _build_window_scorecard(
+                "trailing_90_puzzles",
+                "Last 90 Puzzles",
+                bmeta["trailing_90_range"],
             ),
         },
+        "all_time_learning": {
+            "annual_comps": bench_summary["annual_comps"],
+            "cumulative_trajectory": bench_summary["cumulative_trajectory"],
+        },
+        "virgin_runway": runway_proj,
         "pool_countdown": {
             "total_puzzles_played": data_summary["archive"]["total_puzzles"],
             "original_curated_total": orig_total,
@@ -372,6 +412,7 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
             "main_version": registry["main_version"],
             "v1_0_baseline_avg": registry["v1_0_baseline"]["rolling_500_avg"],
             "current_main_avg": registry["current_main_metrics"]["rolling_500_avg"],
+            "freeze_schedule": "Weekly Flight 1/2 sweep every Sunday · Auto-freeze on 1st Sunday monthly",
             "changelog": list(reversed(registry.get("changelog", []))),
             "tiers": rules_by_tier,
         },
@@ -388,35 +429,27 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
     DASHBOARD_JS_PATH.write_text(js_content, encoding="utf-8")
 
     elapsed = round(time.time() - t0, 2)
-    logger.info("Published 3-way %s (%d bytes) in %.2fs", DASHBOARD_JS_PATH, len(js_content), elapsed)
+    logger.info("Published All-Time + 3-way %s (%d bytes) in %.2fs", DASHBOARD_JS_PATH, len(js_content), elapsed)
 
+    at = dashboard_payload["scorecard"]["all_time"]
     r500 = dashboard_payload["scorecard"]["rolling_500"]
-    y26 = dashboard_payload["scorecard"]["all_2026"]
+    r90 = dashboard_payload["scorecard"]["trailing_90"]
     return {
         "brand": "Wordleball",
         "status": "ok",
         "version": registry["main_version"],
         "archive_end_date": archive_end,
-        "today_puzzle": {
-            "date": today_card["date"],
-            "puzzle_index": today_card["puzzle_index"],
-            "wordleball_guesses": today_card["wordleball_solve"]["guesses_used"],
-            "wordlebot_guesses": today_card["wordlebot_solve"]["guesses_used"],
-            "blind_14855_guesses": today_card["blind_solve"]["guesses_used"],
-            "outcome": today_card["outcome"],
+        "all_time_3way": {
+            "puzzles": at["puzzles"],
+            "wordleball_avg": at["wordleball_avg"],
+            "wordlebot_avg": at["wordlebot_avg"],
+            "blind_14855_avg": at["blind_avg"],
+            "delta_vs_bot": at["delta"],
+            "delta_vs_blind": at["delta_vs_blind"],
         },
-        "rolling_500_3way": {
-            "wordleball_avg": r500["wordleball_avg"],
-            "wordlebot_avg": r500["wordlebot_avg"],
-            "blind_14855_avg": r500["blind_avg"],
-            "edge_decomposition": r500["edge_decomposition"],
-        },
-        "all_2026_3way": {
-            "wordleball_avg": y26["wordleball_avg"],
-            "wordlebot_avg": y26["wordlebot_avg"],
-            "blind_14855_avg": y26["blind_avg"],
-            "edge_decomposition": y26["edge_decomposition"],
-        },
+        "rolling_500_avg": r500["wordleball_avg"],
+        "trailing_90_avg": r90["wordleball_avg"],
+        "runway_milestones": runway_proj["milestones"],
         "dashboard_data_js_bytes": len(js_content),
         "runtime_seconds": elapsed,
     }
@@ -424,7 +457,7 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Wordleball Daily Update & GitHub Pages Publisher")
-    parser.add_argument("--force-benchmark", action="store_true", help="Force full 3-way rolling-500 benchmark recomputation.")
+    parser.add_argument("--force-benchmark", action="store_true", help="Force full All-Time 3-way recomputation.")
     args = parser.parse_args()
     summary = publish(force_benchmark=args.force_benchmark)
     print(json.dumps(summary, indent=2))

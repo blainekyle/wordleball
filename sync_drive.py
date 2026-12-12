@@ -43,6 +43,7 @@ FILES_TO_SYNC: List[str] = [
     "benchmark_results.json",
     "docs/index.html",
     "docs/dashboard_data.js",
+    "docs/sweep.html",
     ".github/workflows/daily_wordle.yml",
     ".github/workflows/flight_audit.yml",
     ".git/config",

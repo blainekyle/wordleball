@@ -433,8 +433,8 @@
             <div class="section-sub" id="opener-card-sub"></div>
           </div>
           <div class="tab-group">
-            <button class="tab-btn active" data-day="next" type="button">Next Puzzle</button>
-            <button class="tab-btn" data-day="today" type="button">Today's Solve</button>
+            <button class="tab-btn active" data-day="next" id="day-tab-next" type="button">Next Puzzle</button>
+            <button class="tab-btn" data-day="today" id="day-tab-today" type="button">Today's Solve</button>
           </div>
         </div>
         <div id="opener-card-body"></div>
@@ -621,17 +621,34 @@
         localStorage.setItem("wordleball_theme", next);
       });
 
+      const nowLocal = new Date();
+      const localTodayIso =
+        nowLocal.getFullYear() + "-" +
+        String(nowLocal.getMonth() + 1).padStart(2, "0") + "-" +
+        String(nowLocal.getDate()).padStart(2, "0");
+      const isBehindToday = D.today && D.today.date < localTodayIso;
+      const nextIsToday = D.next_puzzle && D.next_puzzle.date === localTodayIso;
+
+      const dayTabNext = document.getElementById("day-tab-next");
+      const dayTabToday = document.getElementById("day-tab-today");
+      if (dayTabNext) dayTabNext.textContent = nextIsToday ? "Today's Opener" : "Next Puzzle";
+      if (dayTabToday) dayTabToday.textContent = isBehindToday ? "Latest Solve" : "Today's Solve";
+
+      const spoilerLabel = isBehindToday ? "Latest Answer" : "Today's Answer";
       const spoilerBtn = document.getElementById("spoiler-btn");
+      spoilerBtn.textContent = "Reveal " + spoilerLabel;
       spoilerBtn.addEventListener("click", () => {
         revealToday = !revealToday;
-        spoilerBtn.textContent = revealToday ? "Hide Today's Answer" : "Reveal Today's Answer";
+        spoilerBtn.textContent = (revealToday ? "Hide " : "Reveal ") + spoilerLabel;
         renderOpenerCard();
         renderRecentTable();
       });
 
       document.getElementById("ver-pill").textContent = D.version;
       document.getElementById("tagline").textContent = D.tagline;
-      document.getElementById("updated-stamp").textContent = "Updated " + D.today.date + " (#" + D.today.puzzle_index + ")";
+      const stampEl = document.getElementById("updated-stamp");
+      stampEl.innerHTML = "Updated " + D.today.date + " (#" + D.today.puzzle_index + ")" +
+        (isBehindToday ? ' <span class="badge blind" style="margin-left:4px">Awaiting ' + localTodayIso + '</span>' : "");
       if (D.scorecard.all_time) {
         document.getElementById("alltime-tab-btn").textContent = "All-Time (" + D.scorecard.all_time.puzzles.toLocaleString() + "d)";
       }
@@ -930,7 +947,7 @@
 
         if (activeDayTab === "next") {
           const np = D.next_puzzle;
-          title.textContent = "Recommended Openers — Puzzle #" + np.puzzle_index;
+          title.textContent = (nextIsToday ? "Today's Openers — Puzzle #" : "Recommended Openers — Puzzle #") + np.puzzle_index;
           sub.textContent = "Live odds for " + np.date + " (" + Math.round(np.effective_target_pool) + " effective candidates vs. 14,855 blind).";
           const unusedHtml = np.top_unused_opener
             ? '<div class="opener-row">' +
@@ -970,7 +987,7 @@
             '<div class="mini-rank-list">' + topChips + '</div>';
         } else {
           const td = D.today;
-          title.textContent = "Today's Solve — Puzzle #" + td.puzzle_index + " (" + td.date + ")";
+          title.textContent = (isBehindToday ? "Latest Solve — Puzzle #" : "Today's Solve — Puzzle #") + td.puzzle_index + " (" + td.date + ")";
           const badgeCls = td.outcome;
           const badgeTxt = td.outcome === "win"
             ? "Wordleball Won (" + td.wordleball_solve.guesses_used + " vs " + td.wordlebot_solve.guesses_used + " Bot)"
@@ -992,7 +1009,7 @@
             : "";
 
           body.innerHTML =
-            '<div class="' + blurCls + '" id="today-solve-wrap" title="Click Reveal Today\'s Answer to unblur">' +
+            '<div class="' + blurCls + '" id="today-solve-wrap" title="Click Reveal ' + spoilerLabel + ' to unblur">' +
               '<div style="font-size:0.84rem;color:var(--text-muted)">Answer: <strong style="color:var(--text)">' + td.answer + '</strong>' +
               (td.is_repeat ? '<span class="badge repeat">Repeat</span>' : '') + '</div>' +
               '<div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px">WordleBot: <strong>' + (td.wordlebot_solve.guesses_used || "X") + '</strong> (' + td.wordlebot_solve.sequence.join(" → ") + ')</div>' +
@@ -1003,7 +1020,7 @@
           if (!revealToday) {
             document.getElementById("today-solve-wrap").addEventListener("click", () => {
               revealToday = true;
-              spoilerBtn.textContent = "Hide Today's Answer";
+              spoilerBtn.textContent = "Hide " + spoilerLabel;
               renderOpenerCard();
               renderRecentTable();
             });

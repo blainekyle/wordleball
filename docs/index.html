@@ -159,15 +159,22 @@
 
     .meta-stamp { font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono); }
 
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 13px; margin-bottom: 22px; }
+    .grid-5 .card { padding: 17px 16px; }
+    .grid-5 .kpi-value { font-size: 1.72rem; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 22px; }
+    @media (max-width: 980px) {
+      .grid-5 { grid-template-columns: repeat(2, 1fr); }
+    }
     @media (max-width: 860px) {
       .grid-4 { grid-template-columns: repeat(2, 1fr); }
       .grid-3 { grid-template-columns: 1fr; }
       .grid-2 { grid-template-columns: 1fr; }
     }
     @media (max-width: 480px) {
+      .grid-5 { grid-template-columns: 1fr; }
       .grid-4 { grid-template-columns: 1fr; }
     }
 
@@ -422,7 +429,7 @@
       </div>
     </div>
 
-    <div class="grid-4" id="kpi-grid"></div>
+    <div class="grid-5" id="kpi-grid"></div>
 
     <!-- Today's Picks & Solve + Guess Distribution -->
     <div class="grid-2">
@@ -663,6 +670,11 @@
         }).join("") + '</div>';
       }
 
+      function failBadge(n) {
+        if (!n) return "";
+        return ' <span class="badge behind" title="' + n + ' failed puzzle' + (n === 1 ? '' : 's') + ' (7+ guesses)">' + n + 'F</span>';
+      }
+
       function renderScorecard() {
         const sc = D.scorecard[activeWindow];
         const ed = sc.edge_decomposition;
@@ -678,13 +690,19 @@
             label: "Wordleball Average",
             value: sc.wordleball_avg.toFixed(3),
             cls: "positive",
-            detail: "Bot: " + sc.wordlebot_avg.toFixed(3) + " · " + blindTag + ": " + sc.blind_avg.toFixed(3),
+            detail: "Bot: " + sc.wordlebot_avg.toFixed(3) + " · Blind: " + sc.blind_avg.toFixed(3),
+          },
+          {
+            label: "Edge vs. WordleBot",
+            value: (sc.guesses_saved >= 0 ? "−" : "+") + Math.abs(sc.guesses_saved).toFixed(3),
+            cls: sc.guesses_saved >= 0 ? "positive" : "",
+            detail: "~" + Math.abs(savedVsBot).toLocaleString() + (savedVsBot >= 0 ? " fewer guesses saved" : " extra guesses"),
           },
           {
             label: "Edge vs. " + blindTag,
             value: (sc.guesses_saved_vs_blind >= 0 ? "−" : "+") + Math.abs(sc.guesses_saved_vs_blind).toFixed(3),
-            cls: "positive",
-            detail: "~" + Math.abs(savedVsBlind).toLocaleString() + " fewer guesses (−" + sc.guesses_saved.toFixed(3) + " vs. Bot, ~" + savedVsBot.toLocaleString() + ")",
+            cls: sc.guesses_saved_vs_blind >= 0 ? "positive" : "",
+            detail: "~" + Math.abs(savedVsBlind).toLocaleString() + (savedVsBlind >= 0 ? " fewer guesses saved" : " extra guesses"),
           },
           {
             label: "Solved in 2 or 3",
@@ -696,7 +714,7 @@
             label: "Win Rate",
             value: sc.win_rate_pct.toFixed(2) + "%",
             cls: "",
-            detail: "Fails: " + sc.failures + " WB · " + sc.wordlebot_failures + " Bot · " + sc.blind_failures + " Blind",
+            detail: "Fails: " + sc.failures + "F WB · " + sc.wordlebot_failures + "F Bot · " + sc.blind_failures + "F Blind",
           },
         ];
 
@@ -722,7 +740,7 @@
           const wbW = Math.round((wbC / maxCount) * 100);
           const botW = Math.round((botC / maxCount) * 100);
           const blW = Math.round((blC / maxCount) * 100);
-          const lbl = k === "fail" ? "X" : k;
+          const lbl = k === "fail" ? "Fail" : k;
           return (
             '<div class="dist-row">' +
               '<div class="dist-label">' + lbl + '</div>' +
@@ -790,9 +808,9 @@
               '<tr>' +
                 '<td><strong>' + t.name + '</strong><div style="font-size:0.74rem;color:var(--text-muted)">' + t.note + '</div></td>' +
                 '<td style="font-family:var(--font-mono)">' + r.count + '</td>' +
-                '<td><strong>' + r.bayesian_avg.toFixed(3) + '</strong>' + (r.bayesian_fails ? ' <span class="badge behind">' + r.bayesian_fails + 'X</span>' : '') + '</td>' +
-                '<td>' + r.baseline_avg.toFixed(3) + (r.baseline_fails ? ' <span class="badge behind">' + r.baseline_fails + 'X</span>' : '') + '</td>' +
-                '<td>' + r.blind_avg.toFixed(3) + (r.blind_fails ? ' <span class="badge behind">' + r.blind_fails + 'X</span>' : '') + '</td>' +
+                '<td><strong>' + r.bayesian_avg.toFixed(3) + '</strong>' + failBadge(r.bayesian_fails) + '</td>' +
+                '<td>' + r.baseline_avg.toFixed(3) + failBadge(r.baseline_fails) + '</td>' +
+                '<td>' + r.blind_avg.toFixed(3) + failBadge(r.blind_fails) + '</td>' +
                 '<td><span class="badge ' + diffCls + '">' + diffStr + '</span></td>' +
               '</tr>'
             );
@@ -805,7 +823,9 @@
         if (!at || !atl) return;
 
         document.getElementById("alltime-headline-badge").textContent =
-          "All-Time (" + at.puzzles.toLocaleString() + "d): " + at.wordleball_avg.toFixed(3) + " vs. " + at.wordlebot_avg.toFixed(3) + " Bot (" + at.delta.toFixed(3) + ")";
+          "All-Time (" + at.puzzles.toLocaleString() + "d): " + at.wordleball_avg.toFixed(3) +
+          " vs. " + at.wordlebot_avg.toFixed(3) + " Bot (" + at.delta.toFixed(3) + ")" +
+          " · " + at.blind_avg.toFixed(3) + " Blind (" + at.delta_vs_blind.toFixed(3) + ")";
 
         const pts = atl.cumulative_trajectory || [];
         if (pts.length > 1) {
@@ -884,9 +904,9 @@
             '<tr>' +
               '<td><strong>' + y.year + '</strong></td>' +
               '<td style="font-family:var(--font-mono)">' + y.puzzles + '</td>' +
-              '<td><strong>' + y.wordleball_avg.toFixed(3) + '</strong>' + (y.wordleball_fails ? ' <span class="badge behind">' + y.wordleball_fails + 'X</span>' : '') + '</td>' +
-              '<td>' + y.wordlebot_avg.toFixed(3) + (y.wordlebot_fails ? ' <span class="badge behind">' + y.wordlebot_fails + 'X</span>' : '') + '</td>' +
-              '<td>' + y.blind_avg.toFixed(3) + '</td>' +
+              '<td><strong>' + y.wordleball_avg.toFixed(3) + '</strong>' + failBadge(y.wordleball_fails) + '</td>' +
+              '<td>' + y.wordlebot_avg.toFixed(3) + failBadge(y.wordlebot_fails) + '</td>' +
+              '<td>' + y.blind_avg.toFixed(3) + failBadge(y.blind_fails) + '</td>' +
               '<td><span class="badge ' + (dBot < 0 ? 'win' : 'tie') + '">' + (dBot <= 0 ? '−' : '+') + Math.abs(dBot).toFixed(3) + '</span></td>' +
               '<td><span class="badge win">−' + Math.abs(dBl).toFixed(3) + '</span></td>' +
             '</tr>'

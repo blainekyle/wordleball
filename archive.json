@@ -24022,5 +24022,17 @@
     "gap_puzzles": null,
     "in_original_curated": false,
     "in_wordlebot_3158": true
+  },
+  {
+    "puzzle_index": 2002,
+    "nyt_id": 4656,
+    "date": "2026-12-12",
+    "solution": "agave",
+    "editor": "Tracy Bennett",
+    "is_repeat": false,
+    "prev_puzzle_index": null,
+    "gap_puzzles": null,
+    "in_original_curated": false,
+    "in_wordlebot_3158": true
   }
 ]

@@ -164,7 +164,7 @@
 
   <!-- Top Header -->
   <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-20">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
           <!-- Bomb/Bot Icon -->
@@ -213,10 +213,10 @@
   </header>
 
   <!-- Main Content Grid -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
     <!-- Left/Center: Minesweeper Board & Status Bar -->
-    <section class="lg:col-span-8 flex flex-col items-center">
+    <section class="lg:col-span-8 xl:col-span-9 min-w-0 flex flex-col items-center">
       <div class="w-full bg-slate-900 border border-slate-800 rounded-xl shadow-2xl overflow-hidden flex flex-col">
 
         <!-- Classic Top Status Bar -->
@@ -260,8 +260,8 @@
         </div>
 
         <!-- Board Scroll Wrapper -->
-        <div id="boardWrapper" class="w-full overflow-x-auto p-4 sm:p-6 bg-[#0b1120] flex justify-center items-center min-h-[340px]">
-          <div id="boardGrid" class="inline-grid gap-[2px] bg-slate-950 p-2 rounded-lg border-2 border-slate-800 shadow-inner" oncontextmenu="return false;">
+        <div id="boardWrapper" class="w-full overflow-x-auto p-3 sm:p-4 bg-[#0b1120] flex items-center min-h-[340px]">
+          <div id="boardGrid" class="inline-grid gap-[2px] bg-slate-950 p-2 rounded-lg border-2 border-slate-800 shadow-inner mx-auto shrink-0" oncontextmenu="return false;">
             <!-- Tiles injected via JS -->
           </div>
         </div>
@@ -281,7 +281,7 @@
     </section>
 
     <!-- Right Sidebar: Solver Bot Controls, Probabilities & Deduction Log -->
-    <aside class="lg:col-span-4 flex flex-col gap-4">
+    <aside class="lg:col-span-4 xl:col-span-3 min-w-0 flex flex-col gap-4">
 
       <!-- Bot Control Panel -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl">
@@ -428,7 +428,9 @@
     };
 
     // DOM Elements
+    const boardWrapper = document.getElementById('boardWrapper');
     const boardGrid = document.getElementById('boardGrid');
+    let lastRenderedTileSize = 0;
     const mineCounterEl = document.getElementById('mineCounter');
     const timerDisplayEl = document.getElementById('timerDisplay');
     const resetBtn = document.getElementById('resetBtn');
@@ -529,6 +531,17 @@
         mobileFlagMode = !mobileFlagMode;
         flagModeToggle.textContent = mobileFlagMode ? 'Tap Mode: Flag 🚩' : 'Tap Mode: Reveal';
         flagModeToggle.classList.toggle('bg-amber-600', mobileFlagMode);
+      });
+
+      // Responsive tile refit on viewport resize
+      let resizeRaf = null;
+      window.addEventListener('resize', () => {
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => {
+          if (computeTileSize() !== lastRenderedTileSize) {
+            renderBoard();
+          }
+        });
       });
     }
 
@@ -1630,9 +1643,23 @@
       moveLogEl.scrollTop = moveLogEl.scrollHeight;
     }
 
-    function renderBoard() {
+    function computeTileSize() {
       const cfg = DIFFICULTIES[currentDiff];
-      const size = cfg.tileSize;
+      const maxSize = cfg.tileSize;
+      if (!boardWrapper) return maxSize;
+      const styles = window.getComputedStyle(boardWrapper);
+      const padX = (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0);
+      const avail = boardWrapper.clientWidth - padX - 24 - (cols - 1) * 2;
+      if (avail <= 0) return maxSize;
+      const fitted = Math.floor(avail / cols);
+      return Math.max(18, Math.min(maxSize, fitted));
+    }
+
+    function renderBoard() {
+      const size = computeTileSize();
+      lastRenderedTileSize = size;
+      const iconPx = Math.max(10, Math.floor(size * 0.56));
+      const probPx = Math.max(7, Math.floor(size * 0.34));
 
       boardGrid.style.gridTemplateColumns = `repeat(${cols}, ${size}px)`;
       boardGrid.innerHTML = '';
@@ -1658,7 +1685,7 @@
 
             if (cell.isMine) {
               if (cell.hitMine) classes.push('ms-tile-mine-hit');
-              tileEl.innerHTML = `<span class="text-base leading-none">💣</span>`;
+              tileEl.innerHTML = `<span style="font-size:${iconPx}px" class="leading-none">💣</span>`;
             } else if (cell.adjMines > 0) {
               classes.push(`num-${cell.adjMines}`);
               tileEl.textContent = cell.adjMines;
@@ -1673,14 +1700,14 @@
 
             if (cell.wrongFlag) {
               classes.push('ms-tile-wrong-flag');
-              tileEl.innerHTML = `<span class="text-xs leading-none">❌</span>`;
+              tileEl.innerHTML = `<span style="font-size:${Math.max(9, iconPx - 2)}px" class="leading-none">❌</span>`;
             } else if (cell.isFlagged) {
-              tileEl.innerHTML = `<span class="text-sm leading-none drop-shadow">🚩</span>`;
+              tileEl.innerHTML = `<span style="font-size:${Math.max(10, iconPx - 1)}px" class="leading-none drop-shadow">🚩</span>`;
             } else if (activeHighlights.probs.has(key) && !activeHighlights.safe.has(key) && !activeHighlights.mines.has(key)) {
               // Show subtle probability badge on frontier tiles during Tier 4
               const p = activeHighlights.probs.get(key);
               const pct = Math.round(p * 100);
-              tileEl.innerHTML = `<span class="text-[9px] font-bold text-amber-300/90 leading-none">${pct}%</span>`;
+              tileEl.innerHTML = `<span style="font-size:${probPx}px" class="font-bold text-amber-300/90 leading-none">${pct}%</span>`;
             }
           }
 

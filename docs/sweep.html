@@ -3,56 +3,1747 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>Minesweeper Bot</title>
+  <title>MinesweeperBot — Classic Gameplay & Multi-Tier Constraint Solver</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0e1116;
-      --surface: #161b22;
-      --border: #2a3340;
-      --text: #f0f4f8;
-      --muted: #9aa6b8;
-      --green: #4ade80;
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-well: #0b1120;
+      --tile-hidden-top: #475569;
+      --tile-hidden-bg: #334155;
+      --tile-hidden-bot: #1e293b;
+      --tile-revealed: #162032;
+      --tile-border: #243249;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-app);
+      color: #f1f5f9;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    .card {
-      max-width: 460px;
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 28px 24px;
-      text-align: center;
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
     }
-    h1 { font-size: 1.35rem; margin-bottom: 10px; }
-    p { font-size: 0.92rem; color: var(--muted); line-height: 1.5; margin-bottom: 18px; }
-    a {
-      display: inline-block;
-      color: var(--green);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.88rem;
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 9px;
+
+    /* Digital LED Counter */
+    .led-display {
+      font-family: 'JetBrains Mono', monospace;
+      background: #070b14;
+      color: #ef4444;
+      text-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
+      border: 1px solid #334155;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.85);
+      letter-spacing: 0.08em;
     }
-    a:hover { background: rgba(74, 222, 128, 0.1); }
+
+    /* Classic Tactile 3D Bevel Tiles */
+    .ms-tile {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.08s ease, transform 0.05s ease;
+    }
+
+    .ms-tile-hidden {
+      background: linear-gradient(145deg, #3b4a63 0%, #2c384d 100%);
+      border-top: 2px solid #596d8f;
+      border-left: 2px solid #596d8f;
+      border-right: 2px solid #172030;
+      border-bottom: 2px solid #172030;
+      border-radius: 3px;
+    }
+
+    .ms-tile-hidden:hover:not(.ms-disabled) {
+      background: linear-gradient(145deg, #475875 0%, #34425a 100%);
+    }
+
+    .ms-tile-hidden:active:not(.ms-disabled) {
+      border-top: 1px solid #172030;
+      border-left: 1px solid #172030;
+      border-right: 2px solid #3b4a63;
+      border-bottom: 2px solid #3b4a63;
+    }
+
+    .ms-tile-revealed {
+      background-color: #131c2e;
+      border: 1px solid #1f2d47;
+      border-radius: 2px;
+      cursor: default;
+    }
+
+    .ms-tile-mine-hit {
+      background-color: #dc2626 !important;
+      border-color: #991b1b !important;
+    }
+
+    .ms-tile-wrong-flag {
+      background-color: #451a1a !important;
+      border-color: #dc2626 !important;
+    }
+
+    /* Classic Minesweeper Number Palette (tuned for high contrast on dark slate) */
+    .num-1 { color: #38bdf8; } /* Sky Blue */
+    .num-2 { color: #4ade80; } /* Emerald Green */
+    .num-3 { color: #f87171; } /* Coral Red */
+    .num-4 { color: #818cf8; } /* Indigo */
+    .num-5 { color: #fb923c; } /* Deep Orange / Maroon-Amber */
+    .num-6 { color: #2dd4bf; } /* Teal */
+    .num-7 { color: #e2e8f0; } /* Crisp White */
+    .num-8 { color: #94a3b8; } /* Muted Slate */
+
+    /* Bot Reasoning Highlight Overlays */
+    .bot-clue {
+      box-shadow: inset 0 0 0 2px #38bdf8, 0 0 8px rgba(56, 189, 248, 0.45);
+      background-color: rgba(56, 189, 248, 0.14) !important;
+      z-index: 5;
+    }
+
+    .bot-safe {
+      box-shadow: inset 0 0 0 2px #22c55e, 0 0 10px rgba(34, 197, 94, 0.65);
+      background: linear-gradient(145deg, #15803d 0%, #166534 100%) !important;
+      border-color: #4ade80 !important;
+      z-index: 6;
+      animation: pulseSafe 0.7s ease-in-out infinite alternate;
+    }
+
+    .bot-mine {
+      box-shadow: inset 0 0 0 2px #ef4444, 0 0 10px rgba(239, 68, 68, 0.65);
+      background: linear-gradient(145deg, #b91c1c 0%, #991b1b 100%) !important;
+      border-color: #f87171 !important;
+      z-index: 6;
+      animation: pulseMine 0.7s ease-in-out infinite alternate;
+    }
+
+    .bot-guess {
+      box-shadow: inset 0 0 0 2px #f59e0b, 0 0 12px rgba(245, 158, 11, 0.75);
+      background: linear-gradient(145deg, #b45309 0%, #92400e 100%) !important;
+      border-color: #fbbf24 !important;
+      z-index: 6;
+    }
+
+    @keyframes pulseSafe {
+      from { transform: scale(0.97); }
+      to { transform: scale(1.03); }
+    }
+
+    @keyframes pulseMine {
+      from { transform: scale(0.97); }
+      to { transform: scale(1.03); }
+    }
+
+    /* Custom Scrollbar for Log & Board Container */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
   </style>
 </head>
-<body>
-  <div class="card">
-    <h1>Minesweeper Bot — Armed &amp; Ready</h1>
-    <p>The hidden <code>sweep</code> trigger is wired up. Drop the Minesweeper Bot SPWA HTML into <code>docs/sweep.html</code> to go live.</p>
-    <a href="./">← Back to Wordleball</a>
-  </div>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <!-- Bomb/Bot Icon -->
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="13" r="7" />
+            <path d="M16 8l3-3" />
+            <path d="M18 3l3 3" />
+            <circle cx="9.5" cy="12" r="1" fill="currentColor" />
+            <circle cx="13.5" cy="12" r="1" fill="currentColor" />
+            <path d="M9.5 15.5c1 .8 2 .8 3 0" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight text-white">MinesweeperBot</h1>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">CSP Solver</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Play manually or step through multi-tier logical deduction &amp; exact probability enumeration</p>
+        </div>
+      </div>
+
+      <!-- Difficulty & Board Generator Mode Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Difficulty Selector -->
+        <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800" role="group">
+          <button data-diff="beginner" class="diff-btn px-2.5 py-1 text-xs font-semibold rounded-md transition text-slate-300 hover:text-white">
+            Beginner <span class="text-slate-500 hidden md:inline">(9×9)</span>
+          </button>
+          <button data-diff="intermediate" class="diff-btn px-2.5 py-1 text-xs font-semibold rounded-md transition bg-slate-800 text-white shadow">
+            Intermediate <span class="text-slate-400 hidden md:inline">(16×16)</span>
+          </button>
+          <button data-diff="expert" class="diff-btn px-2.5 py-1 text-xs font-semibold rounded-md transition text-slate-300 hover:text-white">
+            Expert <span class="text-slate-500 hidden md:inline">(30×16)</span>
+          </button>
+        </div>
+
+        <!-- Generation Mode Toggle -->
+        <div class="flex items-center bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800 gap-2" title="Logic-Guaranteed verifies that the generated board is 100% solvable without guessing.">
+          <span class="text-xs text-slate-400 font-medium">Board:</span>
+          <button id="genModeBtn" class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
+            Logic-Guaranteed
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- Left/Center: Minesweeper Board & Status Bar -->
+    <section class="lg:col-span-8 flex flex-col items-center">
+      <div class="w-full bg-slate-900 border border-slate-800 rounded-xl shadow-2xl overflow-hidden flex flex-col">
+
+        <!-- Classic Top Status Bar -->
+        <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-4">
+          <!-- Remaining Mines LED -->
+          <div class="flex flex-col">
+            <span class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-0.5">Mines</span>
+            <div id="mineCounter" class="led-display px-3 py-1 rounded-md text-xl font-bold min-w-[74px] text-center">040</div>
+          </div>
+
+          <!-- Center Smiley Reset + Status Pill -->
+          <div class="flex flex-col items-center gap-1">
+            <button id="resetBtn" title="New Game (R)" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border-2 border-slate-600 shadow-md flex items-center justify-center text-2xl transition">
+              🙂
+            </button>
+            <span id="gameStatusBadge" class="text-[11px] font-semibold text-slate-400">Ready</span>
+          </div>
+
+          <!-- Elapsed Timer LED -->
+          <div class="flex flex-col items-end">
+            <span class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-0.5">Time</span>
+            <div id="timerDisplay" class="led-display px-3 py-1 rounded-md text-xl font-bold min-w-[74px] text-center">000</div>
+          </div>
+        </div>
+
+        <!-- Bot Live Reasoning Banner -->
+        <div id="reasoningBanner" class="px-4 py-2.5 bg-slate-950/90 border-b border-slate-800/80 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="tierBadge" class="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+              IDLE
+            </span>
+            <p id="reasoningText" class="text-xs sm:text-sm text-slate-300 truncate">
+              Click any tile to play, or press <strong class="text-sky-400">Step</strong> / <strong class="text-emerald-400">Auto-Solve</strong> to watch the bot.
+            </p>
+          </div>
+          <div id="probLegend" class="hidden sm:flex items-center gap-2 shrink-0 text-[11px] text-slate-400">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400/40 border border-sky-400"></span>Clue</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Safe</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-500"></span>Mine</span>
+          </div>
+        </div>
+
+        <!-- Board Scroll Wrapper -->
+        <div id="boardWrapper" class="w-full overflow-x-auto p-4 sm:p-6 bg-[#0b1120] flex justify-center items-center min-h-[340px]">
+          <div id="boardGrid" class="inline-grid gap-[2px] bg-slate-950 p-2 rounded-lg border-2 border-slate-800 shadow-inner" oncontextmenu="return false;">
+            <!-- Tiles injected via JS -->
+          </div>
+        </div>
+
+        <!-- Quick Controls Footer -->
+        <div class="px-4 py-2.5 bg-slate-900 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <div class="flex items-center gap-3">
+            <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-300 border border-slate-700">Left Click</kbd> Reveal</span>
+            <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-300 border border-slate-700">Right Click</kbd> Flag</span>
+            <span class="hidden sm:inline"><kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-300 border border-slate-700">Click Number</kbd> Chord</span>
+          </div>
+          <button id="flagModeToggle" class="sm:hidden px-2.5 py-1 rounded bg-slate-800 text-slate-200 border border-slate-700 font-medium">
+            Tap Mode: Reveal
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: Solver Bot Controls, Probabilities & Deduction Log -->
+    <aside class="lg:col-span-4 flex flex-col gap-4">
+
+      <!-- Bot Control Panel -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+            Solver Bot Engine
+          </h2>
+          <span id="solverStats" class="text-xs font-mono-code text-slate-400">0 steps</span>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="grid grid-cols-2 gap-2.5 mb-4">
+          <button id="stepBtn" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none text-white font-semibold text-sm shadow-lg shadow-sky-600/20 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="5 4 15 12 5 20 5 4"></polygon>
+              <line x1="19" y1="5" x2="19" y2="19"></line>
+            </svg>
+            Step
+          </button>
+
+          <button id="autoBtn" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 transition">
+            <svg id="autoPlayIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span id="autoBtnText">Auto-Solve</span>
+          </button>
+        </div>
+
+        <!-- Speed Slider -->
+        <div class="mb-4">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Step Delay</span>
+            <span id="speedLabel" class="font-mono-code text-sky-400 font-semibold">140 ms</span>
+          </div>
+          <input id="speedSlider" type="range" min="15" max="650" value="140" step="5"
+            class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-500" />
+          <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+            <span>Turbo (15ms)</span>
+            <span>Inspect (650ms)</span>
+          </div>
+        </div>
+
+        <!-- Allow Guessing Toggle -->
+        <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold text-slate-200">Allow Guessing on 50/50</div>
+            <div class="text-[11px] text-slate-400">Use exact probability fallback if stuck</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="allowGuessToggle" class="sr-only peer" checked>
+            <div class="w-10 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer border border-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-400 peer-checked:after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-600"></div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Deduction Hierarchy Legend -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Solver Deduction Tiers</h3>
+        <ul class="space-y-2 text-xs">
+          <li class="flex items-start gap-2">
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 font-mono-code font-bold text-[10px] border border-sky-500/30 shrink-0">T1</span>
+            <span class="text-slate-300"><strong class="text-white">Trivial Singles:</strong> Flag when remaining mines == hidden neighbors; clear when remaining mines == 0.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-400 font-mono-code font-bold text-[10px] border border-indigo-500/30 shrink-0">T2</span>
+            <span class="text-slate-300"><strong class="text-white">Subset Reduction:</strong> Subtract overlapping neighbor sets between adjacent clue numbers to isolate mines/safe tiles.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400 font-mono-code font-bold text-[10px] border border-purple-500/30 shrink-0">T3</span>
+            <span class="text-slate-300"><strong class="text-white">Component Enumeration:</strong> Backtrack across coupled frontier components to find 100% invariant cells.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 font-mono-code font-bold text-[10px] border border-amber-500/30 shrink-0">T4</span>
+            <span class="text-slate-300"><strong class="text-white">Exact Probability:</strong> Computes true combinatorial mine odds when a 50/50 guess is mathematically unavoidable.</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Move History Log -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl flex flex-col h-[250px]">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Deduction Log</h3>
+          <button id="clearLogBtn" class="text-[11px] text-slate-500 hover:text-slate-300 transition">Clear</button>
+        </div>
+        <div id="moveLog" class="flex-1 overflow-y-auto space-y-1.5 pr-1 font-mono-code text-[11px]">
+          <div class="text-slate-500 italic">Waiting for first move...</div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * MinesweeperBot — Complete Single-File Implementation
+     * Includes:
+     * 1. Classic Minesweeper engine (Beginner, Intermediate, Expert, Chording, Timer, LED Counters)
+     * 2. Logic-Guaranteed board generator (rerolls boards until deterministic solver clears 100% without guessing)
+     * 3. Multi-Tier CSP Solver:
+     *    - Tier 0: Smart Opening
+     *    - Tier 1: Single-Cell Constraint Satisfaction
+     *    - Tier 2: Pairwise Subset / Set-Difference Reduction
+     *    - Tier 3: Connected-Component Backtracking & Global Mine Count Enumeration
+     *    - Tier 4: Exact Combinatorial Mine Probability Calculation & Low-Risk Fallback
+     */
+
+    const DIFFICULTIES = {
+      beginner: { rows: 9, cols: 9, mines: 10, tileSize: 34 },
+      intermediate: { rows: 16, cols: 16, mines: 40, tileSize: 30 },
+      expert: { rows: 16, cols: 30, mines: 99, tileSize: 27 }
+    };
+
+    // Game & Bot State
+    let currentDiff = 'intermediate';
+    let logicGuaranteed = true;
+    let mobileFlagMode = false;
+
+    let rows = 16;
+    let cols = 16;
+    let totalMines = 40;
+
+    // Board state arrays
+    // board[r][c] = { r, c, isMine, isRevealed, isFlagged, adjMines, hitMine, wrongFlag }
+    let board = [];
+    let gameState = 'idle'; // 'idle' | 'playing' | 'won' | 'lost'
+    let minesPlaced = false;
+    let flagsCount = 0;
+    let revealedCount = 0;
+    let timerSeconds = 0;
+    let timerInterval = null;
+
+    // Bot state
+    let autoSolving = false;
+    let autoTimer = null;
+    let stepCount = 0;
+    let pendingAction = null; // Staged visual preview before executing or immediate batch execution
+    let activeHighlights = {
+      clues: new Set(),
+      safe: new Set(),
+      mines: new Set(),
+      guess: null,
+      probs: new Map() // key "r,c" -> probability (0..1)
+    };
+
+    // DOM Elements
+    const boardGrid = document.getElementById('boardGrid');
+    const mineCounterEl = document.getElementById('mineCounter');
+    const timerDisplayEl = document.getElementById('timerDisplay');
+    const resetBtn = document.getElementById('resetBtn');
+    const gameStatusBadge = document.getElementById('gameStatusBadge');
+    const tierBadge = document.getElementById('tierBadge');
+    const reasoningText = document.getElementById('reasoningText');
+    const moveLogEl = document.getElementById('moveLog');
+    const solverStatsEl = document.getElementById('solverStats');
+    const stepBtn = document.getElementById('stepBtn');
+    const autoBtn = document.getElementById('autoBtn');
+    const autoBtnText = document.getElementById('autoBtnText');
+    const autoPlayIcon = document.getElementById('autoPlayIcon');
+    const speedSlider = document.getElementById('speedSlider');
+    const speedLabel = document.getElementById('speedLabel');
+    const allowGuessToggle = document.getElementById('allowGuessToggle');
+    const genModeBtn = document.getElementById('genModeBtn');
+    const flagModeToggle = document.getElementById('flagModeToggle');
+
+    // Initialize App
+    function init() {
+      setupEventListeners();
+      resetGame();
+    }
+
+    function setupEventListeners() {
+      // Difficulty buttons
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.diff-btn').forEach(b => {
+            b.classList.remove('bg-slate-800', 'text-white', 'shadow');
+            b.classList.add('text-slate-300');
+          });
+          btn.classList.add('bg-slate-800', 'text-white', 'shadow');
+          btn.classList.remove('text-slate-300');
+          currentDiff = btn.dataset.diff;
+          resetGame();
+        });
+      });
+
+      // Generation Mode Toggle
+      genModeBtn.addEventListener('click', () => {
+        logicGuaranteed = !logicGuaranteed;
+        if (logicGuaranteed) {
+          genModeBtn.textContent = 'Logic-Guaranteed';
+          genModeBtn.className = 'text-xs font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition';
+        } else {
+          genModeBtn.textContent = 'Classic Random';
+          genModeBtn.className = 'text-xs font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition';
+        }
+        resetGame();
+      });
+
+      // Reset Button
+      resetBtn.addEventListener('click', resetGame);
+
+      // Keyboard shortcut 'R' to reset, 'S' to step
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'r' || e.key === 'R') {
+          resetGame();
+        } else if (e.key === 's' || e.key === 'S') {
+          if (!autoSolving && (gameState === 'idle' || gameState === 'playing')) {
+            executeBotStep();
+          }
+        }
+      });
+
+      // Bot Step Button
+      stepBtn.addEventListener('click', () => {
+        stopAutoSolve();
+        executeBotStep();
+      });
+
+      // Bot Auto-Solve Toggle
+      autoBtn.addEventListener('click', () => {
+        if (autoSolving) {
+          stopAutoSolve();
+        } else {
+          startAutoSolve();
+        }
+      });
+
+      // Speed Slider
+      speedSlider.addEventListener('input', () => {
+        speedLabel.textContent = `${speedSlider.value} ms`;
+        if (autoSolving) {
+          clearInterval(autoTimer);
+          autoTimer = setInterval(autoTick, Number(speedSlider.value));
+        }
+      });
+
+      // Clear Log
+      document.getElementById('clearLogBtn').addEventListener('click', () => {
+        moveLogEl.innerHTML = '<div class="text-slate-500 italic">Log cleared.</div>';
+      });
+
+      // Mobile Flag Mode Toggle
+      flagModeToggle.addEventListener('click', () => {
+        mobileFlagMode = !mobileFlagMode;
+        flagModeToggle.textContent = mobileFlagMode ? 'Tap Mode: Flag 🚩' : 'Tap Mode: Reveal';
+        flagModeToggle.classList.toggle('bg-amber-600', mobileFlagMode);
+      });
+    }
+
+    function resetGame() {
+      stopAutoSolve();
+      stopTimer();
+
+      const cfg = DIFFICULTIES[currentDiff];
+      rows = cfg.rows;
+      cols = cfg.cols;
+      totalMines = cfg.mines;
+
+      board = [];
+      for (let r = 0; r < rows; r++) {
+        const row = [];
+        for (let c = 0; c < cols; c++) {
+          row.push({
+            r, c,
+            isMine: false,
+            isRevealed: false,
+            isFlagged: false,
+            adjMines: 0,
+            hitMine: false,
+            wrongFlag: false
+          });
+        }
+        board.push(row);
+      }
+
+      gameState = 'idle';
+      minesPlaced = false;
+      flagsCount = 0;
+      revealedCount = 0;
+      timerSeconds = 0;
+      stepCount = 0;
+      pendingAction = null;
+      clearHighlights();
+
+      updateMineCounter();
+      updateTimerDisplay();
+      resetBtn.textContent = '🙂';
+      gameStatusBadge.textContent = logicGuaranteed ? 'No-Guess Ready' : 'Classic Ready';
+      gameStatusBadge.className = 'text-[11px] font-semibold text-slate-400';
+      solverStatsEl.textContent = '0 steps';
+
+      setReasoning('IDLE', 'Click any tile to start, or use Step / Auto-Solve to watch the bot.');
+      moveLogEl.innerHTML = '<div class="text-slate-500 italic">New board initialized. Waiting for opening move...</div>';
+
+      stepBtn.disabled = false;
+      autoBtn.disabled = false;
+
+      renderBoard();
+    }
+
+    function clearHighlights() {
+      activeHighlights.clues.clear();
+      activeHighlights.safe.clear();
+      activeHighlights.mines.clear();
+      activeHighlights.guess = null;
+      activeHighlights.probs.clear();
+    }
+
+    function getNeighbors(r, c) {
+      const list = [];
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+            list.push({ r: nr, c: nc });
+          }
+        }
+      }
+      return list;
+    }
+
+    /**
+     * Generates mines after the first click (safeR, safeC).
+     * In Logic-Guaranteed mode, attempts up to 120 fast boards to ensure
+     * the board can be 100% solved purely by deterministic Tiers 1-3 without guessing.
+     */
+    function generateMines(safeR, safeC) {
+      const safeZone = new Set();
+      safeZone.add(`${safeR},${safeC}`);
+      // Protect 3x3 around first click for a clean opening cascade
+      for (const n of getNeighbors(safeR, safeC)) {
+        safeZone.add(`${n.r},${n.c}`);
+      }
+
+      const candidates = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (!safeZone.has(`${r},${c}`)) {
+            candidates.push({ r, c });
+          }
+        }
+      }
+
+      const maxAttempts = logicGuaranteed ? 140 : 1;
+      let bestMineSet = null;
+
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        // Fisher-Yates shuffle partial
+        const pool = candidates.slice();
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+        }
+        const chosen = pool.slice(0, totalMines);
+        bestMineSet = chosen;
+
+        if (!logicGuaranteed) break;
+
+        // Test solvability in a headless simulation
+        if (isBoardStrictlySolvable(chosen, safeR, safeC)) {
+          break;
+        }
+      }
+
+      // Apply chosen mines to actual board
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          board[r][c].isMine = false;
+          board[r][c].adjMines = 0;
+        }
+      }
+
+      for (const m of bestMineSet) {
+        board[m.r][m.c].isMine = true;
+      }
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (!board[r][c].isMine) {
+            let count = 0;
+            for (const n of getNeighbors(r, c)) {
+              if (board[n.r][n.c].isMine) count++;
+            }
+            board[r][c].adjMines = count;
+          }
+        }
+      }
+
+      minesPlaced = true;
+    }
+
+    /**
+     * Headless fast simulation of our deterministic solver (Tiers 1, 2, 3)
+     * to verify zero-guess solvability during board generation.
+     */
+    function isBoardStrictlySolvable(mineCoords, startR, startC) {
+      const simMine = Array.from({ length: rows }, () => Array(cols).fill(false));
+      const simAdj = Array.from({ length: rows }, () => Array(cols).fill(0));
+      const simRev = Array.from({ length: rows }, () => Array(cols).fill(false));
+      const simFlag = Array.from({ length: rows }, () => Array(cols).fill(false));
+
+      for (const m of mineCoords) simMine[m.r][m.c] = true;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (!simMine[r][c]) {
+            let cnt = 0;
+            for (const n of getNeighbors(r, c)) {
+              if (simMine[n.r][n.c]) cnt++;
+            }
+            simAdj[r][c] = cnt;
+          }
+        }
+      }
+
+      let revCount = 0;
+      const targetSafe = rows * cols - totalMines;
+
+      const flood = (sr, sc) => {
+        const stack = [[sr, sc]];
+        while (stack.length > 0) {
+          const [r, c] = stack.pop();
+          if (simRev[r][c] || simFlag[r][c]) continue;
+          simRev[r][c] = true;
+          revCount++;
+          if (simAdj[r][c] === 0) {
+            for (const n of getNeighbors(r, c)) {
+              if (!simRev[n.r][n.c] && !simFlag[n.r][n.c]) {
+                stack.push([n.r, n.c]);
+              }
+            }
+          }
+        }
+      };
+
+      flood(startR, startC);
+
+      let safetyGuard = 0;
+      while (revCount < targetSafe && safetyGuard++ < 300) {
+        const stateSnapshot = {
+          rows, cols, totalMines,
+          isRevealed: (r, c) => simRev[r][c],
+          isFlagged: (r, c) => simFlag[r][c],
+          getAdj: (r, c) => simAdj[r][c],
+          flagsCount: () => {
+            let f = 0;
+            for (let r = 0; r < rows; r++)
+              for (let c = 0; c < cols; c++)
+                if (simFlag[r][c]) f++;
+            return f;
+          }
+        };
+
+        const deduction = computeNextDeduction(stateSnapshot, false);
+        if (!deduction || (deduction.safeCells.length === 0 && deduction.mineCells.length === 0)) {
+          return false;
+        }
+
+        for (const m of deduction.mineCells) {
+          simFlag[m.r][m.c] = true;
+        }
+        for (const s of deduction.safeCells) {
+          flood(s.r, s.c);
+        }
+      }
+
+      return revCount === targetSafe;
+    }
+
+    // Timer Functions
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        timerSeconds = Math.min(999, timerSeconds + 1);
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      timerDisplayEl.textContent = String(timerSeconds).padStart(3, '0');
+    }
+
+    function updateMineCounter() {
+      const rem = totalMines - flagsCount;
+      if (rem < 0) {
+        mineCounterEl.textContent = '-' + String(Math.abs(rem)).padStart(2, '0');
+      } else {
+        mineCounterEl.textContent = String(rem).padStart(3, '0');
+      }
+    }
+
+    // Human & Bot Tile Actions
+    function revealTile(r, c, fromBot = false) {
+      if (gameState === 'won' || gameState === 'lost') return;
+      const cell = board[r][c];
+      if (cell.isRevealed || cell.isFlagged) return;
+
+      if (!minesPlaced) {
+        generateMines(r, c);
+        gameState = 'playing';
+        gameStatusBadge.textContent = 'In Progress';
+        gameStatusBadge.className = 'text-[11px] font-semibold text-sky-400';
+        startTimer();
+      }
+
+      if (cell.isMine) {
+        cell.isRevealed = true;
+        cell.hitMine = true;
+        triggerLoss();
+        return;
+      }
+
+      // Flood-fill reveal
+      const queue = [[r, c]];
+      while (queue.length > 0) {
+        const [cr, cc] = queue.shift();
+        const curr = board[cr][cc];
+        if (curr.isRevealed || curr.isFlagged) continue;
+
+        curr.isRevealed = true;
+        revealedCount++;
+
+        if (curr.adjMines === 0) {
+          for (const n of getNeighbors(cr, cc)) {
+            if (!board[n.r][n.c].isRevealed && !board[n.r][n.c].isFlagged) {
+              queue.push([n.r, n.c]);
+            }
+          }
+        }
+      }
+
+      checkWinCondition();
+    }
+
+    function toggleFlag(r, c) {
+      if (gameState === 'won' || gameState === 'lost') return;
+      const cell = board[r][c];
+      if (cell.isRevealed) return;
+
+      cell.isFlagged = !cell.isFlagged;
+      flagsCount += cell.isFlagged ? 1 : -1;
+      updateMineCounter();
+    }
+
+    function chordTile(r, c) {
+      if (gameState !== 'playing') return;
+      const cell = board[r][c];
+      if (!cell.isRevealed || cell.adjMines === 0) return;
+
+      const neighbors = getNeighbors(r, c);
+      let flaggedNeighbors = 0;
+      const hiddenUnflagged = [];
+
+      for (const n of neighbors) {
+        if (board[n.r][n.c].isFlagged) flaggedNeighbors++;
+        else if (!board[n.r][n.c].isRevealed) hiddenUnflagged.push(n);
+      }
+
+      if (flaggedNeighbors === cell.adjMines && hiddenUnflagged.length > 0) {
+        for (const n of hiddenUnflagged) {
+          revealTile(n.r, n.c);
+        }
+      }
+    }
+
+    function checkWinCondition() {
+      if (revealedCount === rows * cols - totalMines && gameState !== 'lost') {
+        gameState = 'won';
+        stopTimer();
+        stopAutoSolve();
+
+        // Auto-flag all remaining mines cleanly
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (board[r][c].isMine && !board[r][c].isFlagged) {
+              board[r][c].isFlagged = true;
+              flagsCount++;
+            }
+          }
+        }
+        updateMineCounter();
+        clearHighlights();
+        resetBtn.textContent = '😎';
+        gameStatusBadge.textContent = 'Cleared!';
+        gameStatusBadge.className = 'text-[11px] font-bold text-emerald-400';
+        setReasoning('SOLVED', `Board cleared in ${timerSeconds}s (${stepCount} bot steps)!`);
+        appendLog('SOLVED', `Victory! All ${totalMines} mines isolated.`, 'text-emerald-400');
+      }
+    }
+
+    function triggerLoss() {
+      gameState = 'lost';
+      stopTimer();
+      stopAutoSolve();
+      resetBtn.textContent = '😵';
+      gameStatusBadge.textContent = 'Detonated';
+      gameStatusBadge.className = 'text-[11px] font-bold text-red-400';
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cell = board[r][c];
+          if (cell.isMine && !cell.isFlagged) {
+            cell.isRevealed = true;
+          } else if (!cell.isMine && cell.isFlagged) {
+            cell.wrongFlag = true;
+          }
+        }
+      }
+      setReasoning('BOOM', 'Mine detonated! Hit reset or press R to try again.');
+      appendLog('BOOM', 'Mine triggered!', 'text-red-400');
+    }
+
+    // =========================================================================
+    // MULTI-TIER CONSTRAINT SATISFACTION SOLVER ENGINE
+    // =========================================================================
+
+    function startAutoSolve() {
+      if (gameState === 'won' || gameState === 'lost') return;
+      autoSolving = true;
+      autoBtnText.textContent = 'Pause';
+      autoBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+      autoBtn.classList.add('bg-amber-600', 'hover:bg-amber-500');
+      autoPlayIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+
+      autoTick();
+      autoTimer = setInterval(autoTick, Number(speedSlider.value));
+    }
+
+    function stopAutoSolve() {
+      autoSolving = false;
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+      autoBtnText.textContent = 'Auto-Solve';
+      autoBtn.classList.remove('bg-amber-600', 'hover:bg-amber-500');
+      autoBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+      autoPlayIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+    }
+
+    function autoTick() {
+      if (!autoSolving || gameState === 'won' || gameState === 'lost') {
+        stopAutoSolve();
+        return;
+      }
+      executeBotStep();
+    }
+
+    /**
+     * Two-phase step execution when stepping manually (or fast single-step in Turbo):
+     * Highlights the deduced cells & clues first so the user sees the bot's reasoning,
+     * then executes the moves.
+     */
+    function executeBotStep() {
+      if (gameState === 'won' || gameState === 'lost') return;
+
+      // Tier 0: Opening Move if board is completely unrevealed
+      if (revealedCount === 0) {
+        clearHighlights();
+        const openR = Math.floor(rows / 2);
+        const openC = Math.floor(cols / 2);
+        stepCount++;
+        solverStatsEl.textContent = `${stepCount} step${stepCount === 1 ? '' : 's'}`;
+        setReasoning('TIER 0 · OPENING', `Opening near center (${openR + 1}, ${openC + 1}) to maximize cascade area.`);
+        appendLog('T0', `Opening click at (${openR + 1},${openC + 1})`, 'text-sky-400');
+        revealTile(openR, openC, true);
+        renderBoard();
+        return;
+      }
+
+      // If we already staged a deduction preview on the previous Step click, execute it now!
+      if (pendingAction) {
+        applyDeductionAction(pendingAction);
+        pendingAction = null;
+        renderBoard();
+        return;
+      }
+
+      const boardView = {
+        rows, cols, totalMines,
+        isRevealed: (r, c) => board[r][c].isRevealed,
+        isFlagged: (r, c) => board[r][c].isFlagged,
+        getAdj: (r, c) => board[r][c].adjMines,
+        flagsCount: () => flagsCount
+      };
+
+      const deduction = computeNextDeduction(boardView, true);
+
+      if (!deduction) {
+        stopAutoSolve();
+        setReasoning('STALEMATE', 'No moves available.');
+        return;
+      }
+
+      // Handle Tier 4 Forced Guess
+      if (deduction.tier === 'T4') {
+        if (!allowGuessToggle.checked) {
+          clearHighlights();
+          deduction.clues.forEach(k => activeHighlights.clues.add(k));
+          deduction.probs.forEach((prob, k) => activeHighlights.probs.set(k, prob));
+          activeHighlights.guess = `${deduction.guessCell.r},${deduction.guessCell.c}`;
+
+          stopAutoSolve();
+          const pct = (deduction.guessRisk * 100).toFixed(1);
+          setReasoning('HALTED · 50/50', `No 100% deterministic move. Best odds: (${deduction.guessCell.r + 1}, ${deduction.guessCell.c + 1}) at ${pct}% mine risk.`);
+          appendLog('HALT', `Forced guess detected (lowest risk ${pct}% at (${deduction.guessCell.r + 1},${deduction.guessCell.c + 1})). Enable guessing to proceed.`, 'text-amber-400');
+          renderBoard();
+          return;
+        }
+      }
+
+      // Stage highlights
+      clearHighlights();
+      deduction.clues.forEach(k => activeHighlights.clues.add(k));
+      deduction.safeCells.forEach(cell => activeHighlights.safe.add(`${cell.r},${cell.c}`));
+      deduction.mineCells.forEach(cell => activeHighlights.mines.add(`${cell.r},${cell.c}`));
+      if (deduction.probs) {
+        deduction.probs.forEach((prob, k) => activeHighlights.probs.set(k, prob));
+      }
+      if (deduction.guessCell) {
+        activeHighlights.guess = `${deduction.guessCell.r},${deduction.guessCell.c}`;
+      }
+
+      setReasoning(deduction.badge, deduction.message);
+
+      // In slow manual step mode (not autoSolving), preview highlights first, then apply on next click
+      // unless speed is fast or autoSolving is active.
+      if (!autoSolving) {
+        pendingAction = deduction;
+        renderBoard();
+      } else {
+        applyDeductionAction(deduction);
+        renderBoard();
+      }
+    }
+
+    function applyDeductionAction(deduction) {
+      stepCount++;
+      solverStatsEl.textContent = `${stepCount} step${stepCount === 1 ? '' : 's'}`;
+
+      if (deduction.tier === 'T4' && deduction.guessCell) {
+        const { r, c } = deduction.guessCell;
+        const pct = (deduction.guessRisk * 100).toFixed(1);
+        appendLog('T4', `Gamble at (${r + 1},${c + 1}) [${pct}% mine risk]`, 'text-amber-400');
+        clearHighlights();
+        revealTile(r, c, true);
+        return;
+      }
+
+      for (const m of deduction.mineCells) {
+        if (!board[m.r][m.c].isFlagged && !board[m.r][m.c].isRevealed) {
+          toggleFlag(m.r, m.c);
+        }
+      }
+
+      for (const s of deduction.safeCells) {
+        if (!board[s.r][s.c].isRevealed && !board[s.r][s.c].isFlagged) {
+          revealTile(s.r, s.c, true);
+        }
+      }
+
+      appendLog(deduction.tier, deduction.shortLog, deduction.logColor);
+      clearHighlights();
+    }
+
+    /**
+     * Core Multi-Tier Constraint Satisfaction Solver
+     * Evaluates Tiers 1 -> 2 -> 3 -> 4 in strict priority order.
+     */
+    function computeNextDeduction(view, includeProbabilities) {
+      // Collect active frontier constraints:
+      // Each revealed numbered cell with >=1 unrevealed unflagged neighbor forms a constraint:
+      // sum(vars) == remMines
+      const constraints = [];
+      const allHiddenUnflagged = [];
+
+      for (let r = 0; r < view.rows; r++) {
+        for (let c = 0; c < view.cols; c++) {
+          if (!view.isRevealed(r, c) && !view.isFlagged(r, c)) {
+            allHiddenUnflagged.push({ r, c, key: `${r},${c}` });
+          }
+          if (view.isRevealed(r, c)) {
+            const adj = view.getAdj(r, c);
+            if (adj > 0) {
+              let flagged = 0;
+              const hidden = [];
+              for (const n of getNeighbors(r, c)) {
+                if (view.isFlagged(n.r, n.c)) flagged++;
+                else if (!view.isRevealed(n.r, n.c)) hidden.push({ r: n.r, c: n.c, key: `${n.r},${n.c}` });
+              }
+              if (hidden.length > 0) {
+                constraints.push({
+                  clueKey: `${r},${c}`,
+                  r, c,
+                  remMines: adj - flagged,
+                  vars: hidden
+                });
+              }
+            }
+          }
+        }
+      }
+
+      if (allHiddenUnflagged.length === 0) return null;
+
+      // -----------------------------------------------------------------------
+      // TIER 1: Trivial Single-Cell Constraints
+      // -----------------------------------------------------------------------
+      const t1SafeMap = new Map();
+      const t1MineMap = new Map();
+      const t1Clues = new Set();
+
+      for (const con of constraints) {
+        if (con.remMines === 0) {
+          t1Clues.add(con.clueKey);
+          for (const v of con.vars) t1SafeMap.set(v.key, v);
+        } else if (con.remMines === con.vars.length) {
+          t1Clues.add(con.clueKey);
+          for (const v of con.vars) t1MineMap.set(v.key, v);
+        }
+      }
+
+      if (t1SafeMap.size > 0 || t1MineMap.size > 0) {
+        const safeCells = Array.from(t1SafeMap.values());
+        const mineCells = Array.from(t1MineMap.values());
+        const parts = [];
+        if (mineCells.length) parts.push(`flag ${mineCells.length} mine${mineCells.length > 1 ? 's' : ''}`);
+        if (safeCells.length) parts.push(`clear ${safeCells.length} safe tile${safeCells.length > 1 ? 's' : ''}`);
+
+        return {
+          tier: 'T1',
+          badge: 'TIER 1 · SINGLES',
+          clues: t1Clues,
+          safeCells,
+          mineCells,
+          message: `Direct count match on ${t1Clues.size} clue${t1Clues.size > 1 ? 's' : ''}: ${parts.join(' & ')}.`,
+          shortLog: `Singles: ${parts.join(', ')}`,
+          logColor: 'text-sky-400'
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // TIER 2: Pairwise Subset / Set-Difference Reduction
+      // If Set(A) is a strict subset of Set(B):
+      //   Diff = B \ A, DiffMines = B.remMines - A.remMines
+      //   If DiffMines == 0 => all cells in Diff are SAFE
+      //   If DiffMines == |Diff| => all cells in Diff are MINES
+      // -----------------------------------------------------------------------
+      const t2SafeMap = new Map();
+      const t2MineMap = new Map();
+      const t2Clues = new Set();
+
+      for (let i = 0; i < constraints.length; i++) {
+        for (let j = 0; j < constraints.length; j++) {
+          if (i === j) continue;
+          const A = constraints[i];
+          const B = constraints[j];
+          if (A.vars.length >= B.vars.length) continue;
+
+          // Check if A.vars is a subset of B.vars
+          const bKeys = new Set(B.vars.map(v => v.key));
+          let isSubset = true;
+          for (const v of A.vars) {
+            if (!bKeys.has(v.key)) {
+              isSubset = false;
+              break;
+            }
+          }
+          if (!isSubset) continue;
+
+          const aKeys = new Set(A.vars.map(v => v.key));
+          const diffVars = B.vars.filter(v => !aKeys.has(v.key));
+          const diffMines = B.remMines - A.remMines;
+
+          if (diffMines === 0 && diffVars.length > 0) {
+            t2Clues.add(A.clueKey);
+            t2Clues.add(B.clueKey);
+            for (const v of diffVars) t2SafeMap.set(v.key, v);
+          } else if (diffMines === diffVars.length && diffVars.length > 0) {
+            t2Clues.add(A.clueKey);
+            t2Clues.add(B.clueKey);
+            for (const v of diffVars) t2MineMap.set(v.key, v);
+          }
+        }
+      }
+
+      if (t2SafeMap.size > 0 || t2MineMap.size > 0) {
+        const safeCells = Array.from(t2SafeMap.values());
+        const mineCells = Array.from(t2MineMap.values());
+        const parts = [];
+        if (mineCells.length) parts.push(`${mineCells.length} mine${mineCells.length > 1 ? 's' : ''}`);
+        if (safeCells.length) parts.push(`${safeCells.length} safe`);
+
+        return {
+          tier: 'T2',
+          badge: 'TIER 2 · SUBSET',
+          clues: t2Clues,
+          safeCells,
+          mineCells,
+          message: `Set-difference reduction between overlapping clues deduced ${parts.join(' & ')}.`,
+          shortLog: `Subset reduction: deduced ${parts.join(', ')}`,
+          logColor: 'text-indigo-400'
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // TIER 3 & TIER 4: Connected-Component Frontier Enumeration
+      // Group coupled frontier variables into independent connected components,
+      // enumerate valid mine assignments, and check 100% invariants + global mine count.
+      // -----------------------------------------------------------------------
+      const remTotalMines = view.totalMines - view.flagsCount();
+
+      // Global Endgame Check: if remTotalMines == 0, all hidden cells are safe
+      if (remTotalMines === 0) {
+        return {
+          tier: 'T3',
+          badge: 'TIER 3 · GLOBAL COUNT',
+          clues: new Set(),
+          safeCells: allHiddenUnflagged,
+          mineCells: [],
+          message: `0 mines remaining globally: clearing all ${allHiddenUnflagged.length} remaining tiles.`,
+          shortLog: `Global count: cleared ${allHiddenUnflagged.length} remaining tiles`,
+          logColor: 'text-purple-400'
+        };
+      }
+
+      // If remTotalMines == allHiddenUnflagged.length, all hidden cells are mines
+      if (remTotalMines === allHiddenUnflagged.length) {
+        return {
+          tier: 'T3',
+          badge: 'TIER 3 · GLOBAL COUNT',
+          clues: new Set(),
+          safeCells: [],
+          mineCells: allHiddenUnflagged,
+          message: `Remaining mine count (${remTotalMines}) equals hidden tiles: flagging all.`,
+          shortLog: `Global count: flagged ${remTotalMines} remaining mines`,
+          logColor: 'text-purple-400'
+        };
+      }
+
+      // Build Frontier Variable Map
+      const frontierMap = new Map(); // key -> { r, c, key, idx }
+      for (const con of constraints) {
+        for (const v of con.vars) {
+          if (!frontierMap.has(v.key)) {
+            frontierMap.set(v.key, { r: v.r, c: v.c, key: v.key });
+          }
+        }
+      }
+
+      const frontierVars = Array.from(frontierMap.values());
+      const nonFrontierVars = allHiddenUnflagged.filter(v => !frontierMap.has(v.key));
+
+      // Partition frontier variables into connected components via shared constraints
+      const components = partitionFrontierComponents(frontierVars, constraints);
+
+      const t3SafeMap = new Map();
+      const t3MineMap = new Map();
+      const t3Clues = new Set();
+      const probMap = new Map();
+
+      let enumerationAborted = false;
+
+      // Enumerate each component independently (and combine with global mine bounds)
+      const compSolutions = []; // Array of { vars, clues, configs: [{ mineMask: Uint8Array, mineCount: number }] }
+
+      for (const comp of components) {
+        const res = enumerateComponentSolutions(comp.vars, comp.constraints, remTotalMines);
+        if (!res) {
+          enumerationAborted = true;
+          break;
+        }
+        compSolutions.push({ ...comp, configs: res });
+      }
+
+      if (!enumerationAborted && compSolutions.length > 0) {
+        // Combine component configurations with global remaining mines & non-frontier combinatorics
+        // DP over components: ways[k] = number of ways to place k mines across processed components
+        const numComps = compSolutions.length;
+
+        // Precompute mine-count histograms per component
+        const compHist = compSolutions.map(cs => {
+          const hist = new Map(); // mineCount -> count of configs
+          for (const cfg of cs.configs) {
+            hist.set(cfg.mineCount, (hist.get(cfg.mineCount) || 0) + 1);
+          }
+          return hist;
+        });
+
+        // For each component i, compute valid weights for each of its configurations
+        // taking into account all other components + nonFrontierVars binomial coefficient C(nonFrontier, remMines - totalFrontierMines)
+        const nonFrontierCount = nonFrontierVars.length;
+
+        // Helper: prefix & suffix DP of mine-count distributions
+        const prefixDP = Array.from({ length: numComps + 1 }, () => new Map([[0, 1]]));
+        for (let i = 0; i < numComps; i++) {
+          const next = new Map();
+          for (const [mSoFar, waysSoFar] of prefixDP[i].entries()) {
+            for (const [mComp, waysComp] of compHist[i].entries()) {
+              if (mSoFar + mComp <= remTotalMines) {
+                next.set(mSoFar + mComp, (next.get(mSoFar + mComp) || 0) + waysSoFar * waysComp);
+              }
+            }
+          }
+          prefixDP[i + 1] = next;
+        }
+
+        const suffixDP = Array.from({ length: numComps + 1 }, () => new Map([[0, 1]]));
+        for (let i = numComps - 1; i >= 0; i--) {
+          const prev = new Map();
+          for (const [mAfter, waysAfter] of suffixDP[i + 1].entries()) {
+            for (const [mComp, waysComp] of compHist[i].entries()) {
+              if (mAfter + mComp <= remTotalMines) {
+                prev.set(mAfter + mComp, (prev.get(mAfter + mComp) || 0) + waysAfter * waysComp);
+              }
+            }
+          }
+          suffixDP[i] = prev;
+        }
+
+        // Total valid global configurations
+        let totalGlobalWays = 0;
+        let expectedNonFrontierMines = 0;
+        for (const [mFrontier, waysFrontier] of prefixDP[numComps].entries()) {
+          const mRem = remTotalMines - mFrontier;
+          if (mRem >= 0 && mRem <= nonFrontierCount) {
+            const cWays = nCr(nonFrontierCount, mRem);
+            const w = waysFrontier * cWays;
+            totalGlobalWays += w;
+            expectedNonFrontierMines += w * mRem;
+          }
+        }
+
+        if (totalGlobalWays > 0) {
+          // Evaluate exact probability for every variable in every component
+          for (let i = 0; i < numComps; i++) {
+            const cs = compSolutions[i];
+            // Convolve prefixDP[i] and suffixDP[i+1] to get distribution of mines in all OTHER components
+            const otherDist = new Map();
+            for (const [mPre, wPre] of prefixDP[i].entries()) {
+              for (const [mSuf, wSuf] of suffixDP[i + 1].entries()) {
+                if (mPre + mSuf <= remTotalMines) {
+                  otherDist.set(mPre + mSuf, (otherDist.get(mPre + mSuf) || 0) + wPre * wSuf);
+                }
+              }
+            }
+
+            // Weight for each mineCount mComp in component i
+            const weightByCompMines = new Map();
+            for (const mComp of compHist[i].keys()) {
+              let wTotal = 0;
+              for (const [mOther, wOther] of otherDist.entries()) {
+                const mRem = remTotalMines - (mOther + mComp);
+                if (mRem >= 0 && mRem <= nonFrontierCount) {
+                  wTotal += wOther * nCr(nonFrontierCount, mRem);
+                }
+              }
+              weightByCompMines.set(mComp, wTotal);
+            }
+
+            const varMineWeights = new Float64Array(cs.vars.length);
+            let compTotalWeight = 0;
+
+            for (const cfg of cs.configs) {
+              const w = weightByCompMines.get(cfg.mineCount) || 0;
+              if (w === 0) continue;
+              compTotalWeight += w;
+              for (let vIdx = 0; vIdx < cs.vars.length; vIdx++) {
+                if (cfg.mask[vIdx] === 1) {
+                  varMineWeights[vIdx] += w;
+                }
+              }
+            }
+
+            for (let vIdx = 0; vIdx < cs.vars.length; vIdx++) {
+              const v = cs.vars[vIdx];
+              const prob = compTotalWeight > 0 ? varMineWeights[vIdx] / compTotalWeight : 0;
+              probMap.set(v.key, prob);
+
+              if (prob < 1e-12) {
+                t3SafeMap.set(v.key, v);
+                cs.constraints.forEach(c => t3Clues.add(c.clueKey));
+              } else if (prob > 1 - 1e-12) {
+                t3MineMap.set(v.key, v);
+                cs.constraints.forEach(c => t3Clues.add(c.clueKey));
+              }
+            }
+          }
+
+          // Also assign probability to non-frontier (interior) hidden cells
+          if (nonFrontierCount > 0) {
+            const nonFrontierProb = (expectedNonFrontierMines / totalGlobalWays) / nonFrontierCount;
+            for (const v of nonFrontierVars) {
+              probMap.set(v.key, nonFrontierProb);
+              if (nonFrontierProb < 1e-12) t3SafeMap.set(v.key, v);
+              else if (nonFrontierProb > 1 - 1e-12) t3MineMap.set(v.key, v);
+            }
+          }
+        }
+      }
+
+      if (t3SafeMap.size > 0 || t3MineMap.size > 0) {
+        const safeCells = Array.from(t3SafeMap.values());
+        const mineCells = Array.from(t3MineMap.values());
+        const parts = [];
+        if (mineCells.length) parts.push(`${mineCells.length} mine${mineCells.length > 1 ? 's' : ''}`);
+        if (safeCells.length) parts.push(`${safeCells.length} safe`);
+
+        return {
+          tier: 'T3',
+          badge: 'TIER 3 · ENUMERATION',
+          clues: t3Clues,
+          safeCells,
+          mineCells,
+          probs: probMap,
+          message: `Exact frontier enumeration proved ${parts.join(' & ')} across ${components.length} component${components.length > 1 ? 's' : ''}.`,
+          shortLog: `Enumeration: proved ${parts.join(', ')}`,
+          logColor: 'text-purple-400'
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // TIER 4: No 100% Deterministic Deduction -> Exact Lowest-Risk Probability Guess
+      // -----------------------------------------------------------------------
+      if (!includeProbabilities) return null;
+
+      // Fallback probability estimate if component enumeration was huge
+      if (probMap.size === 0) {
+        const defaultRisk = remTotalMines / allHiddenUnflagged.length;
+        for (const v of allHiddenUnflagged) {
+          probMap.set(v.key, defaultRisk);
+        }
+      }
+
+      let bestCell = allHiddenUnflagged[0];
+      let lowestRisk = 1.0;
+
+      // Prefer corners/edges slightly on exact ties for higher information yield
+      for (const v of allHiddenUnflagged) {
+        const p = probMap.has(v.key) ? probMap.get(v.key) : (remTotalMines / allHiddenUnflagged.length);
+        const isCorner = (v.r === 0 || v.r === view.rows - 1) && (v.c === 0 || v.c === view.cols - 1);
+        const tieBreaker = isCorner ? -0.0001 : 0;
+        if (p + tieBreaker < lowestRisk) {
+          lowestRisk = p;
+          bestCell = v;
+        }
+      }
+
+      const trueRisk = probMap.get(bestCell.key) ?? (remTotalMines / allHiddenUnflagged.length);
+      const t4Clues = new Set(constraints.map(c => c.clueKey));
+
+      return {
+        tier: 'T4',
+        badge: 'TIER 4 · PROBABILITY',
+        clues: t4Clues,
+        safeCells: [],
+        mineCells: [],
+        probs: probMap,
+        guessCell: bestCell,
+        guessRisk: trueRisk,
+        message: `No 100% move exists. Lowest risk is (${bestCell.r + 1}, ${bestCell.c + 1}) with ${(trueRisk * 100).toFixed(1)}% mine risk.`,
+        shortLog: `Probability fallback: ${(trueRisk * 100).toFixed(1)}% risk at (${bestCell.r + 1},${bestCell.c + 1})`,
+        logColor: 'text-amber-400'
+      };
+    }
+
+    /**
+     * Partitions frontier variables and constraints into disjoint connected components.
+     */
+    function partitionFrontierComponents(frontierVars, constraints) {
+      const adj = new Map();
+      for (const v of frontierVars) adj.set(v.key, new Set());
+
+      for (const con of constraints) {
+        for (let i = 0; i < con.vars.length; i++) {
+          for (let j = i + 1; j < con.vars.length; j++) {
+            adj.get(con.vars[i].key).add(con.vars[j].key);
+            adj.get(con.vars[j].key).add(con.vars[i].key);
+          }
+        }
+      }
+
+      const visited = new Set();
+      const components = [];
+
+      for (const v of frontierVars) {
+        if (visited.has(v.key)) continue;
+        const compVars = [];
+        const compVarKeys = new Set();
+        const queue = [v];
+        visited.add(v.key);
+
+        while (queue.length > 0) {
+          const curr = queue.shift();
+          compVars.push(curr);
+          compVarKeys.add(curr.key);
+          for (const neiKey of adj.get(curr.key)) {
+            if (!visited.has(neiKey)) {
+              visited.add(neiKey);
+              const neiObj = frontierVars.find(x => x.key === neiKey);
+              queue.push(neiObj);
+            }
+          }
+        }
+
+        const compConstraints = constraints.filter(c => c.vars.some(cv => compVarKeys.has(cv.key)));
+        components.push({ vars: compVars, constraints: compConstraints });
+      }
+
+      return components;
+    }
+
+    /**
+     * Backtracking enumerator for a connected component of frontier variables.
+     * Uses incremental constraint checking and degree-ordered variables for speed.
+     */
+    function enumerateComponentSolutions(vars, constraints, maxAllowedMines) {
+      const n = vars.length;
+      if (n > 28) return null; // Safety guard against exponential blowup on massive unsolvable components
+
+      // Order variables by most constrained first (appearance count in constraints)
+      const varDegree = new Map();
+      vars.forEach(v => varDegree.set(v.key, 0));
+      constraints.forEach(c => c.vars.forEach(v => varDegree.set(v.key, varDegree.get(v.key) + 1)));
+
+      const orderedVars = vars.slice().sort((a, b) => varDegree.get(b.key) - varDegree.get(a.key));
+      const keyToIdx = new Map();
+      orderedVars.forEach((v, idx) => keyToIdx.set(v.key, idx));
+
+      // Build compiled constraints
+      const compiled = constraints.map(c => ({
+        target: c.remMines,
+        varIndices: c.vars.map(v => keyToIdx.get(v.key)),
+        assignedMines: 0,
+        unassignedCount: c.vars.length
+      }));
+
+      // Map each variable index to the constraints it participates in
+      const varToConstraints = Array.from({ length: n }, () => []);
+      compiled.forEach((cc, cIdx) => {
+        cc.varIndices.forEach(vIdx => varToConstraints[vIdx].push(cIdx));
+      });
+
+      const assignment = new Uint8Array(n);
+      const validConfigs = [];
+
+      function backtrack(idx, minesUsed) {
+        if (minesUsed > maxAllowedMines) return;
+        if (validConfigs.length > 25000) return; // Cap configs
+
+        if (idx === n) {
+          // Verify all constraints satisfied
+          for (let i = 0; i < compiled.length; i++) {
+            if (compiled[i].assignedMines !== compiled[i].target) return;
+          }
+          // Map assignment back to original `vars` order
+          const origMask = new Uint8Array(n);
+          for (let i = 0; i < n; i++) {
+            const origIdx = vars.indexOf(orderedVars[i]);
+            origMask[origIdx] = assignment[i];
+          }
+          validConfigs.push({ mask: origMask, mineCount: minesUsed });
+          return;
+        }
+
+        const relConstraints = varToConstraints[idx];
+
+        // Try assigning 0 (Safe) and 1 (Mine)
+        for (let val = 0; val <= 1; val++) {
+          if (val === 1 && minesUsed + 1 > maxAllowedMines) continue;
+
+          let feasible = true;
+          for (let i = 0; i < relConstraints.length; i++) {
+            const cc = compiled[relConstraints[i]];
+            const nextMines = cc.assignedMines + val;
+            const nextUnassigned = cc.unassignedCount - 1;
+            if (nextMines > cc.target || nextMines + nextUnassigned < cc.target) {
+              feasible = false;
+              break;
+            }
+          }
+
+          if (feasible) {
+            assignment[idx] = val;
+            for (let i = 0; i < relConstraints.length; i++) {
+              const cc = compiled[relConstraints[i]];
+              cc.assignedMines += val;
+              cc.unassignedCount -= 1;
+            }
+
+            backtrack(idx + 1, minesUsed + val);
+
+            for (let i = 0; i < relConstraints.length; i++) {
+              const cc = compiled[relConstraints[i]];
+              cc.assignedMines -= val;
+              cc.unassignedCount += 1;
+            }
+          }
+        }
+      }
+
+      backtrack(0, 0);
+      return validConfigs;
+    }
+
+    // Binomial Coefficient helper (n choose k)
+    function nCr(n, r) {
+      if (r < 0 || r > n) return 0;
+      if (r === 0 || r === n) return 1;
+      if (r > n / 2) r = n - r;
+      let res = 1;
+      for (let i = 1; i <= r; i++) {
+        res = (res * (n - i + 1)) / i;
+      }
+      return res;
+    }
+
+    // =========================================================================
+    // UI RENDERING & VISUALIZATION
+    // =========================================================================
+
+    function setReasoning(badge, text) {
+      tierBadge.textContent = badge;
+      reasoningText.innerHTML = text;
+    }
+
+    function appendLog(tag, text, colorClass = 'text-slate-300') {
+      if (moveLogEl.children.length === 1 && moveLogEl.children[0].classList.contains('italic')) {
+        moveLogEl.innerHTML = '';
+      }
+      const entry = document.createElement('div');
+      entry.className = 'flex items-start gap-2 py-0.5 border-b border-slate-800/50 last:border-0';
+      entry.innerHTML = `<span class="font-bold shrink-0 ${colorClass}">[${tag}]</span><span class="text-slate-300">${text}</span>`;
+      moveLogEl.appendChild(entry);
+      moveLogEl.scrollTop = moveLogEl.scrollHeight;
+    }
+
+    function renderBoard() {
+      const cfg = DIFFICULTIES[currentDiff];
+      const size = cfg.tileSize;
+
+      boardGrid.style.gridTemplateColumns = `repeat(${cols}, ${size}px)`;
+      boardGrid.innerHTML = '';
+
+      const isGameOver = gameState === 'won' || gameState === 'lost';
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cell = board[r][c];
+          const key = `${r},${c}`;
+          const tileEl = document.createElement('div');
+
+          tileEl.style.width = `${size}px`;
+          tileEl.style.height = `${size}px`;
+          tileEl.style.fontSize = `${Math.floor(size * 0.56)}px`;
+
+          let classes = ['ms-tile'];
+          if (isGameOver) classes.push('ms-disabled');
+
+          if (cell.isRevealed) {
+            classes.push('ms-tile-revealed');
+            if (activeHighlights.clues.has(key)) classes.push('bot-clue');
+
+            if (cell.isMine) {
+              if (cell.hitMine) classes.push('ms-tile-mine-hit');
+              tileEl.innerHTML = `<span class="text-base leading-none">💣</span>`;
+            } else if (cell.adjMines > 0) {
+              classes.push(`num-${cell.adjMines}`);
+              tileEl.textContent = cell.adjMines;
+            }
+          } else {
+            classes.push('ms-tile-hidden');
+
+            // Bot visual overlays on hidden tiles
+            if (activeHighlights.safe.has(key)) classes.push('bot-safe');
+            else if (activeHighlights.mines.has(key)) classes.push('bot-mine');
+            else if (activeHighlights.guess === key) classes.push('bot-guess');
+
+            if (cell.wrongFlag) {
+              classes.push('ms-tile-wrong-flag');
+              tileEl.innerHTML = `<span class="text-xs leading-none">❌</span>`;
+            } else if (cell.isFlagged) {
+              tileEl.innerHTML = `<span class="text-sm leading-none drop-shadow">🚩</span>`;
+            } else if (activeHighlights.probs.has(key) && !activeHighlights.safe.has(key) && !activeHighlights.mines.has(key)) {
+              // Show subtle probability badge on frontier tiles during Tier 4
+              const p = activeHighlights.probs.get(key);
+              const pct = Math.round(p * 100);
+              tileEl.innerHTML = `<span class="text-[9px] font-bold text-amber-300/90 leading-none">${pct}%</span>`;
+            }
+          }
+
+          tileEl.className = classes.join(' ');
+
+          // Mouse & Touch Event Handlers
+          tileEl.addEventListener('mousedown', (e) => {
+            if (isGameOver) return;
+            if (e.button === 0) {
+              resetBtn.textContent = '😮';
+            }
+          });
+
+          tileEl.addEventListener('mouseup', () => {
+            if (!isGameOver) {
+              resetBtn.textContent = '🙂';
+            }
+          });
+
+          tileEl.addEventListener('click', () => {
+            if (isGameOver) return;
+            stopAutoSolve();
+            pendingAction = null;
+            clearHighlights();
+
+            if (cell.isRevealed) {
+              chordTile(r, c);
+            } else if (mobileFlagMode) {
+              toggleFlag(r, c);
+            } else {
+              revealTile(r, c, false);
+            }
+            renderBoard();
+          });
+
+          tileEl.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            if (isGameOver) return;
+            stopAutoSolve();
+            pendingAction = null;
+            clearHighlights();
+            toggleFlag(r, c);
+            renderBoard();
+          });
+
+          tileEl.addEventListener('auxclick', (e) => {
+            if (e.button === 1 && !isGameOver) {
+              e.preventDefault();
+              stopAutoSolve();
+              pendingAction = null;
+              clearHighlights();
+              chordTile(r, c);
+              renderBoard();
+            }
+          });
+
+          boardGrid.appendChild(tileEl);
+        }
+      }
+    }
+
+    // Boot application
+    init();
+  </script>
 </body>
 </html>

@@ -1207,6 +1207,29 @@
       renderRecentTable();
       renderRulesLab();
     })();
+
+    (function () {
+      const TARGET = "sweep";
+      let buf = "";
+      let lastTs = 0;
+      window.addEventListener("keydown", function (e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const t = e.target;
+        if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+        if (!e.key || e.key.length !== 1 || !/^[a-z]$/i.test(e.key)) {
+          buf = "";
+          return;
+        }
+        const now = Date.now();
+        if (now - lastTs > 3000) buf = "";
+        lastTs = now;
+        buf = (buf + e.key.toLowerCase()).slice(-TARGET.length);
+        if (buf === TARGET) {
+          buf = "";
+          window.location.href = "./sweep.html";
+        }
+      });
+    })();
   </script>
 </body>
 </html>

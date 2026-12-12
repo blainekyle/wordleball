@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Wordleball — Beating WordleBot with Live 2026 Odds</title>
-  <meta name="description" content="Wordleball tracks every past NYT Wordle answer from Day 0, the 2026 repeat cooldown cross-fade, and editorial additions to outperform NYT WordleBot and a blind 14,855-word solver daily." />
+  <meta name="description" content="Wordleball tracks every past NYT Wordle answer from Day 0, the 2026 repeat cooldown cross-fade, and editorial additions to outperform NYT WordleBot and a blind NYT 3,158-word eligible-list solver daily." />
   <style>
     :root {
       --bg: #f6f7f9;
@@ -411,7 +411,7 @@
     <!-- Headline Scorecard -->
     <div class="section-head">
       <div>
-        <div class="section-title">Wordleball vs. WordleBot vs. Blind Full-Wordlist (14,855)</div>
+        <div class="section-title">Wordleball vs. WordleBot vs. Blind NYT Editorial (3,158)</div>
         <div class="section-sub" id="window-sub">Leak-free daily simulation using only answers published before each day.</div>
       </div>
       <div class="tab-group" role="tablist" aria-label="Benchmark Window">
@@ -444,13 +444,13 @@
         <div class="section-head">
           <div>
             <div class="section-title">3-Way Guess Distribution</div>
-            <div class="section-sub" id="dist-sub">How pruning &amp; history shift solves from 4s–5s into 2s–3s.</div>
+            <div class="section-sub" id="dist-sub">How tiering &amp; history shift solves from 4s–5s into 2s–3s.</div>
           </div>
         </div>
         <div class="legend">
           <span><span class="legend-dot" style="background:var(--green-tile)"></span>Wordleball (Live Bayesian)</span>
-          <span><span class="legend-dot" style="background:var(--bot-bar)"></span>WordleBot (Curated)</span>
-          <span><span class="legend-dot" style="background:var(--blind-bar)"></span>Blind (All 14,855)</span>
+          <span><span class="legend-dot" style="background:var(--bot-bar)"></span>WordleBot (Tiered Core)</span>
+          <span><span class="legend-dot" style="background:var(--blind-bar)"></span>Blind (NYT 3,158)</span>
         </div>
         <div id="dist-chart"></div>
       </div>
@@ -467,8 +467,8 @@
       </div>
       <div class="legend">
         <span><span class="legend-dot" style="background:var(--green-tile)"></span>Wordleball Cumulative Avg</span>
-        <span><span class="legend-dot" style="background:var(--bot-bar)"></span>WordleBot Baseline (Flat)</span>
-        <span><span class="legend-dot" style="background:var(--blind-bar)"></span>Blind 14,855 (Flat)</span>
+        <span><span class="legend-dot" style="background:var(--bot-bar)"></span>WordleBot Baseline (Tiered)</span>
+        <span><span class="legend-dot" style="background:var(--blind-bar)"></span>Blind NYT 3,158 (Uniform)</span>
       </div>
       <div class="svg-wrap" id="learning-curve-svg"></div>
       <div class="table-wrap">
@@ -479,7 +479,7 @@
               <th>Puzzles</th>
               <th>Wordleball Avg</th>
               <th>WordleBot Avg</th>
-              <th>Blind (14,855)</th>
+              <th>Blind (3,158)</th>
               <th>Edge vs. Bot</th>
               <th>Edge vs. Blind</th>
             </tr>
@@ -489,12 +489,12 @@
       </div>
     </div>
 
-    <!-- Comparative Impact: Blind 14,855 -> Curated Pruning -> Exclusions & Repeat Re-Inclusion -->
+    <!-- Comparative Impact: Blind NYT 3,158 -> Core-Pool Tiering -> Exclusions & Repeat Re-Inclusion -->
     <div class="card card-section">
       <div class="section-head">
         <div>
-          <div class="section-title">Where the Edge Comes From: Blind vs. Curated vs. Live History</div>
-          <div class="section-sub">Isolating curated dictionary pruning vs. past-answer exclusions and selective 2026 repeat re-inclusions for the selected window.</div>
+          <div class="section-title">Where the Edge Comes From: Blind 3,158 vs. WordleBot vs. Live History</div>
+          <div class="section-sub">Isolating core-pool tier weighting vs. past-answer exclusions and selective 2026 repeat re-inclusions on NYT's official 3,158 eligible list.</div>
         </div>
         <span class="badge win" id="total-edge-badge"></span>
       </div>
@@ -506,8 +506,8 @@
               <th>Answer Category</th>
               <th>Puzzles</th>
               <th>Wordleball</th>
-              <th>WordleBot (Curated)</th>
-              <th>Blind (14,855)</th>
+              <th>WordleBot (Tiered)</th>
+              <th>Blind (3,158)</th>
               <th>Wordleball vs. Blind</th>
             </tr>
           </thead>
@@ -549,7 +549,7 @@
       <div class="section-head">
         <div>
           <div class="section-title">Recent 14-Day Head-to-Head Log</div>
-          <div class="section-sub">Daily leak-free scores across Wordleball, NYT WordleBot baseline, and the Blind 14,855-word engine.</div>
+          <div class="section-sub">Daily leak-free scores across Wordleball, NYT WordleBot baseline, and the Blind NYT 3,158 eligible-list engine.</div>
         </div>
       </div>
       <div class="table-wrap">
@@ -561,7 +561,7 @@
               <th>Answer</th>
               <th>Wordleball</th>
               <th>WordleBot</th>
-              <th>Blind (14,855)</th>
+              <th>Blind (3,158)</th>
               <th>vs. Bot</th>
             </tr>
           </thead>
@@ -671,18 +671,20 @@
 
         const savedVsBot = Math.round(sc.guesses_saved * sc.puzzles);
         const savedVsBlind = Math.round(sc.guesses_saved_vs_blind * sc.puzzles);
+        const blindPoolSz = (D.blind_context && D.blind_context.target_pool_size) || 3158;
+        const blindTag = "Blind " + blindPoolSz.toLocaleString();
         const kpis = [
           {
             label: "Wordleball Average",
             value: sc.wordleball_avg.toFixed(3),
             cls: "positive",
-            detail: "Bot: " + sc.wordlebot_avg.toFixed(3) + " · Blind 14,855: " + sc.blind_avg.toFixed(3),
+            detail: "Bot: " + sc.wordlebot_avg.toFixed(3) + " · " + blindTag + ": " + sc.blind_avg.toFixed(3),
           },
           {
-            label: "Edge vs. Blind 14,855",
-            value: "−" + sc.guesses_saved_vs_blind.toFixed(3),
+            label: "Edge vs. " + blindTag,
+            value: (sc.guesses_saved_vs_blind >= 0 ? "−" : "+") + Math.abs(sc.guesses_saved_vs_blind).toFixed(3),
             cls: "positive",
-            detail: "~" + savedVsBlind.toLocaleString() + " fewer guesses (−" + sc.guesses_saved.toFixed(3) + " vs. Bot, ~" + savedVsBot.toLocaleString() + ")",
+            detail: "~" + Math.abs(savedVsBlind).toLocaleString() + " fewer guesses (−" + sc.guesses_saved.toFixed(3) + " vs. Bot, ~" + savedVsBot.toLocaleString() + ")",
           },
           {
             label: "Solved in 2 or 3",
@@ -743,22 +745,24 @@
         }).join("");
 
         document.getElementById("total-edge-badge").textContent =
-          "−" + ed.total_saved_vs_blind.toFixed(3) + " guesses/day vs. Blind 14,855";
+          "−" + ed.total_saved_vs_blind.toFixed(3) + " guesses/day vs. " + blindTag;
 
-        const blindOpener = (D.blind_context && D.blind_context.opener) || "TARES";
+        const blindOpener = (D.blind_context && D.blind_context.opener) || "TARSE";
         const wbOpener = D.next_puzzle.recommended_opener.word;
+        const tierSaved = ed.saved_from_tier_weighting;
+        const tierBadgeTxt = (tierSaved >= 0 ? "−" : "+") + Math.abs(tierSaved).toFixed(3);
         document.getElementById("ladder-grid").innerHTML =
           '<div class="ladder-card">' +
-            '<span class="badge blind" style="align-self:flex-start">1. Blind Full-Wordlist</span>' +
-            '<div class="ladder-num">' + ed.blind_14855_avg.toFixed(3) + '</div>' +
-            '<div class="ladder-title">All 14,855 Valid Words · Opens ' + blindOpener + '</div>' +
-            '<div class="ladder-desc">Treats every obscure guess &amp; plural equally. Never misses an unlisted surprise word, but pays a heavy daily tax.</div>' +
+            '<span class="badge blind" style="align-self:flex-start">1. Blind NYT Editorial</span>' +
+            '<div class="ladder-num">' + ed.blind_editorial_avg.toFixed(3) + '</div>' +
+            '<div class="ladder-title">Official ' + blindPoolSz.toLocaleString() + ' Eligible Words · Opens ' + blindOpener + '</div>' +
+            '<div class="ladder-desc">Treats all ' + blindPoolSz.toLocaleString() + ' NYT-eligible words equally with zero history and no distinction between core and editorial bonus words.</div>' +
           '</div>' +
           '<div class="ladder-card">' +
-            '<span class="badge tie" style="align-self:flex-start">2. Curated Pruning (−' + ed.saved_from_curated_pruning.toFixed(3) + ')</span>' +
+            '<span class="badge tie" style="align-self:flex-start">2. Core-Pool Tiering (' + tierBadgeTxt + ')</span>' +
             '<div class="ladder-num">' + ed.wordlebot_curated_avg.toFixed(3) + '</div>' +
             '<div class="ladder-title">WordleBot Baseline · Opens TARSE</div>' +
-            '<div class="ladder-desc">Prunes non-solution words down to NYT\'s curated list, but ignores which answers already appeared.</div>' +
+            '<div class="ladder-desc">Weights NYT\'s 2,309 original core solutions above the 857 editorial extras, but ignores which answers already appeared.</div>' +
           '</div>' +
           '<div class="ladder-card highlight">' +
             '<span class="badge win" style="align-self:flex-start">3. Exclusions + Repeats (−' + ed.saved_from_exclusions_and_repeats.toFixed(3) + ')</span>' +
@@ -808,15 +812,25 @@
           const W = 900, H = 250;
           const padL = 52, padR = 76, padT = 18, padB = 34;
           const pw = W - padL - padR, ph = H - padT - padB;
-          const minY = 3.10, maxY = 4.25;
+          let rawMin = 3.20, rawMax = 3.65;
+          pts.forEach((p) => {
+            rawMin = Math.min(rawMin, p.wordleball_cum_avg, p.wordlebot_cum_avg, p.blind_cum_avg);
+            rawMax = Math.max(rawMax, p.wordleball_cum_avg, p.wordlebot_cum_avg, p.blind_cum_avg);
+          });
+          const minY = Math.floor((rawMin - 0.04) * 20) / 20;
+          const maxY = Math.ceil((rawMax + 0.04) * 20) / 20;
           const minX = pts[0].puzzle_count, maxX = pts[pts.length - 1].puzzle_count;
 
           const sx = (x) => padL + ((x - minX) / Math.max(1, maxX - minX)) * pw;
-          const sy = (y) => padT + ((maxY - Math.min(maxY, Math.max(minY, y))) / (maxY - minY)) * ph;
+          const sy = (y) => padT + ((maxY - Math.min(maxY, Math.max(minY, y))) / Math.max(0.05, maxY - minY)) * ph;
 
           const makePath = (field) => pts.map((p, i) => (i === 0 ? "M" : "L") + sx(p.puzzle_count).toFixed(1) + "," + sy(p[field]).toFixed(1)).join(" ");
 
-          const yTicks = [3.2, 3.4, 3.6, 3.8, 4.0, 4.2];
+          const yTicks = [];
+          const tickStart = Math.ceil(minY * 10) / 10;
+          for (let v = tickStart; v <= maxY + 1e-6; v += 0.1) {
+            yTicks.push(Math.round(v * 10) / 10);
+          }
           const gridLines = yTicks.map((v) =>
             '<line class="chart-grid" x1="' + padL + '" y1="' + sy(v).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + sy(v).toFixed(1) + '"/>' +
             '<text class="chart-axis-text" x="' + (padL - 8) + '" y="' + (sy(v) + 4).toFixed(1) + '" text-anchor="end">' + v.toFixed(1) + '</text>'
@@ -839,6 +853,17 @@
 
           const last = pts[pts.length - 1];
           const endX = sx(last.puzzle_count) + 6;
+          // Gently separate end labels if any two finish within 13px vertically
+          const endItems = [
+            { y: sy(last.blind_cum_avg) + 4, txt: last.blind_cum_avg.toFixed(3), fill: "var(--blind-bar)" },
+            { y: sy(last.wordlebot_cum_avg) + 4, txt: last.wordlebot_cum_avg.toFixed(3), fill: "var(--bot-bar)" },
+            { y: sy(last.wordleball_cum_avg) + 4, txt: last.wordleball_cum_avg.toFixed(3), fill: "var(--green)" },
+          ].sort((a, b) => a.y - b.y);
+          for (let i = 1; i < endItems.length; i++) {
+            if (endItems[i].y - endItems[i - 1].y < 14) {
+              endItems[i].y = endItems[i - 1].y + 14;
+            }
+          }
 
           document.getElementById("learning-curve-svg").innerHTML =
             '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="All-time cumulative average guesses learning curve">' +
@@ -846,9 +871,9 @@
               '<path d="' + makePath("blind_cum_avg") + '" fill="none" stroke="var(--blind-bar)" stroke-width="2.4" stroke-linejoin="round"/>' +
               '<path d="' + makePath("wordlebot_cum_avg") + '" fill="none" stroke="var(--bot-bar)" stroke-width="2.4" stroke-dasharray="6,4" stroke-linejoin="round"/>' +
               '<path d="' + makePath("wordleball_cum_avg") + '" fill="none" stroke="var(--green-tile)" stroke-width="3" stroke-linejoin="round"/>' +
-              '<text class="chart-end-label" x="' + endX.toFixed(1) + '" y="' + (sy(last.blind_cum_avg) + 4).toFixed(1) + '" fill="var(--blind-bar)">' + last.blind_cum_avg.toFixed(3) + '</text>' +
-              '<text class="chart-end-label" x="' + endX.toFixed(1) + '" y="' + (sy(last.wordlebot_cum_avg) + 4).toFixed(1) + '" fill="var(--bot-bar)">' + last.wordlebot_cum_avg.toFixed(3) + '</text>' +
-              '<text class="chart-end-label" x="' + endX.toFixed(1) + '" y="' + (sy(last.wordleball_cum_avg) + 4).toFixed(1) + '" fill="var(--green)">' + last.wordleball_cum_avg.toFixed(3) + '</text>' +
+              endItems.map((it) =>
+                '<text class="chart-end-label" x="' + endX.toFixed(1) + '" y="' + it.y.toFixed(1) + '" fill="' + it.fill + '">' + it.txt + '</text>'
+              ).join("") +
             '</svg>';
         }
 
@@ -945,10 +970,11 @@
         const title = document.getElementById("opener-card-title");
         const sub = document.getElementById("opener-card-sub");
 
+        const blindPoolSz = (D.blind_context && D.blind_context.target_pool_size) || 3158;
         if (activeDayTab === "next") {
           const np = D.next_puzzle;
           title.textContent = (nextIsToday ? "Today's Openers — Puzzle #" : "Recommended Openers — Puzzle #") + np.puzzle_index;
-          sub.textContent = "Live odds for " + np.date + " (" + Math.round(np.effective_target_pool) + " effective candidates vs. 14,855 blind).";
+          sub.textContent = "Live odds for " + np.date + " (" + Math.round(np.effective_target_pool) + " effective candidates vs. " + blindPoolSz.toLocaleString() + " NYT eligible).";
           const unusedHtml = np.top_unused_opener
             ? '<div class="opener-row">' +
                 '<div class="opener-meta">' +
@@ -962,8 +988,8 @@
           const blindHtml = np.blind_opener
             ? '<div class="opener-row">' +
                 '<div class="opener-meta">' +
-                  '<span class="opener-tag">Blind 14,855 Opener (Unpruned Pool)</span>' +
-                  '<span class="opener-note">' + np.blind_opener.entropy_bits.toFixed(2) + ' bits · Chases plural -S words NYT skips</span>' +
+                  '<span class="opener-tag">Blind NYT ' + blindPoolSz.toLocaleString() + ' Opener (Uniform Eligible Pool)</span>' +
+                  '<span class="opener-note">' + np.blind_opener.entropy_bits.toFixed(2) + ' bits · Equal odds across all ' + blindPoolSz.toLocaleString() + ' NYT-eligible words</span>' +
                 '</div>' +
                 renderTiles(np.blind_opener.word, null, false, "amber") +
               '</div>'
@@ -1005,7 +1031,7 @@
           ).join("");
 
           const blindLine = td.blind_solve
-            ? '<div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px">Blind 14,855: <strong>' + (td.blind_solve.guesses_used || "X") + '</strong> (' + td.blind_solve.sequence.join(" → ") + ')</div>'
+            ? '<div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px">Blind ' + blindPoolSz.toLocaleString() + ': <strong>' + (td.blind_solve.guesses_used || "X") + '</strong> (' + td.blind_solve.sequence.join(" → ") + ')</div>'
             : "";
 
           body.innerHTML =

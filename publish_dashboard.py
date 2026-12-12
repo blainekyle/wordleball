@@ -6,7 +6,7 @@ Runs the daily autonomous Wordleball pipeline:
   1. Incrementally fetches any new official NYT Wordle puzzles since the last entry
      in `archive.json` and refreshes `word_pool.json` using active `promoted_main` rules.
   2. Incrementally appends newly published puzzles to `alltime_history_cache.json`
-     (Day 0 -> Present across Wordleball, WordleBot Baseline, and Blind 14,855),
+     (Day 0 -> Present across Wordleball, WordleBot Baseline, and Blind NYT 3,158),
      producing All-Time, Rolling-500, All-2026, Trailing-90, Year-by-Year, and
      Cumulative Learning Curve metrics.
   3. Computes deterministic Virgin-Dictionary Runway projections (No Repeats vs.
@@ -221,6 +221,8 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
                 need_bench = True
             elif not meta.get("all_time_causal_included"):
                 need_bench = True
+            elif meta.get("blind_mode") != benchmark.BLIND_MODE_ID:
+                need_bench = True
         except Exception:
             need_bench = True
 
@@ -232,7 +234,7 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
         bench_summary = json.loads(benchmark.RESULTS_PATH.read_text(encoding="utf-8"))
         logger.info("Reused up-to-date All-Time benchmark_results.json for %s", archive_end)
 
-    blind_meta = bench_summary["blind_full_wordlist_meta"]
+    blind_meta = bench_summary["blind_editorial_meta"]
     latest_recent = bench_summary["recent_14_days"][0]
     today_card = _solve_today_head_to_head(
         engine, archive, original_curated, base_editorial_3158, promoted_rules, latest_recent, blind_meta
@@ -242,7 +244,7 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
         sec = bench_summary[key]
         wb = sec["wordleball_solver"]
         bot = sec["flat_prior_wordlebot_baseline"]
-        bl = sec["blind_full_wordlist_14855"]
+        bl = sec["blind_nyt_editorial_3158"]
         puzzles = int(wb["puzzles"])
         out = {
             "label": label,
@@ -254,7 +256,7 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
             "guesses_saved": round(float(bot["average_guesses"]) - float(wb["average_guesses"]), 4),
             "guesses_saved_vs_blind": round(float(bl["average_guesses"]) - float(wb["average_guesses"]), 4),
             "delta": sec["score_delta_vs_flat_baseline"],
-            "delta_vs_blind": sec["score_delta_vs_blind_14855"],
+            "delta_vs_blind": sec["score_delta_vs_blind_editorial"],
             "edge_decomposition": sec["edge_decomposition"],
             "win_rate_pct": wb["win_rate_pct"],
             "wordlebot_win_rate_pct": bot["win_rate_pct"],
@@ -275,9 +277,9 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
             out["repeat_era_puzzles"] = rep["puzzles"]
             out["repeat_era_wordleball_avg"] = rep["wordleball_avg"]
             out["repeat_era_wordlebot_avg"] = rep["flat_baseline_avg"]
-            out["repeat_era_blind_avg"] = rep["blind_14855_avg"]
+            out["repeat_era_blind_avg"] = rep["blind_editorial_avg"]
             out["repeat_era_saved"] = round(float(rep["flat_baseline_avg"]) - float(rep["wordleball_avg"]), 4)
-            out["repeat_era_saved_vs_blind"] = round(float(rep["blind_14855_avg"]) - float(rep["wordleball_avg"]), 4)
+            out["repeat_era_saved_vs_blind"] = round(float(rep["blind_editorial_avg"]) - float(rep["wordleball_avg"]), 4)
         return out
 
     pool_counts = data_summary["word_pool"]["tier_counts"]
@@ -443,7 +445,7 @@ def publish(force_benchmark: bool = False) -> Dict[str, object]:
             "puzzles": at["puzzles"],
             "wordleball_avg": at["wordleball_avg"],
             "wordlebot_avg": at["wordlebot_avg"],
-            "blind_14855_avg": at["blind_avg"],
+            "blind_editorial_3158_avg": at["blind_avg"],
             "delta_vs_bot": at["delta"],
             "delta_vs_blind": at["delta_vs_blind"],
         },

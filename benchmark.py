@@ -4,8 +4,8 @@ Wordleball All-Time & Rolling 3-Way Backtesting Harness.
 
 Runs strictly causal Day-0 (#0, 2021-06-19) -> Present simulations across three engines:
   1. Wordleball (Live Bayesian — past-answer exclusions + repeat cooldown + active promoted_main rules)
-  2. NYT WordleBot Baseline (curated dictionary, memoryless — no history/repeats)
-  3. Blind Full-Wordlist Context (all 14,855 valid Wordle words uniform — zero pruning/history)
+  2. NYT WordleBot Baseline (tiered 2,309 core + 857 editorial extras, memoryless — no history/repeats)
+  3. Blind NYT Editorial Context (all 3,158 official NYT eligible words uniform — zero tiering/history)
 
 Maintains an incremental per-puzzle cache (`alltime_history_cache.json`) keyed by
 active promoted rules so daily runs only simulate newly published puzzles (< 5s), while
@@ -124,53 +124,65 @@ def load_benchmark_environment(
     return engine, archive, original_curated, base_editorial_3158
 
 
+BLIND_MODE_ID = "nyt_editorial_3158"
+
+
 def load_or_build_blind_cache(
-    blind_engine: WordleSolverEngine,
+    engine: WordleSolverEngine,
+    blind_weights: List[float],
+    expected_pool_size: int,
     logger: logging.Logger,
 ) -> Dict[str, object]:
-    """Load static 14,855-word blind opener & Turn-2 lookup cache, or build once."""
+    """Load static 3,158-word NYT official eligible blind opener & Turn-2 cache, or build once."""
     if BLIND_CACHE_PATH.exists():
         try:
             cached = json.loads(BLIND_CACHE_PATH.read_text(encoding="utf-8"))
-            if int(cached.get("positive_target_count", 0)) == blind_engine.n_target:
+            if (
+                cached.get("mode") == BLIND_MODE_ID
+                and int(cached.get("positive_target_count", 0)) == expected_pool_size
+            ):
                 return cached
         except Exception as exc:
             logger.warning("Rebuilding corrupt blind_opener_cache.json: %s", exc)
 
-    uniform_weights = [1.0] * blind_engine.n_target
-    cache = blind_engine.build_opener_and_turn2_cache(uniform_weights, win_bonus=DEFAULT_WIN_BONUS, top_k=5)
-    cache["mode"] = "blind_full_14855"
+    cache = engine.build_opener_and_turn2_cache(blind_weights, win_bonus=DEFAULT_WIN_BONUS, top_k=5)
+    cache["mode"] = BLIND_MODE_ID
     BLIND_CACHE_PATH.write_text(json.dumps(cache, indent=2) + "\n", encoding="utf-8")
-    logger.info("[blind_14855] Built blind_opener_cache.json (opener=%s)", cache["best_opener"])
+    logger.info(
+        "[blind_nyt_3158] Built blind_opener_cache.json (pool=%d, opener=%s)",
+        expected_pool_size,
+        cache["best_opener"],
+    )
     return cache
 
 
-def run_blind_full_wordlist_simulation(
-    all_guesses: List[str],
+def run_blind_editorial_simulation(
+    engine: WordleSolverEngine,
+    wordlebot_3158: set[str],
     archive: List[Dict[str, object]],
     start_idx: int,
     end_idx: int,
     logger: logging.Logger,
 ) -> Tuple[List[Dict[str, object]], Dict[str, object]]:
-    """Run blind uniform-14,855 solver across archive[start_idx..end_idx] inclusive."""
+    """Run blind uniform solver over NYT's official 3,158 eligible editorial list."""
     t0 = time.time()
-    blind_engine = WordleSolverEngine(all_guesses, all_guesses, logger=logger)
-    blind_cache = load_or_build_blind_cache(blind_engine, logger)
+    blind_weights = [1.0 if w in wordlebot_3158 else 0.0 for w in engine.targets]
+    pool_size = sum(1 for wt in blind_weights if wt > 0.0)
+    blind_cache = load_or_build_blind_cache(engine, blind_weights, pool_size, logger)
 
     opener_idx = int(blind_cache["best_opener_idx"])
     turn2_by_pat = {
-        int(v["pattern_int"]): blind_engine.guess_to_idx[str(v["best_guess"])]
+        int(v["pattern_int"]): engine.guess_to_idx[str(v["best_guess"])]
         for v in blind_cache["turn2_lookup"].values()
     }
-    uniform_weights = [1.0] * blind_engine.n_target
 
     results: List[Dict[str, object]] = []
     for i in range(start_idx, end_idx + 1):
         row = archive[i]
         secret = str(row["solution"])
-        game = blind_engine.solve_game(
+        game = engine.solve_game(
             secret,
-            uniform_weights,
+            blind_weights,
             opener_idx=opener_idx,
             turn2_by_pat=turn2_by_pat,
             max_turns=6,
@@ -184,7 +196,7 @@ def run_blind_full_wordlist_simulation(
     elapsed = time.time() - t0
     summary = summarize_results(results)
     logger.info(
-        "[blind_full_14855] Simulated %d puzzles (%d..%d) in %.2fs | avg=%.4f | fails=%d",
+        "[blind_nyt_3158] Simulated %d puzzles (%d..%d) in %.2fs | avg=%.4f | fails=%d",
         len(results),
         start_idx,
         end_idx,
@@ -194,18 +206,17 @@ def run_blind_full_wordlist_simulation(
     )
 
     blind_meta = {
+        "mode": BLIND_MODE_ID,
+        "label": f"NYT Official Eligible List ({pool_size:,})",
         "opener": str(blind_cache["best_opener"]).upper(),
         "opener_entropy_bits": blind_cache["best_opener_entropy_bits"],
-        "target_pool_size": blind_engine.n_target,
+        "target_pool_size": pool_size,
         "prior_entropy_bits": blind_cache["prior_entropy_bits"],
         "top_5_openers": [
             {"rank": o["rank"], "word": str(o["word"]).upper(), "entropy_bits": o["entropy_bits"]}
             for o in blind_cache["top_openers"][:5]
         ],
     }
-
-    del blind_engine
-    gc.collect()
     return results, blind_meta
 
 
@@ -397,7 +408,8 @@ def update_alltime_causal_history(
     unless active_rules changed or force_rebuild=True.
     """
     cache_key = {
-        "schema_version": 2,
+        "schema_version": 3,
+        "blind_mode": BLIND_MODE_ID,
         "active_rules": [(r.rule_id, r.feature_fn, round(float(r.beta), 6)) for r in active_rules],
     }
 
@@ -423,6 +435,8 @@ def update_alltime_causal_history(
     end_idx = len(archive) - 1
 
     if start_idx <= end_idx:
+        pool_data = json.loads(WORD_POOL_PATH.read_text(encoding="utf-8"))
+        wordlebot_3158 = {e["word"] for e in pool_data["words"] if e["in_wordlebot_3158"]}
         logger.info("Simulating %d causal puzzle(s) (#%d..#%d) across 3 engines...", end_idx - start_idx + 1, start_idx, end_idx)
         wb_new = run_rolling_simulation(
             engine, archive, start_idx, end_idx, original_curated, base_editorial_3158,
@@ -432,8 +446,8 @@ def update_alltime_causal_history(
             engine, archive, start_idx, end_idx, original_curated, base_editorial_3158,
             PriorConfig(mode="flat_baseline"), logger, "alltime_wordlebot", log_notable_games=False
         )
-        blind_new, blind_meta = run_blind_full_wordlist_simulation(
-            engine.guesses, archive, start_idx, end_idx, logger
+        blind_new, blind_meta = run_blind_editorial_simulation(
+            engine, wordlebot_3158, archive, start_idx, end_idx, logger
         )
 
         for bg, fg, blg in zip(wb_new, bot_new, blind_new):
@@ -448,10 +462,13 @@ def update_alltime_causal_history(
         # Recover blind_meta from blind_opener_cache.json without rebuilding table
         if BLIND_CACHE_PATH.exists():
             bc = json.loads(BLIND_CACHE_PATH.read_text(encoding="utf-8"))
+            pool_sz = int(bc["positive_target_count"])
             blind_meta = {
+                "mode": BLIND_MODE_ID,
+                "label": f"NYT Official Eligible List ({pool_sz:,})",
                 "opener": str(bc["best_opener"]).upper(),
                 "opener_entropy_bits": bc["best_opener_entropy_bits"],
-                "target_pool_size": int(bc["positive_target_count"]),
+                "target_pool_size": pool_sz,
                 "prior_entropy_bits": bc["prior_entropy_bits"],
                 "top_5_openers": [
                     {"rank": o["rank"], "word": str(o["word"]).upper(), "entropy_bits": o["entropy_bits"]}
@@ -507,10 +524,10 @@ def tier_breakdown_3way(
 
 def _edge_decomposition(wb_avg: float, bot_avg: float, blind_avg: float) -> Dict[str, float]:
     return {
-        "blind_14855_avg": round(blind_avg, 4),
+        "blind_editorial_avg": round(blind_avg, 4),
         "wordlebot_curated_avg": round(bot_avg, 4),
         "wordleball_bayesian_avg": round(wb_avg, 4),
-        "saved_from_curated_pruning": round(blind_avg - bot_avg, 4),
+        "saved_from_tier_weighting": round(blind_avg - bot_avg, 4),
         "saved_from_exclusions_and_repeats": round(bot_avg - wb_avg, 4),
         "total_saved_vs_blind": round(blind_avg - wb_avg, 4),
     }
@@ -528,9 +545,9 @@ def _build_window_summary(rows: Sequence[Dict[str, object]]) -> Dict[str, object
     return {
         "wordleball_solver": wb_s,
         "flat_prior_wordlebot_baseline": bot_s,
-        "blind_full_wordlist_14855": bl_s,
+        "blind_nyt_editorial_3158": bl_s,
         "score_delta_vs_flat_baseline": round(float(wb_s["average_guesses"]) - float(bot_s["average_guesses"]), 4),
-        "score_delta_vs_blind_14855": round(float(wb_s["average_guesses"]) - float(bl_s["average_guesses"]), 4),
+        "score_delta_vs_blind_editorial": round(float(wb_s["average_guesses"]) - float(bl_s["average_guesses"]), 4),
         "edge_decomposition": _edge_decomposition(
             float(wb_s["average_guesses"]),
             float(bot_s["average_guesses"]),
@@ -649,9 +666,9 @@ def run_full_benchmark(
         "puzzles": len(rows_repeat_era),
         "wordleball_avg": rep_sec["wordleball_solver"]["average_guesses"],
         "flat_baseline_avg": rep_sec["flat_prior_wordlebot_baseline"]["average_guesses"],
-        "blind_14855_avg": rep_sec["blind_full_wordlist_14855"]["average_guesses"],
+        "blind_editorial_avg": rep_sec["blind_nyt_editorial_3158"]["average_guesses"],
         "score_delta": rep_sec["score_delta_vs_flat_baseline"],
-        "score_delta_vs_blind": rep_sec["score_delta_vs_blind_14855"],
+        "score_delta_vs_blind": rep_sec["score_delta_vs_blind_editorial"],
     }
 
     annual_comps, cumulative_trajectory = build_year_by_year_and_trajectory(rows_alltime)
@@ -698,10 +715,11 @@ def run_full_benchmark(
             "active_promoted_rules": [r.rule_id for r in active_rules],
             "leak_free_verified": True,
             "blind_context_included": True,
+            "blind_mode": BLIND_MODE_ID,
             "all_time_causal_included": True,
             "runtime_seconds": round(time.time() - t_total, 2),
         },
-        "blind_full_wordlist_meta": blind_meta,
+        "blind_editorial_meta": blind_meta,
         "all_time_puzzles": alltime_sec,
         "annual_comps": annual_comps,
         "cumulative_trajectory": cumulative_trajectory,

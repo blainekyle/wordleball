@@ -15,7 +15,7 @@
   "effective_target_pool": 906.85,
   "positive_target_count": 3172,
   "reachable_turn2_patterns": 151,
-  "compute_seconds": 0.567,
+  "compute_seconds": 0.742,
   "top_openers": [
     {
       "rank": 1,
@@ -652,7 +652,7 @@
     "YGBGB": {
       "pattern_int": 61,
       "solved": false,
-      "best_guess": "based",
+      "best_guess": "abele",
       "remaining_count": 4,
       "effective_candidates": 3.043,
       "posterior_entropy_bits": 1.60562,

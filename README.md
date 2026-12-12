@@ -7,7 +7,7 @@ Wordleball is a Bayesian, history-aware Wordle solver designed to outperform sta
 - **Remaining Virgin Curated Pool:** Tracks all official NYT Wordle answers since Puzzle `#0` (`2021-06-19`) and focuses probability on remaining unused curated words.
 - **Selective Repeat Cooldown (~4.6-Year Cycle):** Models NYT's February 2026 repeat policy (~11% repeat rate, mean repeat gap ~1,680 puzzles), sharply down-weighting recent answers (`< 3 years`) while keeping vintage 2021-era words live.
 - **Additive Log-Odds Rule Lab (`rules_engine.py` + `flight_runner.py`):** Evaluates experimental heuristic rules (including an Empirical Bayes + depletion **Dynamic Repeat Cross-Fade**) via isolated **Flight 1** 1,000-resample paired bootstrap trials and **Flight 2** combined leave-one-out ablation before promoting to `main`.
-- **3-Way Benchmark Architecture:** Compares **Wordleball** (Live Bayesian) vs. **WordleBot Baseline** (Curated Memoryless) vs. **Blind Full-Wordlist** (All 14,855 Valid Words Uniform) across **All-Time (`#0` → Present)**, **Rolling Last 500**, **All 2026**, and **Trailing 90-Day** windows.
+- **3-Way Benchmark Architecture:** Compares **Wordleball** (Live Bayesian) vs. **WordleBot Baseline** (Tiered Core Memoryless) vs. **Blind NYT Editorial** (All 3,158 Official NYT Eligible Words Uniform) across **All-Time (`#0` → Present)**, **Rolling Last 500**, **All 2026**, and **Trailing 90-Day** windows.
 
 ## Embed Live Data (`window.WORDLEBALL_DATA`)
 

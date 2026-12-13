@@ -5,7 +5,7 @@
   "brand": "Wordleball",
   "tagline": "Beating WordleBot by playing the live 2026 NYT word pool, not a static dictionary.",
   "version": "v1.0",
-  "generated_at_utc": "2026-12-13T20:08:43Z",
+  "generated_at_utc": "2026-12-13T21:38:07Z",
   "blind_context": {
     "mode": "nyt_editorial_3158",
     "label": "NYT Official Eligible List (3,158)",
@@ -2668,69 +2668,81 @@
     "tiers": {
       "promoted_main": [],
       "flight2_staging": [],
-      "flight1_isolated": [
+      "flight1_isolated": [],
+      "rejected": [
         {
           "id": "dynamic_repeat_crossfade",
           "name": "Dynamic Repeat Cross-Fade (Empirical Bayes + Depletion)",
-          "status": "flight1_isolated",
+          "status": "rejected",
           "beta": 1.0,
           "summary": "Smoothly cross-fades repeat probabilities as the virgin curated dictionary shrinks: stays near 0% before repeats begin, locks onto NYT's live repeat rate via a trailing 180-day Beta-Binomial tracker, and ramps toward 50\u201390%+ as unused words run low.",
           "hypothesis": "Eliminates premature vintage repeat drag in 2024\u20132025 (before Feb 2, 2026 repeats began) and automatically tracks NYT's expected repeat ramp through 2027\u20132032 without manual retuning.",
-          "updated_at": "2026-12-11",
-          "flight1_delta": null,
-          "flight1_ci_95": null,
-          "flight1_wins_losses": null,
-          "flight1_90d_delta": null,
+          "updated_at": "2026-12-13",
+          "flight1_delta": -0.006,
+          "flight1_ci_95": [
+            -0.02,
+            0.01
+          ],
+          "flight1_wins_losses": "8W / 4L",
+          "flight1_90d_delta": 0.04444,
           "flight1_alltime_delta": null,
-          "flight1_gate_notes": "Queued for Sunday Flight 1"
+          "flight1_gate_notes": "95%_ci_upper (+0.0100) >= 0.000"
         },
         {
           "id": "editorial_momentum_90d",
           "name": "90-Day Editorial Cadence Momentum",
-          "status": "flight1_isolated",
+          "status": "rejected",
           "beta": 1.5,
           "summary": "Raises the odds on NYT editorial bonus words whenever editors have been inserting them more often over the past 90 days.",
           "hypothesis": "NYT's 2026 editorial insertion rate rose above 15%; scaling editorial_extra log-odds by trailing 90-day cadence may trim guesses on non-original words without hurting unused answers.",
-          "updated_at": "2026-12-11",
-          "flight1_delta": null,
-          "flight1_ci_95": null,
-          "flight1_wins_losses": null,
-          "flight1_90d_delta": null,
+          "updated_at": "2026-12-13",
+          "flight1_delta": 0.006,
+          "flight1_ci_95": [
+            -0.008,
+            0.02
+          ],
+          "flight1_wins_losses": "4W / 7L",
+          "flight1_90d_delta": 0.0,
           "flight1_alltime_delta": null,
-          "flight1_gate_notes": "Queued for Sunday Flight 1"
+          "flight1_gate_notes": "mean_delta (+0.0060) >= 0; 95%_ci_upper (+0.0200) >= 0.000"
         },
         {
           "id": "recent_ending_cooldown",
           "name": "3-Day Suffix Cooldown",
-          "status": "flight1_isolated",
+          "status": "rejected",
           "beta": -0.35,
           "summary": "Gently down-weights answers sharing the exact same 2-letter ending (like -ER or -LY) as any of the previous 3 daily puzzles.",
           "hypothesis": "Human curation tends to avoid back-to-back identical word endings across consecutive days.",
-          "updated_at": "2026-12-11",
-          "flight1_delta": null,
-          "flight1_ci_95": null,
-          "flight1_wins_losses": null,
-          "flight1_90d_delta": null,
+          "updated_at": "2026-12-13",
+          "flight1_delta": -0.014,
+          "flight1_ci_95": [
+            -0.034,
+            0.006
+          ],
+          "flight1_wins_losses": "14W / 8L",
+          "flight1_90d_delta": 0.0,
           "flight1_alltime_delta": null,
-          "flight1_gate_notes": "Queued for Sunday Flight 1"
+          "flight1_gate_notes": "95%_ci_upper (+0.0060) >= 0.000"
         },
         {
           "id": "vintage_gap_alignment",
           "name": "Dynamic Vintage Repeat Cycle Alignment",
-          "status": "flight1_isolated",
+          "status": "rejected",
           "beta": 0.45,
           "summary": "Focuses repeat odds more tightly on 2021-era words sitting closest to NYT's trailing observed repeat interval (~4.6 years).",
           "hypothesis": "As NYT recycles 2021 solutions roughly in chronological order, sharpening repeat mass near the trailing empirical mean gap may improve repeat solves.",
-          "updated_at": "2026-12-11",
-          "flight1_delta": null,
-          "flight1_ci_95": null,
-          "flight1_wins_losses": null,
-          "flight1_90d_delta": null,
+          "updated_at": "2026-12-13",
+          "flight1_delta": 0.002,
+          "flight1_ci_95": [
+            -0.012,
+            0.016
+          ],
+          "flight1_wins_losses": "3W / 5L",
+          "flight1_90d_delta": 0.03333,
           "flight1_alltime_delta": null,
-          "flight1_gate_notes": "Queued for Sunday Flight 1"
+          "flight1_gate_notes": "mean_delta (+0.0020) >= 0; 95%_ci_upper (+0.0160) >= 0.000"
         }
-      ],
-      "rejected": []
+      ]
     }
   }
 };

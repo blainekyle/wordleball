@@ -5,7 +5,7 @@
   "brand": "Wordleball",
   "tagline": "Beating WordleBot by playing the live 2026 NYT word pool, not a static dictionary.",
   "version": "v1.0",
-  "generated_at_utc": "2026-12-14T02:40:27Z",
+  "generated_at_utc": "2026-12-14T23:02:19Z",
   "blind_context": {
     "mode": "nyt_editorial_3158",
     "label": "NYT Official Eligible List (3,158)",
@@ -42,11 +42,11 @@
     ]
   },
   "today": {
-    "date": "2026-12-13",
-    "puzzle_index": 2003,
-    "answer": "REMAP",
+    "date": "2026-12-14",
+    "puzzle_index": 2004,
+    "answer": "VISTA",
     "is_repeat": false,
-    "pre_puzzle_status": "editorial_extra",
+    "pre_puzzle_status": "unused",
     "recommended_opener": {
       "word": "SATER",
       "entropy_bits": 5.779,
@@ -94,16 +94,14 @@
       }
     ],
     "wordleball_solve": {
-      "guesses_used": 3,
+      "guesses_used": 2,
       "solved": true,
       "sequence": [
         "SATER",
-        "REARM",
-        "REMAP"
+        "VISTA"
       ],
       "patterns": [
-        "BYBYY",
-        "GGYBY",
+        "YYYBB",
         "GGGGG"
       ]
     },
@@ -112,12 +110,12 @@
       "solved": true,
       "sequence": [
         "TARSE",
-        "MEDAL",
-        "REMAP"
+        "SLANT",
+        "VISTA"
       ],
       "patterns": [
-        "BYYBY",
-        "YGBGB",
+        "YYBYB",
+        "YBYBY",
         "GGGGG"
       ]
     },
@@ -126,30 +124,30 @@
       "solved": true,
       "sequence": [
         "TARSE",
-        "MEDAL",
-        "REMAP"
+        "SLANT",
+        "VISTA"
       ],
       "patterns": [
-        "BYYBY",
-        "YGBGB",
+        "YYBYB",
+        "YBYBY",
         "GGGGG"
       ]
     },
-    "outcome": "tie",
-    "guesses_saved_today": 0,
-    "guesses_saved_vs_blind_today": 0
+    "outcome": "win",
+    "guesses_saved_today": 1,
+    "guesses_saved_vs_blind_today": 1
   },
   "next_puzzle": {
-    "date": "2026-12-14",
-    "puzzle_index": 2004,
+    "date": "2026-12-15",
+    "puzzle_index": 2005,
     "recommended_opener": {
       "word": "SATER",
-      "entropy_bits": 5.779,
+      "entropy_bits": 5.772,
       "status": "valid_guess_only"
     },
     "top_unused_opener": {
       "word": "SANER",
-      "entropy_bits": 5.69,
+      "entropy_bits": 5.686,
       "status": "unused"
     },
     "blind_opener": {
@@ -160,56 +158,56 @@
       {
         "rank": 1,
         "word": "SATER",
-        "entropy_bits": 5.779,
+        "entropy_bits": 5.772,
         "status": "valid_guess_only"
       },
       {
         "rank": 2,
         "word": "RAISE",
-        "entropy_bits": 5.747,
+        "entropy_bits": 5.743,
         "status": "used_recent"
       },
       {
         "rank": 3,
         "word": "SALET",
-        "entropy_bits": 5.706,
+        "entropy_bits": 5.699,
         "status": "valid_guess_only"
       },
       {
         "rank": 4,
-        "word": "SANER",
-        "entropy_bits": 5.69,
-        "status": "unused"
+        "word": "TARSE",
+        "entropy_bits": 5.695,
+        "status": "valid_guess_only"
       },
       {
         "rank": 5,
-        "word": "TARSE",
-        "entropy_bits": 5.698,
-        "status": "valid_guess_only"
+        "word": "SANER",
+        "entropy_bits": 5.686,
+        "status": "unused"
       }
     ],
-    "effective_target_pool": 907.02,
-    "prior_entropy_bits": 9.825
+    "effective_target_pool": 906.7,
+    "prior_entropy_bits": 9.824
   },
   "scorecard": {
     "all_time": {
-      "label": "All-Time Causal (#0\u2013#2003)",
-      "puzzles": 2004,
-      "date_range": "2021-06-19..2026-12-13",
-      "wordleball_avg": 3.26,
-      "wordlebot_avg": 3.4411,
-      "blind_avg": 3.5215,
-      "guesses_saved": 0.1811,
-      "guesses_saved_vs_blind": 0.2615,
-      "delta": -0.1811,
-      "delta_vs_blind": -0.2615,
+      "label": "All-Time Causal (#0\u2013#2004)",
+      "puzzles": 2005,
+      "date_range": "2021-06-19..2026-12-14",
+      "wordleball_avg": 3.2594,
+      "wordlebot_avg": 3.4409,
+      "blind_avg": 3.5212,
+      "guesses_saved": 0.1815,
+      "guesses_saved_vs_blind": 0.2618,
+      "delta": -0.1815,
+      "delta_vs_blind": -0.2618,
       "edge_decomposition": {
-        "blind_editorial_avg": 3.5215,
-        "wordlebot_curated_avg": 3.4411,
-        "wordleball_bayesian_avg": 3.26,
-        "saved_from_tier_weighting": 0.0804,
-        "saved_from_exclusions_and_repeats": 0.1811,
-        "total_saved_vs_blind": 0.2615
+        "blind_editorial_avg": 3.5212,
+        "wordlebot_curated_avg": 3.4409,
+        "wordleball_bayesian_avg": 3.2594,
+        "saved_from_tier_weighting": 0.0803,
+        "saved_from_exclusions_and_repeats": 0.1815,
+        "total_saved_vs_blind": 0.2618
       },
       "win_rate_pct": 99.9,
       "wordlebot_win_rate_pct": 99.9,
@@ -218,26 +216,26 @@
       "wordlebot_failures": 2,
       "blind_failures": 2,
       "wordleball_2_3": {
-        "twos": 120,
+        "twos": 121,
         "threes": 1280,
-        "two_or_three_count": 1400,
+        "two_or_three_count": 1401,
         "two_or_three_pct": 69.9
       },
       "wordlebot_2_3": {
         "twos": 59,
-        "threes": 1074,
-        "two_or_three_count": 1133,
-        "two_or_three_pct": 56.5
+        "threes": 1075,
+        "two_or_three_count": 1134,
+        "two_or_three_pct": 56.6
       },
       "blind_2_3": {
         "twos": 43,
-        "threes": 970,
-        "two_or_three_count": 1013,
-        "two_or_three_pct": 50.5
+        "threes": 971,
+        "two_or_three_count": 1014,
+        "two_or_three_pct": 50.6
       },
       "wordleball_dist": {
         "1": 1,
-        "2": 120,
+        "2": 121,
         "3": 1280,
         "4": 569,
         "5": 30,
@@ -247,7 +245,7 @@
       "wordlebot_dist": {
         "1": 0,
         "2": 59,
-        "3": 1074,
+        "3": 1075,
         "4": 808,
         "5": 56,
         "6": 5,
@@ -256,7 +254,7 @@
       "blind_dist": {
         "1": 0,
         "2": 43,
-        "3": 970,
+        "3": 971,
         "4": 902,
         "5": 83,
         "6": 4,
@@ -275,12 +273,12 @@
           "blind_fails": 0
         },
         "unused": {
-          "count": 1883,
-          "bayesian_avg": 3.2273,
-          "baseline_avg": 3.4201,
-          "blind_avg": 3.5173,
-          "delta_vs_baseline": -0.1928,
-          "delta_vs_blind": -0.29,
+          "count": 1884,
+          "bayesian_avg": 3.2266,
+          "baseline_avg": 3.4199,
+          "blind_avg": 3.517,
+          "delta_vs_baseline": -0.1933,
+          "delta_vs_blind": -0.2904,
           "bayesian_fails": 0,
           "baseline_fails": 0,
           "blind_fails": 0
@@ -323,18 +321,18 @@
     "rolling_500": {
       "label": "Last 500 Puzzles (Leak-Free)",
       "puzzles": 500,
-      "date_range": "2025-08-01..2026-12-13",
-      "wordleball_avg": 3.174,
-      "wordlebot_avg": 3.508,
-      "blind_avg": 3.556,
+      "date_range": "2025-08-02..2026-12-14",
+      "wordleball_avg": 3.172,
+      "wordlebot_avg": 3.506,
+      "blind_avg": 3.554,
       "guesses_saved": 0.334,
       "guesses_saved_vs_blind": 0.382,
       "delta": -0.334,
       "delta_vs_blind": -0.382,
       "edge_decomposition": {
-        "blind_editorial_avg": 3.556,
-        "wordlebot_curated_avg": 3.508,
-        "wordleball_bayesian_avg": 3.174,
+        "blind_editorial_avg": 3.554,
+        "wordlebot_curated_avg": 3.506,
+        "wordleball_bayesian_avg": 3.172,
         "saved_from_tier_weighting": 0.048,
         "saved_from_exclusions_and_repeats": 0.334,
         "total_saved_vs_blind": 0.382
@@ -346,27 +344,27 @@
       "wordlebot_failures": 1,
       "blind_failures": 1,
       "wordleball_2_3": {
-        "twos": 51,
-        "threes": 330,
+        "twos": 52,
+        "threes": 329,
         "two_or_three_count": 381,
         "two_or_three_pct": 76.2
       },
       "wordlebot_2_3": {
         "twos": 10,
-        "threes": 250,
-        "two_or_three_count": 260,
-        "two_or_three_pct": 52.0
+        "threes": 251,
+        "two_or_three_count": 261,
+        "two_or_three_pct": 52.2
       },
       "blind_2_3": {
         "twos": 6,
-        "threes": 233,
-        "two_or_three_count": 239,
-        "two_or_three_pct": 47.8
+        "threes": 234,
+        "two_or_three_count": 240,
+        "two_or_three_pct": 48.0
       },
       "wordleball_dist": {
         "1": 0,
-        "2": 51,
-        "3": 330,
+        "2": 52,
+        "3": 329,
         "4": 104,
         "5": 12,
         "6": 2,
@@ -375,8 +373,8 @@
       "wordlebot_dist": {
         "1": 0,
         "2": 10,
-        "3": 250,
-        "4": 219,
+        "3": 251,
+        "4": 218,
         "5": 19,
         "6": 1,
         "fail": 1
@@ -384,8 +382,8 @@
       "blind_dist": {
         "1": 0,
         "2": 6,
-        "3": 233,
-        "4": 241,
+        "3": 234,
+        "4": 240,
         "5": 18,
         "6": 1,
         "fail": 1
@@ -404,9 +402,9 @@
         },
         "unused": {
           "count": 401,
-          "bayesian_avg": 3.0324,
-          "baseline_avg": 3.4589,
-          "blind_avg": 3.5586,
+          "bayesian_avg": 3.0299,
+          "baseline_avg": 3.4564,
+          "blind_avg": 3.5561,
           "delta_vs_baseline": -0.4265,
           "delta_vs_blind": -0.5262,
           "bayesian_fails": 0,
@@ -450,22 +448,22 @@
     },
     "all_2026": {
       "label": "All 2026 Puzzles",
-      "puzzles": 347,
-      "date_range": "2026-01-01..2026-12-13",
-      "wordleball_avg": 3.1988,
-      "wordlebot_avg": 3.5591,
-      "blind_avg": 3.5937,
-      "guesses_saved": 0.3603,
-      "guesses_saved_vs_blind": 0.3949,
-      "delta": -0.3603,
-      "delta_vs_blind": -0.3949,
+      "puzzles": 348,
+      "date_range": "2026-01-01..2026-12-14",
+      "wordleball_avg": 3.1954,
+      "wordlebot_avg": 3.5575,
+      "blind_avg": 3.592,
+      "guesses_saved": 0.3621,
+      "guesses_saved_vs_blind": 0.3966,
+      "delta": -0.3621,
+      "delta_vs_blind": -0.3966,
       "edge_decomposition": {
-        "blind_editorial_avg": 3.5937,
-        "wordlebot_curated_avg": 3.5591,
-        "wordleball_bayesian_avg": 3.1988,
-        "saved_from_tier_weighting": 0.0346,
-        "saved_from_exclusions_and_repeats": 0.3603,
-        "total_saved_vs_blind": 0.3949
+        "blind_editorial_avg": 3.592,
+        "wordlebot_curated_avg": 3.5575,
+        "wordleball_bayesian_avg": 3.1954,
+        "saved_from_tier_weighting": 0.0345,
+        "saved_from_exclusions_and_repeats": 0.3621,
+        "total_saved_vs_blind": 0.3966
       },
       "win_rate_pct": 99.71,
       "wordlebot_win_rate_pct": 99.71,
@@ -474,26 +472,26 @@
       "wordlebot_failures": 1,
       "blind_failures": 1,
       "wordleball_2_3": {
-        "twos": 38,
+        "twos": 39,
         "threes": 220,
-        "two_or_three_count": 258,
+        "two_or_three_count": 259,
         "two_or_three_pct": 74.4
       },
       "wordlebot_2_3": {
         "twos": 6,
-        "threes": 162,
-        "two_or_three_count": 168,
-        "two_or_three_pct": 48.4
+        "threes": 163,
+        "two_or_three_count": 169,
+        "two_or_three_pct": 48.6
       },
       "blind_2_3": {
         "twos": 3,
-        "threes": 154,
-        "two_or_three_count": 157,
-        "two_or_three_pct": 45.2
+        "threes": 155,
+        "two_or_three_count": 158,
+        "two_or_three_pct": 45.4
       },
       "wordleball_dist": {
         "1": 0,
-        "2": 38,
+        "2": 39,
         "3": 220,
         "4": 75,
         "5": 11,
@@ -503,7 +501,7 @@
       "wordlebot_dist": {
         "1": 0,
         "2": 6,
-        "3": 162,
+        "3": 163,
         "4": 161,
         "5": 16,
         "6": 1,
@@ -512,7 +510,7 @@
       "blind_dist": {
         "1": 0,
         "2": 3,
-        "3": 154,
+        "3": 155,
         "4": 174,
         "5": 14,
         "6": 1,
@@ -531,12 +529,12 @@
           "blind_fails": 0
         },
         "unused": {
-          "count": 255,
-          "bayesian_avg": 3.0039,
-          "baseline_avg": 3.5098,
-          "blind_avg": 3.6118,
-          "delta_vs_baseline": -0.5059,
-          "delta_vs_blind": -0.6079,
+          "count": 256,
+          "bayesian_avg": 3.0,
+          "baseline_avg": 3.5078,
+          "blind_avg": 3.6094,
+          "delta_vs_baseline": -0.5078,
+          "delta_vs_blind": -0.6094,
           "bayesian_fails": 0,
           "baseline_fails": 0,
           "blind_fails": 0
@@ -575,31 +573,31 @@
           "blind_fails": 1
         }
       },
-      "repeat_era_puzzles": 315,
-      "repeat_era_wordleball_avg": 3.2063,
-      "repeat_era_wordlebot_avg": 3.5397,
-      "repeat_era_blind_avg": 3.5873,
-      "repeat_era_saved": 0.3334,
-      "repeat_era_saved_vs_blind": 0.381
+      "repeat_era_puzzles": 316,
+      "repeat_era_wordleball_avg": 3.2025,
+      "repeat_era_wordlebot_avg": 3.538,
+      "repeat_era_blind_avg": 3.5854,
+      "repeat_era_saved": 0.3355,
+      "repeat_era_saved_vs_blind": 0.3829
     },
     "trailing_90": {
       "label": "Last 90 Puzzles",
       "puzzles": 90,
-      "date_range": "2026-09-15..2026-12-13",
-      "wordleball_avg": 3.2889,
+      "date_range": "2026-09-16..2026-12-14",
+      "wordleball_avg": 3.2778,
       "wordlebot_avg": 3.5778,
       "blind_avg": 3.5667,
-      "guesses_saved": 0.2889,
-      "guesses_saved_vs_blind": 0.2778,
-      "delta": -0.2889,
-      "delta_vs_blind": -0.2778,
+      "guesses_saved": 0.3,
+      "guesses_saved_vs_blind": 0.2889,
+      "delta": -0.3,
+      "delta_vs_blind": -0.2889,
       "edge_decomposition": {
         "blind_editorial_avg": 3.5667,
         "wordlebot_curated_avg": 3.5778,
-        "wordleball_bayesian_avg": 3.2889,
+        "wordleball_bayesian_avg": 3.2778,
         "saved_from_tier_weighting": -0.0111,
-        "saved_from_exclusions_and_repeats": 0.2889,
-        "total_saved_vs_blind": 0.2778
+        "saved_from_exclusions_and_repeats": 0.3,
+        "total_saved_vs_blind": 0.2889
       },
       "win_rate_pct": 98.89,
       "wordlebot_win_rate_pct": 98.89,
@@ -608,8 +606,8 @@
       "wordlebot_failures": 1,
       "blind_failures": 1,
       "wordleball_2_3": {
-        "twos": 8,
-        "threes": 57,
+        "twos": 9,
+        "threes": 56,
         "two_or_three_count": 65,
         "two_or_three_pct": 72.2
       },
@@ -627,8 +625,8 @@
       },
       "wordleball_dist": {
         "1": 0,
-        "2": 8,
-        "3": 57,
+        "2": 9,
+        "3": 56,
         "4": 19,
         "5": 4,
         "6": 1,
@@ -666,11 +664,11 @@
         },
         "unused": {
           "count": 51,
-          "bayesian_avg": 2.902,
+          "bayesian_avg": 2.8824,
           "baseline_avg": 3.4118,
           "blind_avg": 3.4902,
-          "delta_vs_baseline": -0.5098,
-          "delta_vs_blind": -0.5882,
+          "delta_vs_baseline": -0.5294,
+          "delta_vs_blind": -0.6078,
           "bayesian_fails": 0,
           "baseline_fails": 0,
           "blind_fails": 0
@@ -764,12 +762,12 @@
       },
       {
         "year": "2026",
-        "puzzles": 347,
-        "wordleball_avg": 3.1988,
-        "wordlebot_avg": 3.5591,
-        "blind_avg": 3.5937,
-        "delta_vs_bot": -0.3603,
-        "delta_vs_blind": -0.3949,
+        "puzzles": 348,
+        "wordleball_avg": 3.1954,
+        "wordlebot_avg": 3.5575,
+        "blind_avg": 3.592,
+        "delta_vs_bot": -0.3621,
+        "delta_vs_blind": -0.3966,
         "wordleball_fails": 1,
         "wordlebot_fails": 1,
         "blind_fails": 1
@@ -1417,45 +1415,45 @@
         "blind_cum_avg": 3.5215
       },
       {
-        "puzzle_count": 2004,
-        "puzzle_index": 2003,
-        "date": "2026-12-13",
-        "wordleball_cum_avg": 3.26,
-        "wordlebot_cum_avg": 3.4411,
-        "blind_cum_avg": 3.5215
+        "puzzle_count": 2005,
+        "puzzle_index": 2004,
+        "date": "2026-12-14",
+        "wordleball_cum_avg": 3.2594,
+        "wordlebot_cum_avg": 3.4409,
+        "blind_cum_avg": 3.5212
       }
     ]
   },
   "virgin_runway": {
-    "start_date": "2026-12-13",
-    "starting_unused": 426,
-    "horizon_end_date": "2032-12-21",
+    "start_date": "2026-12-14",
+    "starting_unused": 425,
+    "horizon_end_date": "2032-12-22",
     "assumptions": {
       "editorial_share_of_fresh_pct": 17.0,
-      "flat_repeat_rate_pct": 10.5,
+      "flat_repeat_rate_pct": 10.4,
       "crossfade_u50": 0.085,
       "crossfade_gamma": 2.75
     },
     "milestones": {
       "no_repeats": {
         "under_100": "2028-01-10",
-        "under_50": "2028-03-11",
-        "exhausted_lt_1": "2028-05-09",
+        "under_50": "2028-03-10",
+        "exhausted_lt_1": "2028-05-08",
         "remaining_2030_01_01": 0.0,
         "remaining_end_horizon": 0.0
       },
       "flat_2026_rate": {
-        "under_100": "2028-02-25",
-        "under_50": "2028-05-03",
-        "exhausted_lt_1": "2028-07-08",
+        "under_100": "2028-02-24",
+        "under_50": "2028-05-02",
+        "exhausted_lt_1": "2028-07-07",
         "remaining_2030_01_01": 0.0,
         "remaining_end_horizon": 0.0
       },
       "crossfade": {
-        "under_100": "2029-02-17",
-        "under_50": "2032-02-21",
+        "under_100": "2029-02-16",
+        "under_50": "2032-02-20",
         "exhausted_lt_1": null,
-        "remaining_2030_01_01": 75.0,
+        "remaining_2030_01_01": 74.9,
         "remaining_end_horizon": 45.0
       }
     },
@@ -1464,182 +1462,182 @@
       "no_repeats": [
         {
           "day_offset": 0,
-          "date": "2026-12-13",
+          "date": "2026-12-14",
           "year_label": "2026-Q4",
-          "virgin_remaining": 426.0,
+          "virgin_remaining": 425.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 90,
-          "date": "2027-03-13",
+          "date": "2027-03-14",
           "year_label": "2027-Q1",
-          "virgin_remaining": 351.3,
+          "virgin_remaining": 350.3,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 180,
-          "date": "2027-06-11",
+          "date": "2027-06-12",
           "year_label": "2027-Q2",
-          "virgin_remaining": 276.6,
+          "virgin_remaining": 275.5,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 270,
-          "date": "2027-09-09",
+          "date": "2027-09-10",
           "year_label": "2027-Q3",
-          "virgin_remaining": 201.9,
+          "virgin_remaining": 200.8,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 360,
-          "date": "2027-12-08",
+          "date": "2027-12-09",
           "year_label": "2027-Q4",
-          "virgin_remaining": 127.2,
+          "virgin_remaining": 126.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 450,
-          "date": "2028-03-07",
+          "date": "2028-03-08",
           "year_label": "2028-Q1",
-          "virgin_remaining": 52.5,
+          "virgin_remaining": 51.3,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 540,
-          "date": "2028-06-05",
+          "date": "2028-06-06",
           "year_label": "2028-Q2",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 630,
-          "date": "2028-09-03",
+          "date": "2028-09-04",
           "year_label": "2028-Q3",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 720,
-          "date": "2028-12-02",
+          "date": "2028-12-03",
           "year_label": "2028-Q4",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 810,
-          "date": "2029-03-02",
+          "date": "2029-03-03",
           "year_label": "2029-Q1",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 900,
-          "date": "2029-05-31",
+          "date": "2029-06-01",
           "year_label": "2029-Q2",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 990,
-          "date": "2029-08-29",
+          "date": "2029-08-30",
           "year_label": "2029-Q3",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 1080,
-          "date": "2029-11-27",
+          "date": "2029-11-28",
           "year_label": "2029-Q4",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 1170,
-          "date": "2030-02-25",
+          "date": "2030-02-26",
           "year_label": "2030-Q1",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 1260,
-          "date": "2030-05-26",
+          "date": "2030-05-27",
           "year_label": "2030-Q2",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 1350,
-          "date": "2030-08-24",
+          "date": "2030-08-25",
           "year_label": "2030-Q3",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 1440,
-          "date": "2030-11-22",
+          "date": "2030-11-23",
           "year_label": "2030-Q4",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 1530,
-          "date": "2031-02-20",
+          "date": "2031-02-21",
           "year_label": "2031-Q1",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 1620,
-          "date": "2031-05-21",
+          "date": "2031-05-22",
           "year_label": "2031-Q2",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 1710,
-          "date": "2031-08-19",
+          "date": "2031-08-20",
           "year_label": "2031-Q3",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 1800,
-          "date": "2031-11-17",
+          "date": "2031-11-18",
           "year_label": "2031-Q4",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 1890,
-          "date": "2032-02-15",
+          "date": "2032-02-16",
           "year_label": "2032-Q1",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 1980,
-          "date": "2032-05-15",
+          "date": "2032-05-16",
           "year_label": "2032-Q2",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 2070,
-          "date": "2032-08-13",
+          "date": "2032-08-14",
           "year_label": "2032-Q3",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 2160,
-          "date": "2032-11-11",
+          "date": "2032-11-12",
           "year_label": "2032-Q4",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
         },
         {
           "day_offset": 2200,
-          "date": "2032-12-21",
+          "date": "2032-12-22",
           "year_label": "2032-Q4",
           "virgin_remaining": 0.0,
           "repeat_rate_pct": 0.0
@@ -1648,366 +1646,366 @@
       "flat_2026_rate": [
         {
           "day_offset": 0,
-          "date": "2026-12-13",
+          "date": "2026-12-14",
           "year_label": "2026-Q4",
-          "virgin_remaining": 426.0,
-          "repeat_rate_pct": 10.5
+          "virgin_remaining": 425.0,
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 90,
-          "date": "2027-03-13",
+          "date": "2027-03-14",
           "year_label": "2027-Q1",
-          "virgin_remaining": 359.1,
-          "repeat_rate_pct": 10.5
+          "virgin_remaining": 358.1,
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 180,
-          "date": "2027-06-11",
+          "date": "2027-06-12",
           "year_label": "2027-Q2",
-          "virgin_remaining": 292.3,
-          "repeat_rate_pct": 10.5
+          "virgin_remaining": 291.1,
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 270,
-          "date": "2027-09-09",
+          "date": "2027-09-10",
           "year_label": "2027-Q3",
-          "virgin_remaining": 225.4,
-          "repeat_rate_pct": 10.5
+          "virgin_remaining": 224.2,
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 360,
-          "date": "2027-12-08",
+          "date": "2027-12-09",
           "year_label": "2027-Q4",
-          "virgin_remaining": 158.5,
-          "repeat_rate_pct": 10.5
+          "virgin_remaining": 157.2,
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 450,
-          "date": "2028-03-07",
+          "date": "2028-03-08",
           "year_label": "2028-Q1",
-          "virgin_remaining": 91.7,
-          "repeat_rate_pct": 10.5
+          "virgin_remaining": 90.3,
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 540,
-          "date": "2028-06-05",
+          "date": "2028-06-06",
           "year_label": "2028-Q2",
-          "virgin_remaining": 24.8,
-          "repeat_rate_pct": 10.5
+          "virgin_remaining": 23.4,
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 630,
-          "date": "2028-09-03",
+          "date": "2028-09-04",
           "year_label": "2028-Q3",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 720,
-          "date": "2028-12-02",
+          "date": "2028-12-03",
           "year_label": "2028-Q4",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 810,
-          "date": "2029-03-02",
+          "date": "2029-03-03",
           "year_label": "2029-Q1",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 900,
-          "date": "2029-05-31",
+          "date": "2029-06-01",
           "year_label": "2029-Q2",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 990,
-          "date": "2029-08-29",
+          "date": "2029-08-30",
           "year_label": "2029-Q3",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 1080,
-          "date": "2029-11-27",
+          "date": "2029-11-28",
           "year_label": "2029-Q4",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 1170,
-          "date": "2030-02-25",
+          "date": "2030-02-26",
           "year_label": "2030-Q1",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 1260,
-          "date": "2030-05-26",
+          "date": "2030-05-27",
           "year_label": "2030-Q2",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 1350,
-          "date": "2030-08-24",
+          "date": "2030-08-25",
           "year_label": "2030-Q3",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 1440,
-          "date": "2030-11-22",
+          "date": "2030-11-23",
           "year_label": "2030-Q4",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 1530,
-          "date": "2031-02-20",
+          "date": "2031-02-21",
           "year_label": "2031-Q1",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 1620,
-          "date": "2031-05-21",
+          "date": "2031-05-22",
           "year_label": "2031-Q2",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 1710,
-          "date": "2031-08-19",
+          "date": "2031-08-20",
           "year_label": "2031-Q3",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 1800,
-          "date": "2031-11-17",
+          "date": "2031-11-18",
           "year_label": "2031-Q4",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 1890,
-          "date": "2032-02-15",
+          "date": "2032-02-16",
           "year_label": "2032-Q1",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 1980,
-          "date": "2032-05-15",
+          "date": "2032-05-16",
           "year_label": "2032-Q2",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 2070,
-          "date": "2032-08-13",
+          "date": "2032-08-14",
           "year_label": "2032-Q3",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 2160,
-          "date": "2032-11-11",
+          "date": "2032-11-12",
           "year_label": "2032-Q4",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         },
         {
           "day_offset": 2200,
-          "date": "2032-12-21",
+          "date": "2032-12-22",
           "year_label": "2032-Q4",
           "virgin_remaining": 0.0,
-          "repeat_rate_pct": 10.5
+          "repeat_rate_pct": 10.4
         }
       ],
       "crossfade": [
         {
           "day_offset": 0,
-          "date": "2026-12-13",
+          "date": "2026-12-14",
           "year_label": "2026-Q4",
-          "virgin_remaining": 426.0,
-          "repeat_rate_pct": 10.6
+          "virgin_remaining": 425.0,
+          "repeat_rate_pct": 10.7
         },
         {
           "day_offset": 90,
-          "date": "2027-03-13",
+          "date": "2027-03-14",
           "year_label": "2027-Q1",
-          "virgin_remaining": 361.0,
-          "repeat_rate_pct": 15.8
+          "virgin_remaining": 360.0,
+          "repeat_rate_pct": 15.9
         },
         {
           "day_offset": 180,
-          "date": "2027-06-11",
+          "date": "2027-06-12",
           "year_label": "2027-Q2",
-          "virgin_remaining": 300.8,
-          "repeat_rate_pct": 23.6
+          "virgin_remaining": 299.9,
+          "repeat_rate_pct": 23.8
         },
         {
           "day_offset": 270,
-          "date": "2027-09-09",
+          "date": "2027-09-10",
           "year_label": "2027-Q3",
-          "virgin_remaining": 247.6,
-          "repeat_rate_pct": 34.6
+          "virgin_remaining": 246.8,
+          "repeat_rate_pct": 34.8
         },
         {
           "day_offset": 360,
-          "date": "2027-12-08",
+          "date": "2027-12-09",
           "year_label": "2027-Q4",
-          "virgin_remaining": 203.4,
-          "repeat_rate_pct": 47.5
+          "virgin_remaining": 202.7,
+          "repeat_rate_pct": 47.8
         },
         {
           "day_offset": 450,
-          "date": "2028-03-07",
+          "date": "2028-03-08",
           "year_label": "2028-Q1",
-          "virgin_remaining": 169.0,
-          "repeat_rate_pct": 60.1
+          "virgin_remaining": 168.5,
+          "repeat_rate_pct": 60.3
         },
         {
           "day_offset": 540,
-          "date": "2028-06-05",
+          "date": "2028-06-06",
           "year_label": "2028-Q2",
-          "virgin_remaining": 143.2,
-          "repeat_rate_pct": 70.4
+          "virgin_remaining": 142.8,
+          "repeat_rate_pct": 70.6
         },
         {
           "day_offset": 630,
-          "date": "2028-09-03",
+          "date": "2028-09-04",
           "year_label": "2028-Q3",
-          "virgin_remaining": 124.0,
-          "repeat_rate_pct": 77.9
+          "virgin_remaining": 123.7,
+          "repeat_rate_pct": 78.1
         },
         {
           "day_offset": 720,
-          "date": "2028-12-02",
+          "date": "2028-12-03",
           "year_label": "2028-Q4",
-          "virgin_remaining": 109.6,
-          "repeat_rate_pct": 83.2
+          "virgin_remaining": 109.4,
+          "repeat_rate_pct": 83.3
         },
         {
           "day_offset": 810,
-          "date": "2029-03-02",
+          "date": "2029-03-03",
           "year_label": "2029-Q1",
-          "virgin_remaining": 98.5,
-          "repeat_rate_pct": 86.9
+          "virgin_remaining": 98.3,
+          "repeat_rate_pct": 87.0
         },
         {
           "day_offset": 900,
-          "date": "2029-05-31",
+          "date": "2029-06-01",
           "year_label": "2029-Q2",
-          "virgin_remaining": 89.8,
+          "virgin_remaining": 89.6,
           "repeat_rate_pct": 89.6
         },
         {
           "day_offset": 990,
-          "date": "2029-08-29",
+          "date": "2029-08-30",
           "year_label": "2029-Q3",
-          "virgin_remaining": 82.8,
+          "virgin_remaining": 82.6,
           "repeat_rate_pct": 91.5
         },
         {
           "day_offset": 1080,
-          "date": "2029-11-27",
+          "date": "2029-11-28",
           "year_label": "2029-Q4",
-          "virgin_remaining": 77.0,
+          "virgin_remaining": 76.8,
           "repeat_rate_pct": 92.9
         },
         {
           "day_offset": 1170,
-          "date": "2030-02-25",
+          "date": "2030-02-26",
           "year_label": "2030-Q1",
-          "virgin_remaining": 72.1,
+          "virgin_remaining": 72.0,
           "repeat_rate_pct": 94.0
         },
         {
           "day_offset": 1260,
-          "date": "2030-05-26",
+          "date": "2030-05-27",
           "year_label": "2030-Q2",
           "virgin_remaining": 67.9,
           "repeat_rate_pct": 94.9
         },
         {
           "day_offset": 1350,
-          "date": "2030-08-24",
+          "date": "2030-08-25",
           "year_label": "2030-Q3",
-          "virgin_remaining": 64.4,
-          "repeat_rate_pct": 95.5
+          "virgin_remaining": 64.3,
+          "repeat_rate_pct": 95.6
         },
         {
           "day_offset": 1440,
-          "date": "2030-11-22",
+          "date": "2030-11-23",
           "year_label": "2030-Q4",
-          "virgin_remaining": 61.3,
+          "virgin_remaining": 61.2,
           "repeat_rate_pct": 96.1
         },
         {
           "day_offset": 1530,
-          "date": "2031-02-20",
+          "date": "2031-02-21",
           "year_label": "2031-Q1",
-          "virgin_remaining": 58.5,
+          "virgin_remaining": 58.4,
           "repeat_rate_pct": 96.5
         },
         {
           "day_offset": 1620,
-          "date": "2031-05-21",
+          "date": "2031-05-22",
           "year_label": "2031-Q2",
-          "virgin_remaining": 56.1,
+          "virgin_remaining": 56.0,
           "repeat_rate_pct": 96.9
         },
         {
           "day_offset": 1710,
-          "date": "2031-08-19",
+          "date": "2031-08-20",
           "year_label": "2031-Q3",
-          "virgin_remaining": 53.9,
+          "virgin_remaining": 53.8,
           "repeat_rate_pct": 97.2
         },
         {
           "day_offset": 1800,
-          "date": "2031-11-17",
+          "date": "2031-11-18",
           "year_label": "2031-Q4",
-          "virgin_remaining": 51.9,
+          "virgin_remaining": 51.8,
           "repeat_rate_pct": 97.5
         },
         {
           "day_offset": 1890,
-          "date": "2032-02-15",
+          "date": "2032-02-16",
           "year_label": "2032-Q1",
           "virgin_remaining": 50.1,
           "repeat_rate_pct": 97.7
         },
         {
           "day_offset": 1980,
-          "date": "2032-05-15",
+          "date": "2032-05-16",
           "year_label": "2032-Q2",
-          "virgin_remaining": 48.5,
+          "virgin_remaining": 48.4,
           "repeat_rate_pct": 97.9
         },
         {
           "day_offset": 2070,
-          "date": "2032-08-13",
+          "date": "2032-08-14",
           "year_label": "2032-Q3",
-          "virgin_remaining": 47.0,
+          "virgin_remaining": 46.9,
           "repeat_rate_pct": 98.1
         },
         {
           "day_offset": 2160,
-          "date": "2032-11-11",
+          "date": "2032-11-12",
           "year_label": "2032-Q4",
           "virgin_remaining": 45.6,
           "repeat_rate_pct": 98.2
         },
         {
           "day_offset": 2200,
-          "date": "2032-12-21",
+          "date": "2032-12-22",
           "year_label": "2032-Q4",
           "virgin_remaining": 45.0,
           "repeat_rate_pct": 98.3
@@ -2016,26 +2014,65 @@
     }
   },
   "pool_countdown": {
-    "total_puzzles_played": 2004,
+    "total_puzzles_played": 2005,
     "original_curated_total": 2309,
-    "unused_remaining": 426,
+    "unused_remaining": 425,
     "unused_pct_of_original": 18.4,
-    "used_vintage": 878,
+    "used_vintage": 879,
     "used_recent": 1093,
     "editorial_extra": 775,
     "valid_guess_only": 11683,
     "tier_prob_mass_pct": {
-      "unused": 79.8,
-      "used_vintage": 12.8,
+      "unused": 79.7,
+      "used_vintage": 12.9,
       "used_recent": 0.1,
       "editorial_extra": 7.3,
       "valid_guess_only": 0.0
     },
     "repeats_in_2026": 33,
-    "repeat_rate_pct": 10.48,
+    "repeat_rate_pct": 10.44,
     "mean_repeat_gap_years": 4.6
   },
   "recent_14_days": [
+    {
+      "date": "2026-12-14",
+      "puzzle_index": 2004,
+      "answer": "VISTA",
+      "is_repeat": false,
+      "pre_puzzle_status": "unused",
+      "wordleball_guesses": 2,
+      "wordleball_solved": true,
+      "wordleball_sequence": [
+        "SATER",
+        "VISTA"
+      ],
+      "wordleball_patterns": [
+        "YYYBB",
+        "GGGGG"
+      ],
+      "wordlebot_guesses": 3,
+      "wordlebot_solved": true,
+      "wordlebot_sequence": [
+        "TARSE",
+        "SLANT",
+        "VISTA"
+      ],
+      "blind_guesses": 3,
+      "blind_solved": true,
+      "blind_sequence": [
+        "TARSE",
+        "SLANT",
+        "VISTA"
+      ],
+      "blind_patterns": [
+        "YYBYB",
+        "YBYBY",
+        "GGGGG"
+      ],
+      "outcome": "win",
+      "delta": -1,
+      "delta_vs_blind": -1
+    },
     {
       "date": "2026-12-13",
       "puzzle_index": 2003,
@@ -2599,50 +2636,6 @@
       "outcome": "tie",
       "delta": 0,
       "delta_vs_blind": 0
-    },
-    {
-      "date": "2026-11-30",
-      "puzzle_index": 1990,
-      "answer": "WORTH",
-      "is_repeat": false,
-      "pre_puzzle_status": "unused",
-      "wordleball_guesses": 3,
-      "wordleball_solved": true,
-      "wordleball_sequence": [
-        "SATER",
-        "HOING",
-        "WORTH"
-      ],
-      "wordleball_patterns": [
-        "BBYBY",
-        "YGBBB",
-        "GGGGG"
-      ],
-      "wordlebot_guesses": 4,
-      "wordlebot_solved": true,
-      "wordlebot_sequence": [
-        "TARSE",
-        "BINGY",
-        "FORTH",
-        "WORTH"
-      ],
-      "blind_guesses": 4,
-      "blind_solved": true,
-      "blind_sequence": [
-        "TARSE",
-        "BIFFY",
-        "NORTH",
-        "WORTH"
-      ],
-      "blind_patterns": [
-        "YBGBB",
-        "BBBBB",
-        "BGGGG",
-        "GGGGG"
-      ],
-      "outcome": "win",
-      "delta": -1,
-      "delta_vs_blind": -1
     }
   ],
   "rules_lab": {

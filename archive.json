@@ -24058,5 +24058,17 @@
     "gap_puzzles": null,
     "in_original_curated": true,
     "in_wordlebot_3158": true
+  },
+  {
+    "puzzle_index": 2005,
+    "nyt_id": 1469,
+    "date": "2026-12-15",
+    "solution": "afire",
+    "editor": "Tracy Bennett",
+    "is_repeat": false,
+    "prev_puzzle_index": null,
+    "gap_puzzles": null,
+    "in_original_curated": true,
+    "in_wordlebot_3158": true
   }
 ]

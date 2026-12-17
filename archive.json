@@ -24082,5 +24082,17 @@
     "gap_puzzles": null,
     "in_original_curated": false,
     "in_wordlebot_3158": true
+  },
+  {
+    "puzzle_index": 2007,
+    "nyt_id": 5163,
+    "date": "2026-12-17",
+    "solution": "vroom",
+    "editor": "Tracy Bennett",
+    "is_repeat": false,
+    "prev_puzzle_index": null,
+    "gap_puzzles": null,
+    "in_original_curated": false,
+    "in_wordlebot_3158": true
   }
 ]

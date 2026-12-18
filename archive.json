@@ -24094,5 +24094,17 @@
     "gap_puzzles": null,
     "in_original_curated": false,
     "in_wordlebot_3158": true
+  },
+  {
+    "puzzle_index": 2008,
+    "nyt_id": 973,
+    "date": "2026-12-18",
+    "solution": "tread",
+    "editor": "Tracy Bennett",
+    "is_repeat": false,
+    "prev_puzzle_index": null,
+    "gap_puzzles": null,
+    "in_original_curated": true,
+    "in_wordlebot_3158": true
   }
 ]

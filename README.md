@@ -49,3 +49,9 @@ python3 publish_dashboard.py
 python3 flight_runner.py --run-flight1
 python3 flight_runner.py --run-flight2 --freeze
 ```
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).

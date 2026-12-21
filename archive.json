@@ -24130,5 +24130,17 @@
     "gap_puzzles": null,
     "in_original_curated": false,
     "in_wordlebot_3158": true
+  },
+  {
+    "puzzle_index": 2011,
+    "nyt_id": 2273,
+    "date": "2026-12-21",
+    "solution": "flush",
+    "editor": "Tracy Bennett",
+    "is_repeat": false,
+    "prev_puzzle_index": null,
+    "gap_puzzles": null,
+    "in_original_curated": true,
+    "in_wordlebot_3158": true
   }
 ]

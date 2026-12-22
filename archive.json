@@ -24142,5 +24142,17 @@
     "gap_puzzles": null,
     "in_original_curated": true,
     "in_wordlebot_3158": true
+  },
+  {
+    "puzzle_index": 2012,
+    "nyt_id": 2971,
+    "date": "2026-12-22",
+    "solution": "dozen",
+    "editor": "Tracy Bennett",
+    "is_repeat": true,
+    "prev_puzzle_index": 129,
+    "gap_puzzles": 1883,
+    "in_original_curated": true,
+    "in_wordlebot_3158": true
   }
 ]

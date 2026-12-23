@@ -24154,5 +24154,17 @@
     "gap_puzzles": 1883,
     "in_original_curated": true,
     "in_wordlebot_3158": true
+  },
+  {
+    "puzzle_index": 2013,
+    "nyt_id": 2039,
+    "date": "2026-12-23",
+    "solution": "hedge",
+    "editor": "Tracy Bennett",
+    "is_repeat": false,
+    "prev_puzzle_index": null,
+    "gap_puzzles": null,
+    "in_original_curated": true,
+    "in_wordlebot_3158": true
   }
 ]

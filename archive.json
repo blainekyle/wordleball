@@ -24190,5 +24190,17 @@
     "gap_puzzles": null,
     "in_original_curated": true,
     "in_wordlebot_3158": true
+  },
+  {
+    "puzzle_index": 2016,
+    "nyt_id": 3892,
+    "date": "2026-12-26",
+    "solution": "react",
+    "editor": "Tracy Bennett",
+    "is_repeat": true,
+    "prev_puzzle_index": 28,
+    "gap_puzzles": 1988,
+    "in_original_curated": true,
+    "in_wordlebot_3158": true
   }
 ]

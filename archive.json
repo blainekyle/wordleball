@@ -24202,5 +24202,17 @@
     "gap_puzzles": 1988,
     "in_original_curated": true,
     "in_wordlebot_3158": true
+  },
+  {
+    "puzzle_index": 2017,
+    "nyt_id": 1531,
+    "date": "2026-12-27",
+    "solution": "guilt",
+    "editor": "Tracy Bennett",
+    "is_repeat": false,
+    "prev_puzzle_index": null,
+    "gap_puzzles": null,
+    "in_original_curated": true,
+    "in_wordlebot_3158": true
   }
 ]

@@ -24214,5 +24214,17 @@
     "gap_puzzles": null,
     "in_original_curated": true,
     "in_wordlebot_3158": true
+  },
+  {
+    "puzzle_index": 2018,
+    "nyt_id": 636,
+    "date": "2026-12-28",
+    "solution": "sleet",
+    "editor": "Tracy Bennett",
+    "is_repeat": false,
+    "prev_puzzle_index": null,
+    "gap_puzzles": null,
+    "in_original_curated": true,
+    "in_wordlebot_3158": true
   }
 ]

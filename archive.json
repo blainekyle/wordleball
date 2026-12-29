@@ -24226,5 +24226,17 @@
     "gap_puzzles": null,
     "in_original_curated": true,
     "in_wordlebot_3158": true
+  },
+  {
+    "puzzle_index": 2019,
+    "nyt_id": 936,
+    "date": "2026-12-29",
+    "solution": "imply",
+    "editor": "Tracy Bennett",
+    "is_repeat": false,
+    "prev_puzzle_index": null,
+    "gap_puzzles": null,
+    "in_original_curated": true,
+    "in_wordlebot_3158": true
   }
 ]

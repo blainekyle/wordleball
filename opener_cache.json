@@ -2,98 +2,98 @@
   "brand": "Wordleball",
   "best_opener": "sater",
   "best_opener_idx": 11173,
-  "best_opener_entropy_bits": 5.77389,
-  "best_opener_score": 5.77389,
+  "best_opener_entropy_bits": 5.77627,
+  "best_opener_score": 5.77627,
   "top_unused_opener": {
     "word": "saner",
-    "entropy_bits": 5.70436,
-    "composite_score": 5.71202,
+    "entropy_bits": 5.70626,
+    "composite_score": 5.71394,
     "status": "unused",
-    "prior_prob": 0.001915
+    "prior_prob": 0.001918
   },
-  "prior_entropy_bits": 9.81922,
-  "effective_target_pool": 903.4,
+  "prior_entropy_bits": 9.81873,
+  "effective_target_pool": 903.09,
   "positive_target_count": 3172,
   "reachable_turn2_patterns": 151,
-  "compute_seconds": 0.705,
+  "compute_seconds": 0.382,
   "top_openers": [
     {
       "rank": 1,
       "word": "sater",
-      "entropy_bits": 5.77389,
-      "composite_score": 5.77389,
+      "entropy_bits": 5.77627,
+      "composite_score": 5.77627,
       "status": "valid_guess_only",
       "prior_prob": 0.0
     },
     {
       "rank": 2,
       "word": "raise",
-      "entropy_bits": 5.74013,
-      "composite_score": 5.74015,
+      "entropy_bits": 5.73901,
+      "composite_score": 5.73903,
       "status": "used_recent",
       "prior_prob": 4e-06
     },
     {
       "rank": 3,
       "word": "saner",
-      "entropy_bits": 5.70436,
-      "composite_score": 5.71202,
+      "entropy_bits": 5.70626,
+      "composite_score": 5.71394,
       "status": "unused",
-      "prior_prob": 0.001915
+      "prior_prob": 0.001918
     },
     {
       "rank": 4,
-      "word": "tarse",
-      "entropy_bits": 5.68944,
-      "composite_score": 5.68944,
-      "status": "valid_guess_only",
-      "prior_prob": 0.0
-    },
-    {
-      "rank": 5,
       "word": "taser",
-      "entropy_bits": 5.68712,
-      "composite_score": 5.68751,
+      "entropy_bits": 5.68934,
+      "composite_score": 5.68972,
       "status": "editorial_extra",
       "prior_prob": 9.6e-05
     },
     {
+      "rank": 5,
+      "word": "tarse",
+      "entropy_bits": 5.68935,
+      "composite_score": 5.68935,
+      "status": "valid_guess_only",
+      "prior_prob": 0.0
+    },
+    {
       "rank": 6,
-      "word": "raile",
-      "entropy_bits": 5.68554,
-      "composite_score": 5.68554,
+      "word": "salet",
+      "entropy_bits": 5.68218,
+      "composite_score": 5.68218,
       "status": "valid_guess_only",
       "prior_prob": 0.0
     },
     {
       "rank": 7,
-      "word": "salet",
-      "entropy_bits": 5.68073,
-      "composite_score": 5.68073,
+      "word": "raile",
+      "entropy_bits": 5.67648,
+      "composite_score": 5.67648,
       "status": "valid_guess_only",
       "prior_prob": 0.0
     },
     {
       "rank": 8,
-      "word": "slier",
-      "entropy_bits": 5.65282,
-      "composite_score": 5.65282,
+      "word": "taler",
+      "entropy_bits": 5.65082,
+      "composite_score": 5.65082,
       "status": "valid_guess_only",
       "prior_prob": 0.0
     },
     {
       "rank": 9,
-      "word": "taler",
-      "entropy_bits": 5.65255,
-      "composite_score": 5.65255,
+      "word": "slier",
+      "entropy_bits": 5.64783,
+      "composite_score": 5.64783,
       "status": "valid_guess_only",
       "prior_prob": 0.0
     },
     {
       "rank": 10,
       "word": "saine",
-      "entropy_bits": 5.64293,
-      "composite_score": 5.64293,
+      "entropy_bits": 5.64622,
+      "composite_score": 5.64622,
       "status": "valid_guess_only",
       "prior_prob": 0.0
     }
@@ -104,190 +104,190 @@
       "solved": false,
       "best_guess": "doily",
       "remaining_count": 319,
-      "effective_candidates": 92.979,
-      "posterior_entropy_bits": 6.53884,
+      "effective_candidates": 93.014,
+      "posterior_entropy_bits": 6.53938,
       "mode": "weighted_entropy",
-      "metric": 5.16496
+      "metric": 5.16505
     },
     "YBBBB": {
       "pattern_int": 1,
       "solved": false,
       "best_guess": "missy",
       "remaining_count": 58,
-      "effective_candidates": 22.316,
-      "posterior_entropy_bits": 4.48003,
+      "effective_candidates": 22.322,
+      "posterior_entropy_bits": 4.48039,
       "mode": "weighted_entropy",
-      "metric": 3.85504
+      "metric": 3.85529
     },
     "GBBBB": {
       "pattern_int": 2,
       "solved": false,
       "best_guess": "clink",
       "remaining_count": 81,
-      "effective_candidates": 26.187,
-      "posterior_entropy_bits": 4.71076,
+      "effective_candidates": 26.193,
+      "posterior_entropy_bits": 4.71112,
       "mode": "weighted_entropy",
-      "metric": 4.29108
+      "metric": 4.29132
     },
     "BYBBB": {
       "pattern_int": 3,
       "solved": false,
       "best_guess": "colin",
       "remaining_count": 136,
-      "effective_candidates": 36.321,
-      "posterior_entropy_bits": 5.18272,
+      "effective_candidates": 36.349,
+      "posterior_entropy_bits": 5.18383,
       "mode": "weighted_entropy",
-      "metric": 4.66247
+      "metric": 4.6631
     },
     "YYBBB": {
       "pattern_int": 4,
       "solved": false,
       "best_guess": "quasi",
       "remaining_count": 26,
-      "effective_candidates": 6.023,
-      "posterior_entropy_bits": 2.59048,
+      "effective_candidates": 6.03,
+      "posterior_entropy_bits": 2.59224,
       "mode": "exact_lookahead",
-      "metric": 1.67403
+      "metric": 1.67472
     },
     "GYBBB": {
       "pattern_int": 5,
       "solved": false,
       "best_guess": "planc",
       "remaining_count": 40,
-      "effective_candidates": 15.38,
-      "posterior_entropy_bits": 3.94299,
+      "effective_candidates": 15.385,
+      "posterior_entropy_bits": 3.94342,
       "mode": "weighted_entropy",
-      "metric": 3.79513
+      "metric": 3.79534
     },
     "BGBBB": {
       "pattern_int": 6,
       "solved": false,
       "best_guess": "bingy",
       "remaining_count": 96,
-      "effective_candidates": 32.479,
-      "posterior_entropy_bits": 5.02144,
+      "effective_candidates": 32.491,
+      "posterior_entropy_bits": 5.02199,
       "mode": "weighted_entropy",
-      "metric": 3.9799
+      "metric": 3.97998
     },
     "YGBBB": {
       "pattern_int": 7,
       "solved": false,
       "best_guess": "basal",
       "remaining_count": 14,
-      "effective_candidates": 4.523,
-      "posterior_entropy_bits": 2.17731,
+      "effective_candidates": 4.524,
+      "posterior_entropy_bits": 2.17764,
       "mode": "exact_lookahead",
-      "metric": 1.76243
+      "metric": 1.76248
     },
     "GGBBB": {
       "pattern_int": 8,
       "solved": false,
       "best_guess": "salon",
       "remaining_count": 15,
-      "effective_candidates": 5.149,
-      "posterior_entropy_bits": 2.36439,
+      "effective_candidates": 5.151,
+      "posterior_entropy_bits": 2.3648,
       "mode": "exact_lookahead",
-      "metric": 1.7968
+      "metric": 1.79692
     },
     "BBYBB": {
       "pattern_int": 9,
       "solved": false,
       "best_guess": "ingot",
       "remaining_count": 89,
-      "effective_candidates": 26.142,
-      "posterior_entropy_bits": 4.70831,
+      "effective_candidates": 26.159,
+      "posterior_entropy_bits": 4.70923,
       "mode": "weighted_entropy",
-      "metric": 4.10468
+      "metric": 4.10519
     },
     "YBYBB": {
       "pattern_int": 10,
       "solved": false,
       "best_guess": "gusto",
       "remaining_count": 20,
-      "effective_candidates": 5.268,
-      "posterior_entropy_bits": 2.39729,
+      "effective_candidates": 5.269,
+      "posterior_entropy_bits": 2.39752,
       "mode": "exact_lookahead",
-      "metric": 1.6658
+      "metric": 1.66581
     },
     "GBYBB": {
       "pattern_int": 11,
       "solved": false,
       "best_guess": "yupon",
       "remaining_count": 44,
-      "effective_candidates": 11.08,
-      "posterior_entropy_bits": 3.4699,
+      "effective_candidates": 11.087,
+      "posterior_entropy_bits": 3.47082,
       "mode": "exact_lookahead",
-      "metric": 2.04955
+      "metric": 2.04963
     },
     "BYYBB": {
       "pattern_int": 12,
       "solved": false,
       "best_guess": "tonga",
       "remaining_count": 41,
-      "effective_candidates": 14.809,
-      "posterior_entropy_bits": 3.88845,
+      "effective_candidates": 14.818,
+      "posterior_entropy_bits": 3.88923,
       "mode": "exact_lookahead",
-      "metric": 2.0264
+      "metric": 2.02655
     },
     "YYYBB": {
       "pattern_int": 13,
       "solved": false,
       "best_guess": "coast",
       "remaining_count": 9,
-      "effective_candidates": 2.195,
-      "posterior_entropy_bits": 1.13437,
+      "effective_candidates": 2.198,
+      "posterior_entropy_bits": 1.13603,
       "mode": "exact_lookahead",
-      "metric": 1.33606
+      "metric": 1.33641
     },
     "GYYBB": {
       "pattern_int": 14,
       "solved": false,
       "best_guess": "shalt",
       "remaining_count": 18,
-      "effective_candidates": 4.24,
-      "posterior_entropy_bits": 2.08407,
+      "effective_candidates": 4.243,
+      "posterior_entropy_bits": 2.08512,
       "mode": "exact_lookahead",
-      "metric": 1.71482
+      "metric": 1.71499
     },
     "BGYBB": {
       "pattern_int": 15,
       "solved": false,
       "best_guess": "taint",
       "remaining_count": 33,
-      "effective_candidates": 8.19,
-      "posterior_entropy_bits": 3.03383,
+      "effective_candidates": 8.194,
+      "posterior_entropy_bits": 3.0346,
       "mode": "exact_lookahead",
-      "metric": 1.89874
+      "metric": 1.89887
     },
     "YGYBB": {
       "pattern_int": 16,
       "solved": false,
       "best_guess": "pasty",
       "remaining_count": 7,
-      "effective_candidates": 2.028,
-      "posterior_entropy_bits": 1.02003,
+      "effective_candidates": 2.029,
+      "posterior_entropy_bits": 1.02094,
       "mode": "exact_lookahead",
-      "metric": 1.25011
+      "metric": 1.25055
     },
     "GGYBB": {
       "pattern_int": 17,
       "solved": false,
       "best_guess": "saint",
       "remaining_count": 2,
-      "effective_candidates": 1.211,
-      "posterior_entropy_bits": 0.27672,
+      "effective_candidates": 1.213,
+      "posterior_entropy_bits": 0.27845,
       "mode": "exact_lookahead",
-      "metric": 1.04774
+      "metric": 1.04814
     },
     "BBGBB": {
       "pattern_int": 18,
       "solved": false,
       "best_guess": "botch",
       "remaining_count": 31,
-      "effective_candidates": 11.824,
-      "posterior_entropy_bits": 3.56367,
+      "effective_candidates": 11.826,
+      "posterior_entropy_bits": 3.56385,
       "mode": "exact_lookahead",
-      "metric": 1.97097
+      "metric": 1.971
     },
     "YBGBB": {
       "pattern_int": 19,
@@ -314,10 +314,10 @@
       "solved": false,
       "best_guess": "octal",
       "remaining_count": 9,
-      "effective_candidates": 2.831,
-      "posterior_entropy_bits": 1.50132,
+      "effective_candidates": 2.833,
+      "posterior_entropy_bits": 1.50237,
       "mode": "exact_lookahead",
-      "metric": 1.28317
+      "metric": 1.28345
     },
     "YYGBB": {
       "pattern_int": 22,
@@ -334,10 +334,10 @@
       "solved": false,
       "best_guess": "fatty",
       "remaining_count": 20,
-      "effective_candidates": 6.346,
-      "posterior_entropy_bits": 2.66583,
+      "effective_candidates": 6.347,
+      "posterior_entropy_bits": 2.66599,
       "mode": "exact_lookahead",
-      "metric": 1.98045
+      "metric": 1.98047
     },
     "YGGBB": {
       "pattern_int": 25,
@@ -364,80 +364,80 @@
       "solved": false,
       "best_guess": "deice",
       "remaining_count": 183,
-      "effective_candidates": 45.211,
-      "posterior_entropy_bits": 5.49862,
+      "effective_candidates": 45.244,
+      "posterior_entropy_bits": 5.49965,
       "mode": "weighted_entropy",
-      "metric": 4.66634
+      "metric": 4.66672
     },
     "YBBYB": {
       "pattern_int": 28,
       "solved": false,
       "best_guess": "poesy",
       "remaining_count": 38,
-      "effective_candidates": 9.68,
-      "posterior_entropy_bits": 3.27508,
+      "effective_candidates": 9.685,
+      "posterior_entropy_bits": 3.27582,
       "mode": "exact_lookahead",
-      "metric": 1.9498
+      "metric": 1.95001
     },
     "GBBYB": {
       "pattern_int": 29,
       "solved": false,
       "best_guess": "sieve",
       "remaining_count": 42,
-      "effective_candidates": 8.56,
-      "posterior_entropy_bits": 3.09763,
+      "effective_candidates": 8.566,
+      "posterior_entropy_bits": 3.09855,
       "mode": "exact_lookahead",
-      "metric": 1.87922
+      "metric": 1.87955
     },
     "BYBYB": {
       "pattern_int": 30,
       "solved": false,
       "best_guess": "fecal",
       "remaining_count": 91,
-      "effective_candidates": 21.202,
-      "posterior_entropy_bits": 4.40612,
+      "effective_candidates": 21.231,
+      "posterior_entropy_bits": 4.40809,
       "mode": "weighted_entropy",
-      "metric": 3.54248
+      "metric": 3.54351
     },
     "YYBYB": {
       "pattern_int": 31,
       "solved": false,
       "best_guess": "abuse",
       "remaining_count": 16,
-      "effective_candidates": 4.913,
-      "posterior_entropy_bits": 2.29652,
+      "effective_candidates": 4.914,
+      "posterior_entropy_bits": 2.29701,
       "mode": "exact_lookahead",
-      "metric": 1.42462
+      "metric": 1.42473
     },
     "GYBYB": {
       "pattern_int": 32,
       "solved": false,
       "best_guess": "shale",
       "remaining_count": 20,
-      "effective_candidates": 5.232,
-      "posterior_entropy_bits": 2.38741,
+      "effective_candidates": 5.238,
+      "posterior_entropy_bits": 2.38908,
       "mode": "exact_lookahead",
-      "metric": 1.58961
+      "metric": 1.5902
     },
     "BGBYB": {
       "pattern_int": 33,
       "solved": false,
       "best_guess": "mange",
       "remaining_count": 27,
-      "effective_candidates": 6.996,
-      "posterior_entropy_bits": 2.80653,
+      "effective_candidates": 7.008,
+      "posterior_entropy_bits": 2.80896,
       "mode": "exact_lookahead",
-      "metric": 1.82031
+      "metric": 1.82106
     },
     "YGBYB": {
       "pattern_int": 34,
       "solved": false,
       "best_guess": "pause",
       "remaining_count": 7,
-      "effective_candidates": 5.034,
-      "posterior_entropy_bits": 2.3317,
+      "effective_candidates": 5.037,
+      "posterior_entropy_bits": 2.33253,
       "mode": "exact_lookahead",
-      "metric": 1.85425
+      "metric": 1.85434
     },
     "GGBYB": {
       "pattern_int": 35,
@@ -454,60 +454,60 @@
       "solved": false,
       "best_guess": "utile",
       "remaining_count": 55,
-      "effective_candidates": 15.487,
-      "posterior_entropy_bits": 3.95298,
+      "effective_candidates": 15.503,
+      "posterior_entropy_bits": 3.95451,
       "mode": "weighted_entropy",
-      "metric": 3.33846
+      "metric": 3.33931
     },
     "YBYYB": {
       "pattern_int": 37,
       "solved": false,
       "best_guess": "pesto",
       "remaining_count": 16,
-      "effective_candidates": 5.898,
-      "posterior_entropy_bits": 2.56024,
+      "effective_candidates": 5.904,
+      "posterior_entropy_bits": 2.5617,
       "mode": "exact_lookahead",
-      "metric": 1.59539
+      "metric": 1.59612
     },
     "GBYYB": {
       "pattern_int": 38,
       "solved": false,
       "best_guess": "slept",
       "remaining_count": 18,
-      "effective_candidates": 5.242,
-      "posterior_entropy_bits": 2.39015,
+      "effective_candidates": 5.245,
+      "posterior_entropy_bits": 2.39107,
       "mode": "exact_lookahead",
-      "metric": 1.80994
+      "metric": 1.81007
     },
     "BYYYB": {
       "pattern_int": 39,
       "solved": false,
       "best_guess": "eclat",
       "remaining_count": 32,
-      "effective_candidates": 9.38,
-      "posterior_entropy_bits": 3.22962,
+      "effective_candidates": 9.383,
+      "posterior_entropy_bits": 3.23011,
       "mode": "exact_lookahead",
-      "metric": 1.96918
+      "metric": 1.96915
     },
     "YYYYB": {
       "pattern_int": 40,
       "solved": false,
       "best_guess": "feast",
       "remaining_count": 5,
-      "effective_candidates": 2.723,
-      "posterior_entropy_bits": 1.44498,
+      "effective_candidates": 2.725,
+      "posterior_entropy_bits": 1.44634,
       "mode": "exact_lookahead",
-      "metric": 1.6288
+      "metric": 1.62835
     },
     "GYYYB": {
       "pattern_int": 41,
       "solved": false,
       "best_guess": "steal",
       "remaining_count": 13,
-      "effective_candidates": 3.789,
-      "posterior_entropy_bits": 1.92197,
+      "effective_candidates": 3.794,
+      "posterior_entropy_bits": 1.92372,
       "mode": "exact_lookahead",
-      "metric": 1.62068
+      "metric": 1.62105
     },
     "BGYYB": {
       "pattern_int": 42,
@@ -515,19 +515,19 @@
       "best_guess": "haute",
       "remaining_count": 3,
       "effective_candidates": 1.039,
-      "posterior_entropy_bits": 0.05504,
+      "posterior_entropy_bits": 0.05551,
       "mode": "exact_lookahead",
-      "metric": 1.00619
+      "metric": 1.00625
     },
     "YGYYB": {
       "pattern_int": 43,
       "solved": false,
       "best_guess": "caste",
       "remaining_count": 6,
-      "effective_candidates": 2.531,
-      "posterior_entropy_bits": 1.33967,
+      "effective_candidates": 2.532,
+      "posterior_entropy_bits": 1.34039,
       "mode": "exact_lookahead",
-      "metric": 1.61534
+      "metric": 1.61569
     },
     "GGYYB": {
       "pattern_int": 44,
@@ -544,10 +544,10 @@
       "solved": false,
       "best_guess": "cutie",
       "remaining_count": 15,
-      "effective_candidates": 2.941,
-      "posterior_entropy_bits": 1.5565,
+      "effective_candidates": 2.943,
+      "posterior_entropy_bits": 1.55713,
       "mode": "exact_lookahead",
-      "metric": 1.57036
+      "metric": 1.57043
     },
     "YBGYB": {
       "pattern_int": 46,
@@ -575,29 +575,29 @@
       "best_guess": "fetal",
       "remaining_count": 3,
       "effective_candidates": 1.407,
-      "posterior_entropy_bits": 0.49227,
+      "posterior_entropy_bits": 0.49224,
       "mode": "exact_lookahead",
-      "metric": 1.10723
+      "metric": 1.10722
     },
     "BGGYB": {
       "pattern_int": 51,
       "solved": false,
       "best_guess": "latke",
       "remaining_count": 5,
-      "effective_candidates": 2.898,
-      "posterior_entropy_bits": 1.53513,
+      "effective_candidates": 2.901,
+      "posterior_entropy_bits": 1.53631,
       "mode": "exact_lookahead",
-      "metric": 1.55632
+      "metric": 1.55804
     },
     "BBBGB": {
       "pattern_int": 54,
       "solved": false,
       "best_guess": "indol",
       "remaining_count": 174,
-      "effective_candidates": 57.166,
-      "posterior_entropy_bits": 5.83707,
+      "effective_candidates": 57.182,
+      "posterior_entropy_bits": 5.83748,
       "mode": "weighted_entropy",
-      "metric": 4.32449
+      "metric": 4.32476
     },
     "YBBGB": {
       "pattern_int": 55,
@@ -614,20 +614,20 @@
       "solved": false,
       "best_guess": "shied",
       "remaining_count": 20,
-      "effective_candidates": 7.806,
-      "posterior_entropy_bits": 2.96462,
+      "effective_candidates": 7.809,
+      "posterior_entropy_bits": 2.96522,
       "mode": "exact_lookahead",
-      "metric": 1.9036
+      "metric": 1.9038
     },
     "BYBGB": {
       "pattern_int": 57,
       "solved": false,
       "best_guess": "abled",
       "remaining_count": 14,
-      "effective_candidates": 4.835,
-      "posterior_entropy_bits": 2.27339,
+      "effective_candidates": 4.836,
+      "posterior_entropy_bits": 2.27372,
       "mode": "exact_lookahead",
-      "metric": 1.71716
+      "metric": 1.71723
     },
     "YYBGB": {
       "pattern_int": 58,
@@ -635,27 +635,27 @@
       "best_guess": "askew",
       "remaining_count": 5,
       "effective_candidates": 3.673,
-      "posterior_entropy_bits": 1.87679,
+      "posterior_entropy_bits": 1.87686,
       "mode": "exact_lookahead",
-      "metric": 1.74219
+      "metric": 1.74224
     },
     "BGBGB": {
       "pattern_int": 60,
       "solved": false,
       "best_guess": "podgy",
       "remaining_count": 61,
-      "effective_candidates": 21.249,
-      "posterior_entropy_bits": 4.40932,
+      "effective_candidates": 21.251,
+      "posterior_entropy_bits": 4.40946,
       "mode": "weighted_entropy",
-      "metric": 3.0801
+      "metric": 3.08026
     },
     "YGBGB": {
       "pattern_int": 61,
       "solved": false,
-      "best_guess": "based",
+      "best_guess": "abele",
       "remaining_count": 4,
-      "effective_candidates": 3.049,
-      "posterior_entropy_bits": 1.60851,
+      "effective_candidates": 3.05,
+      "posterior_entropy_bits": 1.60867,
       "mode": "exact_lookahead",
       "metric": 2.0
     },
@@ -674,30 +674,30 @@
       "solved": false,
       "best_guess": "tenet",
       "remaining_count": 30,
-      "effective_candidates": 8.366,
-      "posterior_entropy_bits": 3.06453,
+      "effective_candidates": 8.371,
+      "posterior_entropy_bits": 3.06536,
       "mode": "exact_lookahead",
-      "metric": 1.94048
+      "metric": 1.94075
     },
     "YBYGB": {
       "pattern_int": 64,
       "solved": false,
       "best_guess": "unset",
       "remaining_count": 6,
-      "effective_candidates": 2.965,
-      "posterior_entropy_bits": 1.5681,
+      "effective_candidates": 2.967,
+      "posterior_entropy_bits": 1.56904,
       "mode": "exact_lookahead",
-      "metric": 1.3398
+      "metric": 1.34002
     },
     "GBYGB": {
       "pattern_int": 65,
       "solved": false,
       "best_guess": "sweet",
       "remaining_count": 7,
-      "effective_candidates": 2.969,
-      "posterior_entropy_bits": 1.56977,
+      "effective_candidates": 2.97,
+      "posterior_entropy_bits": 1.57032,
       "mode": "exact_lookahead",
-      "metric": 1.5895
+      "metric": 1.58957
     },
     "YYYGB": {
       "pattern_int": 67,
@@ -714,10 +714,10 @@
       "solved": false,
       "best_guess": "dempt",
       "remaining_count": 7,
-      "effective_candidates": 4.44,
-      "posterior_entropy_bits": 2.15056,
+      "effective_candidates": 4.442,
+      "posterior_entropy_bits": 2.15116,
       "mode": "exact_lookahead",
-      "metric": 2.00848
+      "metric": 2.00853
     },
     "YGYGB": {
       "pattern_int": 70,
@@ -734,10 +734,10 @@
       "solved": false,
       "best_guess": "betel",
       "remaining_count": 18,
-      "effective_candidates": 5.552,
-      "posterior_entropy_bits": 2.47303,
+      "effective_candidates": 5.554,
+      "posterior_entropy_bits": 2.4735,
       "mode": "exact_lookahead",
-      "metric": 1.76885
+      "metric": 1.76883
     },
     "GBGGB": {
       "pattern_int": 74,
@@ -762,12 +762,12 @@
     "BGGGB": {
       "pattern_int": 78,
       "solved": false,
-      "best_guess": "demob",
+      "best_guess": "degum",
       "remaining_count": 9,
-      "effective_candidates": 7.94,
-      "posterior_entropy_bits": 2.98915,
+      "effective_candidates": 7.938,
+      "posterior_entropy_bits": 2.98881,
       "mode": "exact_lookahead",
-      "metric": 2.35494
+      "metric": 2.35468
     },
     "GGGGB": {
       "pattern_int": 80,
@@ -784,120 +784,120 @@
       "solved": false,
       "best_guess": "crony",
       "remaining_count": 129,
-      "effective_candidates": 37.643,
-      "posterior_entropy_bits": 5.23431,
+      "effective_candidates": 36.86,
+      "posterior_entropy_bits": 5.20399,
       "mode": "weighted_entropy",
-      "metric": 4.49715
+      "metric": 4.43219
     },
     "YBBBY": {
       "pattern_int": 82,
       "solved": false,
       "best_guess": "frisk",
       "remaining_count": 19,
-      "effective_candidates": 6.306,
-      "posterior_entropy_bits": 2.65682,
+      "effective_candidates": 6.309,
+      "posterior_entropy_bits": 2.65752,
       "mode": "exact_lookahead",
-      "metric": 1.82136
+      "metric": 1.8215
     },
     "GBBBY": {
       "pattern_int": 83,
       "solved": false,
       "best_guess": "slurp",
       "remaining_count": 19,
-      "effective_candidates": 5.796,
-      "posterior_entropy_bits": 2.53505,
+      "effective_candidates": 5.804,
+      "posterior_entropy_bits": 2.537,
       "mode": "exact_lookahead",
-      "metric": 1.73365
+      "metric": 1.73411
     },
     "BYBBY": {
       "pattern_int": 84,
       "solved": false,
       "best_guess": "wrack",
       "remaining_count": 84,
-      "effective_candidates": 21.747,
-      "posterior_entropy_bits": 4.44276,
+      "effective_candidates": 21.762,
+      "posterior_entropy_bits": 4.44373,
       "mode": "weighted_entropy",
-      "metric": 3.53225
+      "metric": 3.53232
     },
     "YYBBY": {
       "pattern_int": 85,
       "solved": false,
       "best_guess": "arson",
       "remaining_count": 8,
-      "effective_candidates": 1.87,
-      "posterior_entropy_bits": 0.90331,
+      "effective_candidates": 1.871,
+      "posterior_entropy_bits": 0.90415,
       "mode": "exact_lookahead",
-      "metric": 1.20186
+      "metric": 1.20224
     },
     "GYBBY": {
       "pattern_int": 86,
       "solved": false,
       "best_guess": "chank",
       "remaining_count": 14,
-      "effective_candidates": 5.381,
-      "posterior_entropy_bits": 2.42776,
+      "effective_candidates": 5.383,
+      "posterior_entropy_bits": 2.42838,
       "mode": "exact_lookahead",
-      "metric": 2.04188
+      "metric": 2.04197
     },
     "BGBBY": {
       "pattern_int": 87,
       "solved": false,
       "best_guess": "dairy",
       "remaining_count": 37,
-      "effective_candidates": 15.174,
-      "posterior_entropy_bits": 3.92348,
+      "effective_candidates": 15.177,
+      "posterior_entropy_bits": 3.92384,
       "mode": "weighted_entropy",
-      "metric": 3.20076
+      "metric": 3.20088
     },
     "YGBBY": {
       "pattern_int": 88,
       "solved": false,
       "best_guess": "raspy",
       "remaining_count": 3,
-      "effective_candidates": 1.374,
-      "posterior_entropy_bits": 0.45837,
+      "effective_candidates": 1.375,
+      "posterior_entropy_bits": 0.45905,
       "mode": "exact_lookahead",
-      "metric": 1.09569
+      "metric": 1.0959
     },
     "BBYBY": {
       "pattern_int": 90,
       "solved": false,
       "best_guess": "grunt",
       "remaining_count": 49,
-      "effective_candidates": 10.431,
-      "posterior_entropy_bits": 3.38276,
+      "effective_candidates": 10.438,
+      "posterior_entropy_bits": 3.38376,
       "mode": "exact_lookahead",
-      "metric": 1.95556
+      "metric": 1.95575
     },
     "YBYBY": {
       "pattern_int": 91,
       "solved": false,
       "best_guess": "torus",
       "remaining_count": 15,
-      "effective_candidates": 4.224,
-      "posterior_entropy_bits": 2.07866,
+      "effective_candidates": 4.228,
+      "posterior_entropy_bits": 2.08014,
       "mode": "exact_lookahead",
-      "metric": 1.45178
+      "metric": 1.45194
     },
     "GBYBY": {
       "pattern_int": 92,
       "solved": false,
       "best_guess": "shirt",
       "remaining_count": 12,
-      "effective_candidates": 2.18,
-      "posterior_entropy_bits": 1.12411,
+      "effective_candidates": 2.182,
+      "posterior_entropy_bits": 1.1255,
       "mode": "exact_lookahead",
-      "metric": 1.21317
+      "metric": 1.21347
     },
     "BYYBY": {
       "pattern_int": 93,
       "solved": false,
       "best_guess": "tramp",
       "remaining_count": 23,
-      "effective_candidates": 6.451,
-      "posterior_entropy_bits": 2.68942,
+      "effective_candidates": 6.456,
+      "posterior_entropy_bits": 2.69058,
       "mode": "exact_lookahead",
-      "metric": 1.78307
+      "metric": 1.78334
     },
     "YYYBY": {
       "pattern_int": 94,
@@ -905,39 +905,39 @@
       "best_guess": "trash",
       "remaining_count": 3,
       "effective_candidates": 1.842,
-      "posterior_entropy_bits": 0.88126,
+      "posterior_entropy_bits": 0.88129,
       "mode": "exact_lookahead",
-      "metric": 1.29503
+      "metric": 1.29506
     },
     "GYYBY": {
       "pattern_int": 95,
       "solved": false,
       "best_guess": "smart",
       "remaining_count": 6,
-      "effective_candidates": 3.485,
-      "posterior_entropy_bits": 1.80121,
+      "effective_candidates": 3.492,
+      "posterior_entropy_bits": 1.80398,
       "mode": "exact_lookahead",
-      "metric": 1.70551
+      "metric": 1.70684
     },
     "BGYBY": {
       "pattern_int": 96,
       "solved": false,
       "best_guess": "tarot",
       "remaining_count": 7,
-      "effective_candidates": 2.595,
-      "posterior_entropy_bits": 1.37576,
+      "effective_candidates": 2.597,
+      "posterior_entropy_bits": 1.377,
       "mode": "exact_lookahead",
-      "metric": 1.5447
+      "metric": 1.54494
     },
     "BBGBY": {
       "pattern_int": 99,
       "solved": false,
       "best_guess": "nitro",
       "remaining_count": 4,
-      "effective_candidates": 2.191,
-      "posterior_entropy_bits": 1.13146,
+      "effective_candidates": 2.192,
+      "posterior_entropy_bits": 1.13222,
       "mode": "exact_lookahead",
-      "metric": 1.51047
+      "metric": 1.51055
     },
     "BYGBY": {
       "pattern_int": 102,
@@ -965,49 +965,49 @@
       "best_guess": "ratio",
       "remaining_count": 2,
       "effective_candidates": 1.014,
-      "posterior_entropy_bits": 0.02054,
+      "posterior_entropy_bits": 0.02044,
       "mode": "exact_lookahead",
-      "metric": 1.00197
+      "metric": 1.00196
     },
     "BBBYY": {
       "pattern_int": 108,
       "solved": false,
       "best_guess": "beige",
       "remaining_count": 99,
-      "effective_candidates": 27.879,
-      "posterior_entropy_bits": 4.80113,
+      "effective_candidates": 27.901,
+      "posterior_entropy_bits": 4.80225,
       "mode": "weighted_entropy",
-      "metric": 3.88051
+      "metric": 3.88088
     },
     "YBBYY": {
       "pattern_int": 109,
       "solved": false,
       "best_guess": "verso",
       "remaining_count": 20,
-      "effective_candidates": 3.78,
-      "posterior_entropy_bits": 1.91837,
+      "effective_candidates": 3.784,
+      "posterior_entropy_bits": 1.92006,
       "mode": "exact_lookahead",
-      "metric": 1.48279
+      "metric": 1.48327
     },
     "GBBYY": {
       "pattern_int": 110,
       "solved": false,
       "best_guess": "swore",
       "remaining_count": 12,
-      "effective_candidates": 3.111,
-      "posterior_entropy_bits": 1.63729,
+      "effective_candidates": 3.112,
+      "posterior_entropy_bits": 1.63765,
       "mode": "exact_lookahead",
-      "metric": 1.59713
+      "metric": 1.5973
     },
     "BYBYY": {
       "pattern_int": 111,
       "solved": false,
       "best_guess": "renal",
       "remaining_count": 57,
-      "effective_candidates": 13.017,
-      "posterior_entropy_bits": 3.70238,
+      "effective_candidates": 13.03,
+      "posterior_entropy_bits": 3.70381,
       "mode": "exact_lookahead",
-      "metric": 2.11437
+      "metric": 2.11464
     },
     "YYBYY": {
       "pattern_int": 112,
@@ -1024,30 +1024,30 @@
       "solved": false,
       "best_guess": "scare",
       "remaining_count": 4,
-      "effective_candidates": 1.443,
-      "posterior_entropy_bits": 0.52884,
+      "effective_candidates": 1.446,
+      "posterior_entropy_bits": 0.5317,
       "mode": "exact_lookahead",
-      "metric": 1.11614
+      "metric": 1.11707
     },
     "BGBYY": {
       "pattern_int": 114,
       "solved": false,
       "best_guess": "farce",
       "remaining_count": 8,
-      "effective_candidates": 4.86,
-      "posterior_entropy_bits": 2.2811,
+      "effective_candidates": 4.868,
+      "posterior_entropy_bits": 2.28335,
       "mode": "exact_lookahead",
-      "metric": 1.75705
+      "metric": 1.75854
     },
     "YGBYY": {
       "pattern_int": 115,
       "solved": false,
       "best_guess": "parse",
       "remaining_count": 2,
-      "effective_candidates": 1.015,
-      "posterior_entropy_bits": 0.02205,
+      "effective_candidates": 1.016,
+      "posterior_entropy_bits": 0.02221,
       "mode": "exact_lookahead",
-      "metric": 1.00214
+      "metric": 1.00216
     },
     "GGBYY": {
       "pattern_int": 116,
@@ -1064,20 +1064,20 @@
       "solved": false,
       "best_guess": "erect",
       "remaining_count": 32,
-      "effective_candidates": 10.933,
-      "posterior_entropy_bits": 3.45061,
+      "effective_candidates": 10.94,
+      "posterior_entropy_bits": 3.45149,
       "mode": "exact_lookahead",
-      "metric": 1.97607
+      "metric": 1.97614
     },
     "YBYYY": {
       "pattern_int": 118,
       "solved": false,
       "best_guess": "tress",
       "remaining_count": 4,
-      "effective_candidates": 1.157,
-      "posterior_entropy_bits": 0.21046,
+      "effective_candidates": 1.158,
+      "posterior_entropy_bits": 0.21169,
       "mode": "exact_lookahead",
-      "metric": 1.03099
+      "metric": 1.03121
     },
     "GBYYY": {
       "pattern_int": 119,
@@ -1085,19 +1085,19 @@
       "best_guess": "store",
       "remaining_count": 2,
       "effective_candidates": 1.037,
-      "posterior_entropy_bits": 0.05268,
+      "posterior_entropy_bits": 0.05307,
       "mode": "exact_lookahead",
-      "metric": 1.00597
+      "metric": 1.00602
     },
     "BYYYY": {
       "pattern_int": 120,
       "solved": false,
       "best_guess": "terra",
       "remaining_count": 16,
-      "effective_candidates": 4.323,
-      "posterior_entropy_bits": 2.11201,
+      "effective_candidates": 4.329,
+      "posterior_entropy_bits": 2.11392,
       "mode": "exact_lookahead",
-      "metric": 1.6367
+      "metric": 1.63743
     },
     "GYYYY": {
       "pattern_int": 122,
@@ -1114,40 +1114,40 @@
       "solved": false,
       "best_guess": "carte",
       "remaining_count": 2,
-      "effective_candidates": 1.906,
-      "posterior_entropy_bits": 0.93041,
+      "effective_candidates": 1.908,
+      "posterior_entropy_bits": 0.93198,
       "mode": "exact_lookahead",
-      "metric": 1.34597
+      "metric": 1.34768
     },
     "BBGYY": {
       "pattern_int": 126,
       "solved": false,
       "best_guess": "retro",
       "remaining_count": 10,
-      "effective_candidates": 7.784,
-      "posterior_entropy_bits": 2.96058,
+      "effective_candidates": 7.789,
+      "posterior_entropy_bits": 2.96144,
       "mode": "exact_lookahead",
-      "metric": 1.96391
+      "metric": 1.96384
     },
     "BYGYY": {
       "pattern_int": 129,
       "solved": false,
       "best_guess": "extra",
       "remaining_count": 3,
-      "effective_candidates": 2.914,
-      "posterior_entropy_bits": 1.54324,
+      "effective_candidates": 2.913,
+      "posterior_entropy_bits": 1.54258,
       "mode": "exact_lookahead",
-      "metric": 1.55066
+      "metric": 1.54972
     },
     "BBBGY": {
       "pattern_int": 135,
       "solved": false,
       "best_guess": "pried",
       "remaining_count": 46,
-      "effective_candidates": 15.468,
-      "posterior_entropy_bits": 3.95125,
+      "effective_candidates": 15.474,
+      "posterior_entropy_bits": 3.95175,
       "mode": "weighted_entropy",
-      "metric": 3.33911
+      "metric": 3.33941
     },
     "YBBGY": {
       "pattern_int": 136,
@@ -1184,8 +1184,8 @@
       "solved": false,
       "best_guess": "harem",
       "remaining_count": 15,
-      "effective_candidates": 5.458,
-      "posterior_entropy_bits": 2.44825,
+      "effective_candidates": 5.459,
+      "posterior_entropy_bits": 2.4486,
       "mode": "exact_lookahead",
       "metric": 1.98104
     },
@@ -1194,10 +1194,10 @@
       "solved": false,
       "best_guess": "tried",
       "remaining_count": 9,
-      "effective_candidates": 2.641,
-      "posterior_entropy_bits": 1.40083,
+      "effective_candidates": 2.642,
+      "posterior_entropy_bits": 1.40174,
       "mode": "exact_lookahead",
-      "metric": 1.27271
+      "metric": 1.27293
     },
     "YBYGY": {
       "pattern_int": 145,
@@ -1244,10 +1244,10 @@
       "solved": false,
       "best_guess": "filum",
       "remaining_count": 16,
-      "effective_candidates": 8.673,
-      "posterior_entropy_bits": 3.11648,
+      "effective_candidates": 8.675,
+      "posterior_entropy_bits": 3.11689,
       "mode": "exact_lookahead",
-      "metric": 2.0458
+      "metric": 2.04582
     },
     "YBBBG": {
       "pattern_int": 163,
@@ -1274,10 +1274,10 @@
       "solved": false,
       "best_guess": "friar",
       "remaining_count": 17,
-      "effective_candidates": 6.497,
-      "posterior_entropy_bits": 2.69978,
+      "effective_candidates": 6.5,
+      "posterior_entropy_bits": 2.70051,
       "mode": "exact_lookahead",
-      "metric": 1.84021
+      "metric": 1.84042
     },
     "GYBBG": {
       "pattern_int": 167,
@@ -1287,15 +1287,15 @@
       "effective_candidates": 2.007,
       "posterior_entropy_bits": 1.00499,
       "mode": "exact_lookahead",
-      "metric": 1.49963
+      "metric": 1.49962
     },
     "BGBBG": {
       "pattern_int": 168,
       "solved": false,
       "best_guess": "valor",
       "remaining_count": 11,
-      "effective_candidates": 4.443,
-      "posterior_entropy_bits": 2.1514,
+      "effective_candidates": 4.442,
+      "posterior_entropy_bits": 2.15132,
       "mode": "exact_lookahead",
       "metric": 1.74258
     },
@@ -1345,19 +1345,19 @@
       "best_guess": "rotor",
       "remaining_count": 3,
       "effective_candidates": 1.014,
-      "posterior_entropy_bits": 0.01951,
+      "posterior_entropy_bits": 0.01964,
       "mode": "exact_lookahead",
-      "metric": 1.00179
+      "metric": 1.00181
     },
     "BYGBG": {
       "pattern_int": 183,
       "solved": false,
       "best_guess": "altar",
       "remaining_count": 2,
-      "effective_candidates": 1.306,
-      "posterior_entropy_bits": 0.38516,
+      "effective_candidates": 1.308,
+      "posterior_entropy_bits": 0.38783,
       "mode": "exact_lookahead",
-      "metric": 1.07523
+      "metric": 1.07597
     },
     "YYGBG": {
       "pattern_int": 184,
@@ -1404,20 +1404,20 @@
       "solved": false,
       "best_guess": "femur",
       "remaining_count": 7,
-      "effective_candidates": 1.383,
-      "posterior_entropy_bits": 0.46737,
+      "effective_candidates": 1.382,
+      "posterior_entropy_bits": 0.46718,
       "mode": "exact_lookahead",
-      "metric": 1.09633
+      "metric": 1.09626
     },
     "BYBYG": {
       "pattern_int": 192,
       "solved": false,
       "best_guess": "debar",
       "remaining_count": 4,
-      "effective_candidates": 2.272,
-      "posterior_entropy_bits": 1.18365,
+      "effective_candidates": 2.273,
+      "posterior_entropy_bits": 1.18461,
       "mode": "exact_lookahead",
-      "metric": 1.51441
+      "metric": 1.51451
     },
     "GYBYG": {
       "pattern_int": 194,
@@ -1425,9 +1425,9 @@
       "best_guess": "swear",
       "remaining_count": 4,
       "effective_candidates": 1.399,
-      "posterior_entropy_bits": 0.48403,
+      "posterior_entropy_bits": 0.48439,
       "mode": "exact_lookahead",
-      "metric": 1.10428
+      "metric": 1.10439
     },
     "BBYYG": {
       "pattern_int": 198,
@@ -1444,10 +1444,10 @@
       "solved": false,
       "best_guess": "pilow",
       "remaining_count": 104,
-      "effective_candidates": 29.484,
-      "posterior_entropy_bits": 4.88186,
+      "effective_candidates": 29.497,
+      "posterior_entropy_bits": 4.88251,
       "mode": "weighted_entropy",
-      "metric": 3.81352
+      "metric": 3.81369
     },
     "YBBGG": {
       "pattern_int": 217,
@@ -1455,9 +1455,9 @@
       "best_guess": "loser",
       "remaining_count": 6,
       "effective_candidates": 2.027,
-      "posterior_entropy_bits": 1.01939,
+      "posterior_entropy_bits": 1.01937,
       "mode": "exact_lookahead",
-      "metric": 1.48873
+      "metric": 1.48852
     },
     "GBBGG": {
       "pattern_int": 218,
@@ -1465,19 +1465,19 @@
       "best_guess": "sewer",
       "remaining_count": 10,
       "effective_candidates": 3.481,
-      "posterior_entropy_bits": 1.79944,
+      "posterior_entropy_bits": 1.79938,
       "mode": "exact_lookahead",
-      "metric": 1.60312
+      "metric": 1.60311
     },
     "BYBGG": {
       "pattern_int": 219,
       "solved": false,
       "best_guess": "aider",
       "remaining_count": 7,
-      "effective_candidates": 2.706,
-      "posterior_entropy_bits": 1.43621,
+      "effective_candidates": 2.708,
+      "posterior_entropy_bits": 1.43748,
       "mode": "exact_lookahead",
-      "metric": 1.38254
+      "metric": 1.38323
     },
     "YYBGG": {
       "pattern_int": 220,
@@ -1494,10 +1494,10 @@
       "solved": false,
       "best_guess": "parly",
       "remaining_count": 29,
-      "effective_candidates": 9.201,
-      "posterior_entropy_bits": 3.20175,
+      "effective_candidates": 9.204,
+      "posterior_entropy_bits": 3.20222,
       "mode": "exact_lookahead",
-      "metric": 2.16067
+      "metric": 2.16074
     },
     "YGBGG": {
       "pattern_int": 223,
@@ -1525,9 +1525,9 @@
       "best_guess": "truer",
       "remaining_count": 9,
       "effective_candidates": 2.455,
-      "posterior_entropy_bits": 1.2958,
+      "posterior_entropy_bits": 1.29572,
       "mode": "exact_lookahead",
-      "metric": 1.28985
+      "metric": 1.28981
     },
     "GBYGG": {
       "pattern_int": 227,
@@ -1544,10 +1544,10 @@
       "solved": false,
       "best_guess": "taker",
       "remaining_count": 3,
-      "effective_candidates": 2.302,
-      "posterior_entropy_bits": 1.20301,
+      "effective_candidates": 2.303,
+      "posterior_entropy_bits": 1.20352,
       "mode": "exact_lookahead",
-      "metric": 1.5603
+      "metric": 1.56052
     },
     "YGYGG": {
       "pattern_int": 232,
@@ -1564,10 +1564,10 @@
       "solved": false,
       "best_guess": "lupin",
       "remaining_count": 13,
-      "effective_candidates": 8.71,
-      "posterior_entropy_bits": 3.12275,
+      "effective_candidates": 8.715,
+      "posterior_entropy_bits": 3.1235,
       "mode": "exact_lookahead",
-      "metric": 2.11359
+      "metric": 2.11344
     },
     "YBGGG": {
       "pattern_int": 235,
@@ -1584,10 +1584,10 @@
       "solved": false,
       "best_guess": "alter",
       "remaining_count": 2,
-      "effective_candidates": 1.221,
-      "posterior_entropy_bits": 0.28858,
+      "effective_candidates": 1.222,
+      "posterior_entropy_bits": 0.2894,
       "mode": "exact_lookahead",
-      "metric": 1.05051
+      "metric": 1.05071
     },
     "YYGGG": {
       "pattern_int": 238,
@@ -1604,14 +1604,14 @@
       "solved": false,
       "best_guess": "eater",
       "remaining_count": 8,
-      "effective_candidates": 2.442,
-      "posterior_entropy_bits": 1.28819,
+      "effective_candidates": 2.443,
+      "posterior_entropy_bits": 1.28885,
       "mode": "exact_lookahead",
-      "metric": 1.49101
+      "metric": 1.49142
     }
   },
-  "reference_date": "2027-01-01",
-  "reference_puzzle_index": 2022,
+  "reference_date": "2027-01-02",
+  "reference_puzzle_index": 2023,
   "active_promoted_rules": [],
   "prior_config": {
     "unused_weight": 1.0,

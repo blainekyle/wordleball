@@ -24274,5 +24274,17 @@
     "gap_puzzles": null,
     "in_original_curated": true,
     "in_wordlebot_3158": true
+  },
+  {
+    "puzzle_index": 2023,
+    "nyt_id": 2360,
+    "date": "2027-01-02",
+    "solution": "corps",
+    "editor": "Tracy Bennett",
+    "is_repeat": false,
+    "prev_puzzle_index": null,
+    "gap_puzzles": null,
+    "in_original_curated": false,
+    "in_wordlebot_3158": true
   }
 ]
